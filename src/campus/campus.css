@@ -735,6 +735,74 @@
 .dots i:nth-child(3) {
   animation-delay: 0.3s;
 }
+/* Yaver's task planes */
+.plane-trails {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2940;
+  pointer-events: none;
+}
+.plane-trails path {
+  fill: none;
+  stroke: #b3a6ff;
+  stroke-width: 1.6;
+  stroke-dasharray: 5 7;
+  opacity: 0;
+  animation: planeTrail 2s ease-out forwards;
+}
+.plane {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2950;
+  pointer-events: none;
+  offset-rotate: auto;
+  offset-anchor: 50% 50%;
+  offset-distance: 0%;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
+  animation: planeFly 2s cubic-bezier(0.35, 0, 0.45, 1) forwards;
+}
+.plane svg {
+  display: block;
+}
+@keyframes planeFly {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+@keyframes planeTrail {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.photo-mode .plane-trails {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .plane,
+  .plane-trails {
+    display: none;
+  }
+}
+
 /* speech bubbles over characters (arrivals, ideas) */
 .sprite-bubble {
   position: absolute;

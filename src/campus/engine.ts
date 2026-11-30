@@ -35,6 +35,8 @@ export type Agent = {
 };
 /** Pırıl, the office robot vacuum (the campus mascot): wanders corridors and the café on its own. */
 export type Bot = { x: number; y: number; path: Pt[]; until: number; dir: 1 | -1 };
+/** A paper plane Yaver sends to someone's desk: a new task (simulation). */
+export type Plane = { id: string; from: Pt; to: Pt; target: string; at: number; dur: number; landed?: boolean };
 export type FeedItem = { id: string; time: string; who: string; text: string; color: string };
 export type Meeting = { id: string; room: string; title: string; color: string; end: number };
 export type Banner = { title: string; text: string; color: string; at: number } | null;
@@ -487,6 +489,8 @@ export class CampusEngine {
   bot: Bot;
   /** id -> emoji and until when it shows (purely visual, simulation only) */
   bubbles: Record<string, { e: string; until: number }> = {};
+  planes: Plane[] = [];
+  private nextPlane: number;
   feed: FeedItem[];
   meetings: Meeting[] = [];
   banner: Banner = null;
@@ -531,6 +535,7 @@ export class CampusEngine {
     const bp = SPOTS['walk:5'].pt;
     this.bot = { x: bp[0], y: bp[1], path: [], until: now + 4000, dir: 1 };
     this.nextGroup = now + 7000;
+    this.nextPlane = now + 9000;
     this.nextPair = now + 6000;
   }
 
@@ -719,6 +724,31 @@ export class CampusEngine {
       if (!a.path.length && a.act === 'work' && !this.bubbles[a.id] && Math.random() < 0.004)
         this.bubbles[a.id] = { e: NAMES[a.id].kind === 'human' ? '🤔' : '💡', until: now + 3600 };
     for (const id in this.bubbles) if (this.bubbles[id].until < now) delete this.bubbles[id];
+    this.sendPlanes(now);
+  }
+
+  /** Yaver hands out work: every 16–30 s a paper plane flies from Yaver to someone working at their desk. */
+  private sendPlanes(now: number) {
+    for (const p of this.planes)
+      if (!p.landed && now >= p.at + p.dur) {
+        p.landed = true;
+        this.bubbles[p.target] = { e: '📨', until: now + 3800 };
+      }
+    this.planes = this.planes.filter(p => now < p.at + p.dur + 1500);
+    if (now < this.nextPlane) return;
+    this.nextPlane = now + rand(16000, 30000);
+    const y = this.agents.find(a => a.id === 'yaver');
+    const cand = this.agents.filter(
+      a => a.id !== 'yaver' && !a.path.length && a.act === 'work' && a.spot === HOME[a.id] && !a.group
+    );
+    if (!y || !cand.length) return;
+    const t = cand[Math.floor(Math.random() * cand.length)];
+    const dist = Math.hypot(t.x - y.x, t.y - y.y);
+    this.planes = [
+      ...this.planes,
+      { id: 'pl' + now, from: [y.x, y.y], to: [t.x, t.y], target: t.id, at: now, dur: Math.round(1600 + dist * 90) }
+    ];
+    this.log('Yaver', 'görev uçağı gönderdi → ' + shortName(t.id), '#b3a6ff', now);
   }
 
   private moveBot(now: number) {

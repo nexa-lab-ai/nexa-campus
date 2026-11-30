@@ -179,6 +179,46 @@ function Mascot({ engine, tag }: { engine: CampusEngine; tag: boolean }) {
   );
 }
 
+/** Yaver's task planes: an arc from Yaver to the desk, flown with offset-path (one element per plane). */
+function Planes({ engine }: { engine: CampusEngine }) {
+  const arcs = engine.planes.map(p => {
+    const a = iso(p.from[0], p.from[1]),
+      b = iso(p.to[0], p.to[1]);
+    const ax = a.X,
+      ay = a.Y - 42,
+      bx = b.X,
+      by = b.Y - 34;
+    const cx = (ax + bx) / 2,
+      cy = Math.min(ay, by) - 90 - Math.hypot(bx - ax, by - ay) * 0.12;
+    return {
+      p,
+      d: `M${ax.toFixed(0)} ${ay.toFixed(0)} Q${cx.toFixed(0)} ${cy.toFixed(0)} ${bx.toFixed(0)} ${by.toFixed(0)}`
+    };
+  });
+  return (
+    <>
+      <svg className="plane-trails" width={SW} height={SH} aria-hidden="true">
+        {arcs.map(({ p, d }) => (
+          <path key={p.id} d={d} style={{ animationDuration: p.dur + 'ms' }} />
+        ))}
+      </svg>
+      {arcs.map(({ p, d }) => (
+        <div
+          key={p.id}
+          className="plane"
+          aria-hidden="true"
+          style={{ offsetPath: `path('${d}')`, animationDuration: p.dur + 'ms' }}
+        >
+          <svg width="18" height="14" viewBox="0 0 18 14">
+            <path d="M1 7 L17 1 L11 13 L8.5 8.5 Z" fill="#f4f6ff" stroke="#b3a6ff" strokeWidth="0.8" />
+            <path d="M8.5 8.5 L17 1" stroke="#b3a6ff" strokeWidth="0.8" />
+          </svg>
+        </div>
+      ))}
+    </>
+  );
+}
+
 function clockText(min: number) {
   const m = Math.floor(min);
   return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
@@ -809,6 +849,7 @@ export default function Campus({
               />
             ))}
           {html && <Mascot engine={engine} tag={names || bigZoom} />}
+          {html && engine.planes.length > 0 && <Planes engine={engine} />}
           {route && routePts.length > 1 && (
             <svg className="campus-route" width={SW} height={SH} aria-hidden="true">
               <polyline

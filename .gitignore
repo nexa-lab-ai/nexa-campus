@@ -32,6 +32,12 @@ __pycache__/
 # Campus generator scratch output
 tools/campus/out/
 
+# Form exports (personal data, incl. people who did not consent) — keep outside the repo
+*.csv
+*.xlsx
+*.xls
+form-yanitlari/
+
 # Claude Code (personal settings)
 .claude/settings.local.json
 

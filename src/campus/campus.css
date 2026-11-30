@@ -32,6 +32,11 @@
   position: absolute;
   inset: 0;
 }
+.campus-scene > svg {
+  position: absolute;
+  pointer-events: none;
+  overflow: visible;
+}
 .campus {
   --sky: #8fbaf0;
   --dark: 0;
@@ -372,10 +377,10 @@
 }
 
 .yhq-glow {
-  animation: yhqPulse 2.4s ease-in-out infinite;
+  animation: yhqPulse 2.4s steps(6) infinite;
 }
 .yhq-steam {
-  animation: yhqSteam 2s ease-out infinite;
+  animation: yhqSteam 2s steps(6) infinite;
 }
 .yhq-led {
   animation: yhqBlink 1.6s steps(2) infinite;
@@ -384,13 +389,13 @@
   animation: yhqBlink 0.9s steps(2) infinite;
 }
 .yhq-led2 {
-  animation: yhqBlinkB 1.3s ease-in-out infinite;
+  animation: yhqBlinkB 1.3s steps(3) infinite;
 }
 .yhq-led3 {
   animation: yhqBlink 2.2s steps(2) infinite 0.4s;
 }
 .yhq-bar {
-  animation: yhqBar 2.8s ease-in-out infinite;
+  animation: yhqBar 2.8s steps(4) infinite;
 }
 .yhq-neon {
   animation: yhqNeon 7s linear infinite;
@@ -423,7 +428,10 @@
   animation-delay: -4s;
 }
 .c-steam {
-  animation: ambSteam 2.8s ease-out infinite;
+  animation: ambSteam 2.8s steps(7) infinite;
+}
+.c-code.on line {
+  animation: ambCode 2.4s steps(8) infinite;
 }
 [data-s] line:nth-child(2) {
   animation-delay: -0.8s !important;
@@ -467,9 +475,23 @@
     transform: translateY(-4px);
   }
 }
-/* dragging the map pauses scene animations so panning stays smooth */
-.campus.grabbing .campus-stage * {
+/* performance
+   - dragging the map, an off-screen campus or a background tab pause the scene animations
+   - items outside the view (class "off", set by cull() in Campus.tsx) do not animate at all
+   - zoomed out (no .lod-near), details too small to see stand still: steam, chart bars, neon flicker, plants, code */
+.campus.grabbing .campus-stage *,
+.campus.asleep * {
   animation-play-state: paused !important;
+}
+.campus-scene > svg.off * {
+  animation: none !important;
+}
+.campus:not(.lod-near) :is(.yhq-bar, .yhq-neon, .yhq-glow, .c-sway, .c-code line, .yhq-led3) {
+  animation: none;
+}
+.campus:not(.lod-near) :is(.yhq-steam, .c-steam) {
+  animation: none;
+  opacity: 0;
 }
 
 /* Pırıl, the robot vacuum mascot */
@@ -478,9 +500,9 @@
   width: 26px;
   height: 18px;
   pointer-events: none;
-  transition:
-    left 0.9s linear,
-    top 0.9s linear;
+  left: 0;
+  top: 0;
+  transition: transform 0.9s linear;
 }
 .mascot svg {
   display: block;
@@ -655,9 +677,11 @@
   border: 0;
   background: none;
   cursor: pointer;
+  /* positioned with transform (set inline) so walking is a compositor-only transition, no layout per frame */
+  left: 0;
+  top: 0;
   transition:
-    left 0.9s linear,
-    top 0.9s linear,
+    transform 0.9s linear,
     opacity 0.3s;
 }
 .campus-preview .sprite {

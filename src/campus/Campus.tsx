@@ -54,10 +54,10 @@ function loadScene() {
   return sceneCache;
 }
 const Scene = memo(function Scene({ html }: { html: string }) {
-  return <div className="campus-scene" dangerouslySetInnerHTML={{ __html: html }} />;
+  return <div className="campus-scene" aria-hidden="true" dangerouslySetInnerHTML={{ __html: html }} />;
 });
 
-function Sprite({
+const Sprite = memo(function Sprite({
   a,
   engine,
   sel,
@@ -72,8 +72,8 @@ function Sprite({
   a: Agent;
   engine: CampusEngine;
   sel: boolean;
-  onPick: () => void;
-  onFocus?: () => void;
+  onPick: (id: string) => void;
+  onFocus?: (id: string) => void;
   dim: boolean;
   showTag: boolean;
   mine: boolean;
@@ -94,10 +94,10 @@ function Sprite({
     <button
       type="button"
       className="sprite"
-      onClick={onPick}
-      onFocus={onFocus}
+      onClick={() => onPick(a.id)}
+      onFocus={() => onFocus?.(a.id)}
       aria-label={`${m.name}, ${m.role} — ${engine.statusOf(a)}`}
-      style={{ left, top, zIndex: engine.zIndex(a, !!sit), opacity: dim ? 0.2 : 1 }}
+      style={{ transform: `translate(${left}px,${top}px)`, zIndex: engine.zIndex(a, !!sit), opacity: dim ? 0.2 : 1 }}
     >
       {flash && (
         <>
@@ -141,7 +141,7 @@ function Sprite({
       </span>
     </button>
   );
-}
+});
 
 function Mascot({ engine, tag }: { engine: CampusEngine; tag: boolean }) {
   const b = engine.bot,
@@ -149,7 +149,10 @@ function Mascot({ engine, tag }: { engine: CampusEngine; tag: boolean }) {
   return (
     <div
       className={'mascot' + (b.path.length ? ' moving' : '')}
-      style={{ left: Math.round(p.X - 13), top: Math.round(p.Y - 13), zIndex: engine.zIndex(b, false) }}
+      style={{
+        transform: `translate(${Math.round(p.X - 13)}px,${Math.round(p.Y - 13)}px)`,
+        zIndex: engine.zIndex(b, false)
+      }}
       aria-hidden="true"
     >
       {tag && <span className="sprite-tag mascot-tag">Pırıl</span>}
@@ -209,6 +212,15 @@ export default function Campus({
     miniRef = useRef<SVGRectElement>(null);
   const cam = useRef({ x: 0, y: 0, s: 0.5 });
   const camSet = useRef(false);
+  // stable callbacks for the memoised sprites (the latest handlers live in a ref)
+  const handlers = useRef({ pick: (_id: string) => {}, focusChar: (_id: string) => {} });
+  const pickStable = useCallback((id: string) => handlers.current.pick(id), []);
+  const focusStable = useCallback((id: string) => handlers.current.focusChar(id), []);
+  // performance: scene items outside the view stop animating (class "off"); see cull()
+  const items = useRef<{ el: Element; l: number; t: number; r: number; b: number; off: boolean }[]>([]);
+  const codeEls = useRef(new Map<string, Element[]>());
+  const codeOn = useRef(new Set<string>());
+  const [asleep, setAsleep] = useState(false);
   const drag = useRef<{ x: number; y: number; cx: number; cy: number; moved: boolean } | null>(null);
   const ptrs = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<number | null>(null);
@@ -230,37 +242,60 @@ export default function Campus({
     const v = viewRef.current;
     return v ? { w: v.clientWidth || 1200, h: v.clientHeight || 700 } : { w: 1200, h: 700 };
   };
-  const apply = useCallback((anim: Anim = false) => {
+  /** Scene items outside the (target) view get class "off": their animations stop, nothing visible changes. */
+  const cull = useCallback(() => {
+    const list = items.current;
+    if (!list.length) return;
     const c = cam.current,
       v = vsize(),
-      w = SW * c.s,
-      h = SH * c.s,
-      m = 160;
-    c.x = w + m * 2 < v.w ? (v.w - w) / 2 : Math.min(m, Math.max(v.w - w - m, c.x));
-    c.y = h + m * 2 < v.h ? (v.h - h) / 2 : Math.min(m, Math.max(v.h - h - m, c.y));
-    const st = stageRef.current;
-    if (st) {
-      st.style.transition =
-        anim === 'follow'
-          ? `transform ${tickMs / 1000}s linear`
-          : anim === 'tour'
-            ? 'transform 2.4s cubic-bezier(.45,.05,.25,1)'
-            : anim === 'cine'
-              ? 'transform 8s cubic-bezier(.45,.05,.35,1)'
-              : anim
-                ? 'transform .55s cubic-bezier(.2,.7,.2,1)'
-                : 'none';
-      st.style.transform = `translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px) scale(${c.s.toFixed(4)})`;
+      m = 80;
+    const x0 = -c.x / c.s - m,
+      y0 = -c.y / c.s - m,
+      x1 = x0 + v.w / c.s + 2 * m,
+      y1 = y0 + v.h / c.s + 2 * m;
+    for (const it of list) {
+      const off = it.r < x0 || it.l > x1 || it.b < y0 || it.t > y1;
+      if (off !== it.off) {
+        it.off = off;
+        it.el.classList.toggle('off', off);
+      }
     }
-    const r = miniRef.current;
-    if (r) {
-      r.setAttribute('x', ((-c.x / c.s) * MINI.s).toFixed(1));
-      r.setAttribute('y', ((-c.y / c.s) * MINI.s).toFixed(1));
-      r.setAttribute('width', ((v.w / c.s) * MINI.s).toFixed(1));
-      r.setAttribute('height', ((v.h / c.s) * MINI.s).toFixed(1));
-    }
-    setBigZoom(c.s >= 0.95);
   }, []);
+  const apply = useCallback(
+    (anim: Anim = false) => {
+      const c = cam.current,
+        v = vsize(),
+        w = SW * c.s,
+        h = SH * c.s,
+        m = 160;
+      c.x = w + m * 2 < v.w ? (v.w - w) / 2 : Math.min(m, Math.max(v.w - w - m, c.x));
+      c.y = h + m * 2 < v.h ? (v.h - h) / 2 : Math.min(m, Math.max(v.h - h - m, c.y));
+      const st = stageRef.current;
+      if (st) {
+        st.style.transition =
+          anim === 'follow'
+            ? `transform ${tickMs / 1000}s linear`
+            : anim === 'tour'
+              ? 'transform 2.4s cubic-bezier(.45,.05,.25,1)'
+              : anim === 'cine'
+                ? 'transform 8s cubic-bezier(.45,.05,.35,1)'
+                : anim
+                  ? 'transform .55s cubic-bezier(.2,.7,.2,1)'
+                  : 'none';
+        st.style.transform = `translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px) scale(${c.s.toFixed(4)})`;
+      }
+      const r = miniRef.current;
+      if (r) {
+        r.setAttribute('x', ((-c.x / c.s) * MINI.s).toFixed(1));
+        r.setAttribute('y', ((-c.y / c.s) * MINI.s).toFixed(1));
+        r.setAttribute('width', ((v.w / c.s) * MINI.s).toFixed(1));
+        r.setAttribute('height', ((v.h / c.s) * MINI.s).toFixed(1));
+      }
+      setBigZoom(c.s >= 0.95);
+      cull();
+    },
+    [cull]
+  );
   const centerOn = useCallback(
     (X: number, Y: number, s?: number, anim: Anim = 'ease') => {
       const v = vsize(),
@@ -328,9 +363,47 @@ export default function Campus({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [full]);
 
+  useEffect(() => {
+    const st = stageRef.current;
+    if (!html || !st) return;
+    const num = (v: string | null) => parseFloat(v || '0') || 0;
+    items.current = Array.from(st.querySelectorAll<SVGSVGElement>('.campus-scene > svg'))
+      .slice(1) // the floor/wall layer is always on screen
+      .map(el => {
+        const l = num(el.style.left),
+          t = num(el.style.top);
+        return { el, l, t, r: l + num(el.getAttribute('width')), b: t + num(el.getAttribute('height')), off: false };
+      });
+    const map = new Map<string, Element[]>();
+    st.querySelectorAll('[data-s]').forEach(el => {
+      const k = el.getAttribute('data-s')!;
+      map.set(k, [...(map.get(k) || []), el]);
+    });
+    codeEls.current = map;
+    codeOn.current = new Set();
+    apply();
+  }, [html, apply]);
+  // off screen (scrolled away) or in a background tab: no ticks, CSS animations paused
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    let seen = true;
+    const upd = () => setAsleep(!seen || document.hidden);
+    const io = new IntersectionObserver(e => {
+      seen = e[0].isIntersecting;
+      upd();
+    });
+    io.observe(el);
+    document.addEventListener('visibilitychange', upd);
+    return () => {
+      io.disconnect();
+      document.removeEventListener('visibilitychange', upd);
+    };
+  }, []);
+
   // ---------- simulation clock ----------
   useEffect(() => {
-    if (paused) return;
+    if (paused || asleep) return;
     const t = setInterval(() => {
       engine.tick(clockNow());
       setTick(n => n + 1);
@@ -343,7 +416,7 @@ export default function Campus({
       }
     }, tickMs);
     return () => clearInterval(t);
-  }, [engine, follow, paused, centerOn]);
+  }, [engine, follow, paused, asleep, centerOn]);
 
   // preview: slow tour across zones
   useEffect(() => {
@@ -545,6 +618,8 @@ export default function Campus({
     dl.dark > 0.5 ? 'is-night' : '',
     winterMonth(dl.local.month) ? 'season-winter' : '',
     grab ? 'grabbing' : '',
+    bigZoom ? 'lod-near' : '',
+    asleep ? 'asleep' : '',
     photo ? 'photo-mode' : '',
     photo && idle ? 'photo-idle' : '',
     occ.has('play:pingL') && occ.has('play:pingR') ? 'ball-on' : '',
@@ -577,15 +652,37 @@ export default function Campus({
   const winter = winterMonth(dl.local.month);
   const boardZone = ZONES.findIndex(z => z.name === 'Boardroom');
   // code scrolls on the screens of desks where someone is working right now
-  const busy = engine.agents
+  const busySeats = engine.agents
     .filter(a => !a.path.length && a.act === 'work' && a.spot.startsWith('seat:') && a.spot.includes(':B'))
-    .map(a => `.campus [data-s="${a.spot}"] line`);
-  const codeCss = busy.length ? busy.join(',') + '{animation:ambCode 2.4s linear infinite}' : '';
+    .map(a => a.spot)
+    .join('|');
+  useEffect(() => {
+    const now = new Set(busySeats ? busySeats.split('|') : []),
+      was = codeOn.current;
+    for (const k of was) if (!now.has(k)) codeEls.current.get(k)?.forEach(el => el.classList.remove('on'));
+    for (const k of now) if (!was.has(k)) codeEls.current.get(k)?.forEach(el => el.classList.add('on'));
+    codeOn.current = now;
+  }, [busySeats, html]);
   const pick = (id: string, move = false) => {
     if (justDragged.current) return;
     if (!move) internalPick.current = id;
     onSelect?.(id);
   };
+  // keyboard (Tab) focus on a character: keep the overflow box unscrolled and bring the person into view
+  const focusChar = (id: string) => {
+    const v = viewRef.current;
+    if (v) v.scrollTop = v.scrollLeft = 0;
+    setKbFocus(id);
+    const a = engine.agents.find(q => q.id === id);
+    if (!full || !a) return;
+    const p = iso(a.x, a.y),
+      c = cam.current,
+      vs = vsize();
+    const sx = c.x + p.X * c.s,
+      sy = c.y + p.Y * c.s;
+    if (sx < 80 || sy < 80 || sx > vs.w - 80 || sy > vs.h - 80) centerOn(p.X, p.Y - 20);
+  };
+  handlers.current = { pick, focusChar };
 
   return (
     <div
@@ -688,20 +785,8 @@ export default function Campus({
                 a={a}
                 engine={engine}
                 sel={selected === a.id}
-                onPick={() => pick(a.id)}
-                onFocus={() => {
-                  // keyboard (Tab) focus: keep the overflow box unscrolled and bring the person into view
-                  const v = viewRef.current;
-                  if (v) v.scrollTop = v.scrollLeft = 0;
-                  setKbFocus(a.id);
-                  if (!full) return;
-                  const p = iso(a.x, a.y),
-                    c = cam.current,
-                    vs = vsize();
-                  const sx = c.x + p.X * c.s,
-                    sy = c.y + p.Y * c.s;
-                  if (sx < 80 || sy < 80 || sx > vs.w - 80 || sy > vs.h - 80) centerOn(p.X, p.Y - 20);
-                }}
+                onPick={pickStable}
+                onFocus={focusStable}
                 dim={!inFilter(a.id)}
                 mine={NAMES[a.id].group === 'gorkem'}
                 cocoa={winter}
@@ -716,7 +801,6 @@ export default function Campus({
               />
             ))}
           {html && <Mascot engine={engine} tag={names || bigZoom} />}
-          {codeCss && <style>{codeCss}</style>}
           {route && routePts.length > 1 && (
             <svg className="campus-route" width={SW} height={SH} aria-hidden="true">
               <polyline

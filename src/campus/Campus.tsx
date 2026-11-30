@@ -125,10 +125,11 @@ function Sprite({
               <circle cx="11.4" cy="12.8" r="0.95" fill="#2a1a12" />
               <circle cx="16.6" cy="12.8" r="0.95" fill="#2a1a12" />
               {style === 'long' && (
-                <>
-                  <rect x="5.6" y="8" width="3.2" height="13" rx="1.6" fill={lk.hair} />
-                  <rect x="19.2" y="8" width="3.2" height="13" rx="1.6" fill={lk.hair} />
-                </>
+                // one hood-shaped piece: covers the crown and falls down both sides of the face
+                <path
+                  d="M5.2 21.5 V11 C5.2 1.8 22.8 1.8 22.8 11 V21.5 H19.6 V11.6 C17.6 9 10.4 9 8.4 11.6 V21.5 Z"
+                  fill={lk.hair}
+                />
               )}
               {style === 'curly' &&
                 [
@@ -138,8 +139,9 @@ function Sprite({
                   [18, 5.4, 3.1],
                   [20.4, 8.4, 2.8]
                 ].map(([cx, cy, r], i) => <circle key={i} cx={cx} cy={cy} r={r} fill={lk.hair} />)}
-              {style !== 'curly' && style !== 'cap' && (
-                <path d="M6.6 10.5 C7.5 4.5 20.5 4.5 21.4 10.5 C18 8.4 10 8.4 6.6 10.5 Z" fill={lk.hair} />
+              {(style === 'short' || style === 'bun') && (
+                // crown reaches the top of the head (y 4.5) so it never looks bald
+                <path d="M6.4 11 C6 2.2 22 2.2 21.6 11 C18 8.6 10 8.6 6.4 11 Z" fill={lk.hair} />
               )}
               {style === 'bun' && <circle cx="14" cy="3.6" r="3.2" fill={lk.hair} />}
               {style === 'cap' && (

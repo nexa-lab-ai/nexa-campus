@@ -4,7 +4,7 @@ import FormLink from '../components/FormLink';
 import { ORDER, NAMES } from '../campus/engine';
 
 const Campus = lazy(() => import('../campus/Campus'));
-const TOUR = [3, 1, 6, 7, 8, 2, 10, 13, 15];
+const TOUR = [6, 1, 0, 2, 3, 4, 5, 10, 13, 15];
 const humans = ORDER.filter(id => NAMES[id].kind === 'human').length;
 const agents = ORDER.length - humans;
 

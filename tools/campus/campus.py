@@ -840,7 +840,7 @@ def bookshelf_left(x, y, l, h=74):
                 it.add(box(x + 0.36, y + 0.05 + k * 0.24, 0.02, 0.18, random.randint(10, 14), col, col, col, z0=hh))
     obst(x, y, x + 0.35, y + l)
 
-def private_room(x1, y1, x2, y2, owner, color, agents, title):
+def private_room(x1, y1, x2, y2, owner, color, agents, title=None):
     floor_zone(x1, y1, x2, y2, "#272238", "planks", "#2f2944")
     rug(x1 + 0.5, y1 + 3.4, 3.0, 2.4, "#2f2a4a", color)
     bookshelf_left(x1 + 0.08, y1 + 0.5, 1.6)
@@ -858,9 +858,10 @@ def private_room(x1, y1, x2, y2, owner, color, agents, title):
             it.add(line(a1, b1, ["#2a3a6a", "#b24a3a", "#2f8a4a"][r], 1.4))
     obst(x2 - 0.2, y1 + 1.2, x2, y1 + 2.8)
     glass_x(x1, y1, y2, color); glass_x(x2, y1, y2, color)
-    glass_y(y1, x1, x2, color)
+    glass_y(y1, x1, x2, color, doors=[(x1 + 2.7, x1 + 3.9)])
     glass_y(y2, x1, x2, color, doors=[(x1 + 2.7, x1 + 3.9)])
-    room_sign(x1 + 0.3, x2 - 0.3, y1, title, color)
+    if title:
+        room_sign(x1 + 0.3, x2 - 0.3, y1, title, color)
 
 def meeting_room(x1, y1, x2, y2, key, color, title, per_side=4):
     floor_zone(x1, y1, x2, y2, "#262043", "grid", "#2d2650", 1.0)
@@ -989,7 +990,6 @@ exec_office(4.8, 0.3, 9.2, 7.4, "yaver", "#b3a6ff", (5.8, 7.0), right_door=(3.3,
 FLOOR.append(flat(3.4, 3.95, 7.0, 0.5, 0.35, "#3a3020", ' stroke="#ffd166" stroke-width="1.5" stroke-opacity="0.7"'))
 for k in range(12):
     FLOOR.append(flat(3.6 + k * 0.58, 4.15, 0.22, 0.1, 0.4, "#ffd166", ' class="yhq-glow" opacity="0.8"'))
-wall_sign_left(7.0, 1.2, 104, 124, "GÖRKEM ERGÜNE", "#ffd166", 12)
 bench_cluster(10.6, 2.2, 5,
               [("scholar", "dual"), ("chrono", "single"), ("coach", "single"), ("mentor", "dual"), (None, "triple")],
               [("venture", "triple"), ("metrics", "triple"), ("creator", "dual"), ("buddy", "paper"), (None, "dual")], "mine")
@@ -1020,12 +1020,13 @@ team_room(44.3, 0.2, 56.0, 9.2, "FELLOWSHIP", "#aab3d9", [
 wall_sign_right(45.4, 55.0, 124, 138, "FELLOWSHIP · GENEL OFİS", "#aab3d9", 10)
 
 # Band B
-boardroom(0.3, 10.0, 9.2, 18.2)
-wall_sign_left(17.6, 11.0, 108, 126, "BOARDROOM", "#a99cff", 12)
-private_room(10.8, 10.0, 15.6, 18.2, "mehmet", "#ff8a5b", ["atlas"], "MEHMET SAĞDIÇ")
-private_room(16.0, 10.0, 20.8, 18.2, "emirhan", "#5be3a0", ["nova"], "EMİRHAN KOCAKER")
-private_room(21.2, 10.0, 26.0, 18.2, "gozde", "#ff7ec8", ["lyra"], "GÖZDE KACAR")
-meeting_room(26.4, 10.0, 31.4, 18.2, "t2", "#ffb547", "TOPLANTI 2")
+# NEXA Ekip: Görkem's office (top-left) with Mehmet, Gözde, Emirhan right below it, no name signs
+private_room(0.3, 10.0, 5.1, 18.2, "mehmet", "#ff8a5b", ["atlas"])
+private_room(5.5, 10.0, 10.3, 18.2, "gozde", "#ff7ec8", ["lyra"])
+private_room(10.7, 10.0, 15.5, 18.2, "emirhan", "#5be3a0", ["nova"])
+wall_sign_left(17.6, 11.0, 108, 126, "NEXA EKİP", "#ffd166", 12)
+meeting_room(17.1, 10.0, 22.1, 18.2, "t2", "#ffb547", "TOPLANTI 2")
+meeting_room(22.5, 10.0, 31.4, 18.2, "board", "#a99cff", "BOARDROOM", per_side=5)
 war_room(31.8, 10.0, 44.0, 18.2)
 research_lab(44.6, 10.0, 56.0, 18.2, left_door=False)
 
@@ -1047,7 +1048,7 @@ for (x, y, k) in [(9.6, 0.5, 2), (21.0, 0.5, 1), (33.0, 0.5, 2), (9.7, 19.0, 0),
 
 SEAT_AGENT.update({"echo": "studio:pod0", "caption": "studio:pod1", "reel": "studio:edit0", "frame": "studio:edit1"})
 
-for k, p in enumerate([(5.0, 9.0), (15.5, 9.4), (27.0, 9.3), (38.8, 9.5), (50.0, 9.5), (10.0, 14.0), (35.2, 15.0), (41.5, 15.2), (6.0, 19.1), (15.0, 19.2),
+for k, p in enumerate([(5.0, 9.0), (15.5, 9.4), (27.0, 9.3), (38.8, 9.5), (50.0, 9.5), (16.3, 14.0), (35.2, 15.0), (41.5, 15.2), (6.0, 19.1), (15.0, 19.2),
                        (27.0, 19.2), (38.0, 19.2), (50.0, 19.2), (21.2, 25.0), (33.2, 25.0), (10.0, 25.0), (43.0, 27.0)]):
     spot(f"walk:{k}", p, None, None, "walk", "corridor")
 

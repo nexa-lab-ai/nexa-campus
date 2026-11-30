@@ -520,6 +520,71 @@
   border-radius: 0;
 }
 
+/* photo mode: every overlay hides, a small bar stays (and fades out when idle) */
+.photo-mode .campus-zones,
+.photo-mode .campus-feed,
+.photo-mode .campus-mini,
+.photo-mode .campus-tools,
+.photo-mode .campus-banner,
+.photo-mode .campus-status,
+.photo-mode .campus-detail,
+.photo-mode .sprite-tag,
+.photo-mode .sprite-ring,
+.photo-mode .campus-route,
+.campus-frame:has(.photo-mode) .route-hud {
+  display: none;
+}
+.campus-photo-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 999px;
+  background: rgba(10, 13, 30, 0.88);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.6s;
+  white-space: nowrap;
+}
+.campus-photo-bar .mono {
+  color: var(--muted);
+  font-size: 11px;
+  margin-right: 4px;
+}
+.campus-photo-bar button {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #151b3a;
+  color: var(--ink);
+  font: 600 12px var(--sans);
+  cursor: pointer;
+}
+.campus-photo-bar button[aria-pressed='true'] {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #04141a;
+}
+.campus-photo-bar button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.photo-idle .campus-photo-bar:not(:focus-within) {
+  opacity: 0;
+}
+.photo-idle .campus-view {
+  cursor: none;
+}
+.campus:fullscreen {
+  background: #070a16;
+}
+
 /* agents */
 .sprite {
   position: absolute;
@@ -936,6 +1001,16 @@
     transform: none;
   }
   .campus-status small {
+    display: none;
+  }
+  .campus-photo-bar {
+    left: 10px;
+    right: 10px;
+    transform: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .campus-photo-bar .mono {
     display: none;
   }
   .campus-banner,

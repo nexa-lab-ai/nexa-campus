@@ -24,6 +24,7 @@ import { ROOM_INFO } from '../content/rooms';
 import { clockNow } from './clock';
 import { daylight } from './daylight';
 import WindowWeather from './Weather';
+import { download, snapshotPng } from './snapshot';
 import './campus.css';
 
 export type RouteStep = { id: string; label: string };
@@ -37,6 +38,8 @@ type Props = {
 };
 
 const BASE = import.meta.env.BASE_URL;
+type Anim = false | 'ease' | 'follow' | 'tour' | 'cine';
+const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // The static scene is ~1 MB of SVG; fetch it once and insert it once.
 let sceneCache: Promise<string> | null = null;
@@ -297,6 +300,12 @@ export default function Campus({
   const [grab, setGrab] = useState(false);
   const [paused, setPaused] = useState(false);
   const [room, setRoom] = useState<number | null>(null);
+  // photo mode: UI hidden, optional slow cinematic camera tour, PNG export of the current view
+  const [photo, setPhoto] = useState(false);
+  const [cine, setCine] = useState(false);
+  const [shooting, setShooting] = useState(false);
+  const [idle, setIdle] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const roomRef = useRef<HTMLElement>(null);
   const viewRef = useRef<HTMLDivElement>(null),
     stageRef = useRef<HTMLDivElement>(null),
@@ -323,7 +332,7 @@ export default function Campus({
     const v = viewRef.current;
     return v ? { w: v.clientWidth || 1200, h: v.clientHeight || 700 } : { w: 1200, h: 700 };
   };
-  const apply = useCallback((anim: false | 'ease' | 'follow' | 'tour' = false) => {
+  const apply = useCallback((anim: Anim = false) => {
     const c = cam.current,
       v = vsize(),
       w = SW * c.s,
@@ -338,9 +347,11 @@ export default function Campus({
           ? `transform ${tickMs / 1000}s linear`
           : anim === 'tour'
             ? 'transform 2.4s cubic-bezier(.45,.05,.25,1)'
-            : anim
-              ? 'transform .55s cubic-bezier(.2,.7,.2,1)'
-              : 'none';
+            : anim === 'cine'
+              ? 'transform 8s cubic-bezier(.45,.05,.35,1)'
+              : anim
+                ? 'transform .55s cubic-bezier(.2,.7,.2,1)'
+                : 'none';
       st.style.transform = `translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px) scale(${c.s.toFixed(4)})`;
     }
     const r = miniRef.current;
@@ -353,7 +364,7 @@ export default function Campus({
     setBigZoom(c.s >= 0.95);
   }, []);
   const centerOn = useCallback(
-    (X: number, Y: number, s?: number, anim: false | 'ease' | 'follow' | 'tour' = 'ease') => {
+    (X: number, Y: number, s?: number, anim: Anim = 'ease') => {
       const v = vsize(),
         c = cam.current;
       if (s) c.s = s;
@@ -458,6 +469,65 @@ export default function Campus({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, html]);
 
+  // photo mode
+  const enterPhoto = () => {
+    setPhoto(true);
+    setRoom(null);
+    onSelect?.(null);
+    setFollow(null);
+    setCine(!reducedMotion());
+  };
+  const exitPhoto = () => {
+    setPhoto(false);
+    setCine(false);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  };
+  useEffect(() => {
+    if (!photo || !cine) return;
+    const order = ZONES.map((_, i) => i).sort(() => Math.random() - 0.5);
+    let k = 0;
+    const go = () => {
+      const z = ZONES[order[k++ % order.length]];
+      centerOn(z.c[0], z.c[1], Math.max(0.85, Math.min(1.4, (vsize().w / (z.w + 260)) * 1.1)), 'cine');
+    };
+    go();
+    const t = setInterval(go, 8600);
+    return () => clearInterval(t);
+  }, [photo, cine, centerOn]);
+  useEffect(() => {
+    if (!photo) return;
+    let t = setTimeout(() => setIdle(true), 2600);
+    const wake = () => {
+      setIdle(false);
+      clearTimeout(t);
+      t = setTimeout(() => setIdle(true), 2600);
+    };
+    const el = rootRef.current;
+    el?.addEventListener('pointermove', wake);
+    el?.addEventListener('keydown', wake);
+    return () => {
+      clearTimeout(t);
+      setIdle(false);
+      el?.removeEventListener('pointermove', wake);
+      el?.removeEventListener('keydown', wake);
+    };
+  }, [photo]);
+  const savePng = async () => {
+    const st = stageRef.current;
+    if (!st || shooting) return;
+    setShooting(true);
+    try {
+      const v = vsize(),
+        l = dl.local,
+        p2 = (n: number) => String(n).padStart(2, '0');
+      const stamp = `${l.year}-${p2(l.month)}-${p2(l.day)} ${clockText(l.minutes)}`;
+      const blob = await snapshotPng(st, v.w, v.h, { ...cam.current }, `NEXA LAB kampüsü · simülasyon · ${stamp}`);
+      download(blob, `nexa-kampus-${stamp.replace(/[ :]/g, '-')}.png`);
+    } finally {
+      setShooting(false);
+    }
+  };
+
   // a selected person replaces an open room card
   useEffect(() => {
     if (selected) setRoom(null);
@@ -522,6 +592,7 @@ export default function Campus({
       dr.moved = true;
       viewRef.current?.setPointerCapture(e.pointerId);
       setFollow(null);
+      setCine(false);
       setGrab(true);
     }
     if (dr.moved) {
@@ -560,6 +631,8 @@ export default function Campus({
     full ? 'campus-full' : 'campus-preview',
     dl.dark > 0.5 ? 'is-night' : '',
     grab ? 'grabbing' : '',
+    photo ? 'photo-mode' : '',
+    photo && idle ? 'photo-idle' : '',
     occ.has('play:pingL') && occ.has('play:pingR') ? 'ball-on' : '',
     occ.has('gym:bag') ? 'bag-on' : '',
     ...[0, 1, 2].map(k => (occ.has('gym:tread' + k) ? 'belt' + k + '-on' : '')),
@@ -599,6 +672,7 @@ export default function Campus({
 
   return (
     <div
+      ref={rootRef}
       className={rootCls}
       style={
         {
@@ -618,8 +692,16 @@ export default function Campus({
         onPointerCancel={onUp}
         onClick={onMapClick}
         onKeyDown={e => {
+          if ((e.target as HTMLElement).closest('input, textarea')) return;
+          if ((e.key === 'h' || e.key === 'H') && full && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            e.preventDefault();
+            if (photo) exitPhoto();
+            else enterPhoto();
+            return;
+          }
           if (e.key !== 'Escape') return;
-          if (room !== null) setRoom(null);
+          if (photo) exitPhoto();
+          else if (room !== null) setRoom(null);
           else if (selected) onSelect?.(null);
         }}
         aria-label="NEXA kampüsü — izometrik ofis haritası"
@@ -758,6 +840,14 @@ export default function Campus({
             >
               Aa
             </button>
+            <button type="button" onClick={enterPhoto} aria-label="Fotoğraf modu (H)" title="Fotoğraf modu (H)">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M4 7h3l1.6-2h6.8L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm8 2.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"
+                  fill="currentColor"
+                />
+              </svg>
+            </button>
             <button
               type="button"
               onClick={() => setPaused(p => !p)}
@@ -765,6 +855,39 @@ export default function Campus({
               aria-label={paused ? 'Devam et' : 'Duraklat'}
             >
               {paused ? '▶' : '❚❚'}
+            </button>
+          </div>
+        )}
+
+        {full && photo && (
+          <div className="campus-photo-bar" role="toolbar" aria-label="Fotoğraf modu">
+            <span className="mono">Fotoğraf modu</span>
+            <button
+              type="button"
+              aria-pressed={cine}
+              disabled={reducedMotion()}
+              title={reducedMotion() ? 'Hareket azaltma açık: tur kapalı' : undefined}
+              onClick={() => setCine(c => !c)}
+            >
+              {cine ? 'Turu durdur' : 'Sinematik tur'}
+            </button>
+            <button type="button" onClick={savePng} disabled={shooting}>
+              {shooting ? 'Hazırlanıyor…' : 'PNG indir'}
+            </button>
+            {typeof document !== 'undefined' && document.fullscreenEnabled && (
+              <button
+                type="button"
+                onClick={() =>
+                  document.fullscreenElement
+                    ? document.exitFullscreen().catch(() => {})
+                    : rootRef.current?.requestFullscreen().catch(() => {})
+                }
+              >
+                Tam ekran
+              </button>
+            )}
+            <button type="button" onClick={exitPhoto} aria-label="Fotoğraf modundan çık (Esc)">
+              Çık
             </button>
           </div>
         )}

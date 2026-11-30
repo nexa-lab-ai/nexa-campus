@@ -6,20 +6,20 @@
       "name": "Görkem Ergüne",
       "team": "ekip",
       "role": "Kurucu",
-      "school": "Yeditepe Üniversitesi · Bilgisayar Mühendisliği",
+      "school": "Yeditepe Üniversitesi · Bilgisayar Mühendisliği · 2. sınıf",
       "bio": "NEXA'nın kurucusu. Ürünleri, Yaver ajan altyapısını ve bu kampüsü kuruyor.",
       "focus": "",
-      "skills": [],
+      "skills": ["Görüntü İşleme", "Proje Yönetimi", "Ürün Geliştirme", "LLM", "System Design"],
       "links": {
-        "linkedin": "",
+        "linkedin": "https://www.linkedin.com/in/gorkemergune",
         "github": "https://github.com/gorkemergune",
         "portfolio": "https://gorkemergune.com",
-        "email": ""
+        "email": "gorkemergune2@gmail.com"
       },
       "photo": "",
       "avatar": {
-        "style": "",
-        "acc": "",
+        "style": "long",
+        "acc": "glasses",
         "color": ""
       },
       "hangout": "",
@@ -82,24 +82,24 @@
       "name": "Gözde Kacar",
       "team": "ekip",
       "role": "",
-      "school": "",
+      "school": "Muğla Sıtkı Koçman Üniversitesi · Bilgisayar Mühendisliği · 2. sınıf",
       "bio": "",
       "focus": "",
-      "skills": [],
+      "skills": ["Python", "Java", "OOP", "figma", "dsa"],
       "links": {
-        "linkedin": "",
-        "github": "",
-        "portfolio": "",
-        "email": ""
+        "linkedin": "https://linkedin.com/in/profile/gözde-kacar",
+        "github": "https://github.com/gozdekcr",
+        "portfolio": "https://gozdekcr.github.io/portfolio/",
+        "email": "gozdekacar02@gmail.com"
       },
       "photo": "",
       "avatar": {
-        "style": "",
-        "acc": "",
-        "color": ""
+        "style": "long",
+        "acc": "none",
+        "color": "#B57EDC"
       },
       "hangout": "",
-      "consent": false,
+      "consent": true,
       "assistant": "lyra",
       "assistantName": ""
     },
@@ -108,24 +108,24 @@
       "name": "Kaan",
       "team": "stajyer",
       "role": "",
-      "school": "",
+      "school": "Kadir Has Üniversitesi · Bilgisayar Mühendisliği · 1. sınıf",
       "bio": "",
       "focus": "",
-      "skills": [],
+      "skills": ["Yapay zekâ araçları", "Prompt tasarımı", "İş akışı otomasyonu", "Git/GitHub", "Araştırma ve analiz"],
       "links": {
-        "linkedin": "",
-        "github": "",
-        "portfolio": "",
-        "email": ""
+        "linkedin": "https://www.linkedin.com/in/kaanyunusemre",
+        "github": "https://github.com/Biontra",
+        "portfolio": "https://biontra.github.io/",
+        "email": "kaan102006@gmail.com"
       },
       "photo": "",
       "avatar": {
-        "style": "",
-        "acc": "",
-        "color": ""
+        "style": "short",
+        "acc": "phones",
+        "color": "#4cbcff"
       },
       "hangout": "",
-      "consent": false
+      "consent": true
     },
     {
       "id": "kutay",
@@ -156,72 +156,72 @@
       "name": "Mustafa",
       "team": "stajyer",
       "role": "",
-      "school": "",
+      "school": "Yeditepe Üniversitesi · Elektrik Elektronik · 4. sınıf",
       "bio": "",
       "focus": "",
-      "skills": [],
+      "skills": ["Java", "Python"],
       "links": {
-        "linkedin": "",
-        "github": "",
-        "portfolio": "",
-        "email": ""
+        "linkedin": "https://linkedin.com/in/mustafa-emre-olmez/",
+        "github": "https://github.com/Akranium",
+        "portfolio": "https://github.com/Akranium/akranium.github.io",
+        "email": "akranium@proton.me"
       },
       "photo": "",
       "avatar": {
-        "style": "",
-        "acc": "",
-        "color": ""
+        "style": "short",
+        "acc": "phones",
+        "color": "#ff8a5b"
       },
       "hangout": "",
-      "consent": false
+      "consent": true
     },
     {
       "id": "sedat",
       "name": "Sedat",
       "team": "stajyer",
       "role": "",
-      "school": "",
+      "school": "Hasan Kalyoncu Üniversitesi · Bilgisayar Mühendisliği · 2. sınıf",
       "bio": "",
       "focus": "",
-      "skills": [],
+      "skills": ["Python", "C++", "C#", "Linux"],
       "links": {
-        "linkedin": "",
-        "github": "",
-        "portfolio": "",
-        "email": ""
+        "linkedin": "https://www.linkedin.com/in/sedat-%C3%A7oban-508b74386/",
+        "github": "https://github.com/foqunty",
+        "portfolio": "https://foqunty.github.io",
+        "email": "sedatcoban655@gmail.com"
       },
       "photo": "",
       "avatar": {
-        "style": "",
-        "acc": "",
-        "color": ""
+        "style": "long",
+        "acc": "phones",
+        "color": "#5be3a0"
       },
       "hangout": "",
-      "consent": false
+      "consent": true
     },
     {
       "id": "tuana",
       "name": "Tuana",
       "team": "stajyer",
       "role": "",
-      "school": "",
+      "school": "Samsun Üniversitesi · Yazılım Mühendisliği · 3. sınıf",
       "bio": "",
       "focus": "",
-      "skills": [],
+      "skills": ["React", "TypeScript", "Node.js", "Python", "Figma", "SQL"],
       "links": {
-        "linkedin": "",
-        "github": "",
-        "portfolio": "",
-        "email": ""
+        "linkedin": "https://linkedin.com/in/tuana-metdar",
+        "github": "https://github.com/tuana0410",
+        "portfolio": "https://tuana0410.github.io",
+        "email": "tmetdar@gmail.com"
       },
       "photo": "",
       "avatar": {
-        "style": "",
-        "acc": "",
-        "color": ""
+        "style": "long",
+        "acc": "phones",
+        "color": "#9d8cff"
       },
       "hangout": "",
-      "consent": false
+      "consent": true
     }
   ],
   "fellowshipSeats": 6,

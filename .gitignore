@@ -37,6 +37,7 @@ tools/campus/out/
 *.xlsx
 *.xls
 form-yanitlari/
+ekip.txt
 
 # Claude Code (personal settings)
 .claude/settings.local.json

@@ -7,25 +7,50 @@ type Spot = { pt: Pt; app: Pt; sit: { elev: number; back: boolean } | null; kind
 type Zone = { name: string; color: string; r: [number, number, number, number]; c: [number, number]; w: number };
 export type Kind = 'human' | 'agent';
 export type Group = 'gorkem' | 'mehmet' | 'emirhan' | 'gozde' | 'nexa' | 'genel';
-export type Member = { id: string; name: string; role: string; group: Group; color: string; kind: Kind; owner: string; mode: 'live' | 'commit' };
+export type Member = {
+  id: string;
+  name: string;
+  role: string;
+  group: Group;
+  color: string;
+  kind: Kind;
+  owner: string;
+  mode: 'live' | 'commit';
+};
 export type Look = { skin: string; hair: string; style: string; acc: string };
 export type Agent = {
-  id: string; spot: string; act: string; x: number; y: number; path: Pt[]; until: number;
-  carry?: 'cup' | 'laptop' | null; group?: string | null; room?: string; wait?: number;
+  id: string;
+  spot: string;
+  act: string;
+  x: number;
+  y: number;
+  path: Pt[];
+  until: number;
+  carry?: 'cup' | 'laptop' | null;
+  group?: string | null;
+  room?: string;
+  wait?: number;
 };
 export type FeedItem = { id: string; time: string; who: string; text: string; color: string };
 export type Meeting = { id: string; room: string; title: string; color: string; end: number };
 export type Banner = { title: string; text: string; color: string; at: number } | null;
 
 const DATA = RAW as unknown as {
-  origin: [number, number]; stage: [number, number]; map: [number, number];
+  origin: [number, number];
+  stage: [number, number];
+  map: [number, number];
   mini: { w: number; h: number; s: number; zones: { pts: Pt[]; color: string; base?: boolean }[] };
-  obst: [number, number, number, number][]; big: [number, number, number, number, number][];
-  spots: Record<string, Spot>; roster: [string, string, string, Group, string, Kind, string, 'live' | 'commit'][];
-  home: Record<string, string>; look: Record<string, Look>; zones: Zone[];
+  obst: [number, number, number, number][];
+  big: [number, number, number, number, number][];
+  spots: Record<string, Spot>;
+  roster: [string, string, string, Group, string, Kind, string, 'live' | 'commit'][];
+  home: Record<string, string>;
+  look: Record<string, Look>;
+  zones: Zone[];
 };
 
-export const TW = 32, TH = 16;
+export const TW = 32,
+  TH = 16;
 export const [OX, OY] = DATA.origin;
 export const [SW, SH] = DATA.stage;
 export const MINI = DATA.mini;
@@ -33,7 +58,9 @@ export const ZONES = DATA.zones;
 export const SPOTS = DATA.spots;
 export const HOME = DATA.home;
 export const LOOK = DATA.look;
-export function iso(x: number, y: number) { return { X: OX + (x - y) * TW, Y: OY + (x + y) * TH }; }
+export function iso(x: number, y: number) {
+  return { X: OX + (x - y) * TW, Y: OY + (x + y) * TH };
+}
 
 export const NAMES: Record<string, Member> = {};
 export const ORDER: string[] = [];
@@ -49,30 +76,48 @@ export function shortName(id: string) {
 }
 
 // ---------- walkable grid + A* (binary heap) ----------
-const CELL = 0.25, PAD = 0.2;
+const CELL = 0.25,
+  PAD = 0.2;
 const [MAPW, MAPH] = DATA.map;
-export const GW = Math.ceil(MAPW / CELL), GH = Math.ceil(MAPH / CELL);
+export const GW = Math.ceil(MAPW / CELL),
+  GH = Math.ceil(MAPH / CELL);
 export const BLOCK = new Uint8Array(GW * GH);
-for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) {
-  const cx = (gx + 0.5) * CELL, cy = (gy + 0.5) * CELL;
-  if (cx < 0.25 || cy < 0.25 || cx > MAPW - 0.25 || cy > MAPH - 0.25) BLOCK[gy * GW + gx] = 1;
-}
-for (const o of DATA.obst) {
-  const x1 = Math.max(0, Math.floor((o[0] - PAD) / CELL)), x2 = Math.min(GW - 1, Math.floor((o[2] + PAD) / CELL));
-  const y1 = Math.max(0, Math.floor((o[1] - PAD) / CELL)), y2 = Math.min(GH - 1, Math.floor((o[3] + PAD) / CELL));
-  for (let gy = y1; gy <= y2; gy++) for (let gx = x1; gx <= x2; gx++) {
-    const cx = (gx + 0.5) * CELL, cy = (gy + 0.5) * CELL;
-    if (cx > o[0] - PAD && cx < o[2] + PAD && cy > o[1] - PAD && cy < o[3] + PAD) BLOCK[gy * GW + gx] = 1;
+for (let gy = 0; gy < GH; gy++)
+  for (let gx = 0; gx < GW; gx++) {
+    const cx = (gx + 0.5) * CELL,
+      cy = (gy + 0.5) * CELL;
+    if (cx < 0.25 || cy < 0.25 || cx > MAPW - 0.25 || cy > MAPH - 0.25) BLOCK[gy * GW + gx] = 1;
   }
+for (const o of DATA.obst) {
+  const x1 = Math.max(0, Math.floor((o[0] - PAD) / CELL)),
+    x2 = Math.min(GW - 1, Math.floor((o[2] + PAD) / CELL));
+  const y1 = Math.max(0, Math.floor((o[1] - PAD) / CELL)),
+    y2 = Math.min(GH - 1, Math.floor((o[3] + PAD) / CELL));
+  for (let gy = y1; gy <= y2; gy++)
+    for (let gx = x1; gx <= x2; gx++) {
+      const cx = (gx + 0.5) * CELL,
+        cy = (gy + 0.5) * CELL;
+      if (cx > o[0] - PAD && cx < o[2] + PAD && cy > o[1] - PAD && cy < o[3] + PAD) BLOCK[gy * GW + gx] = 1;
+    }
 }
-export function cellOf(p: Pt): Pt { return [Math.max(0, Math.min(GW - 1, Math.floor(p[0] / CELL))), Math.max(0, Math.min(GH - 1, Math.floor(p[1] / CELL)))]; }
-function centerOf(i: number): Pt { return [((i % GW) + 0.5) * CELL, (Math.floor(i / GW) + 0.5) * CELL]; }
+export function cellOf(p: Pt): Pt {
+  return [
+    Math.max(0, Math.min(GW - 1, Math.floor(p[0] / CELL))),
+    Math.max(0, Math.min(GH - 1, Math.floor(p[1] / CELL)))
+  ];
+}
+function centerOf(i: number): Pt {
+  return [((i % GW) + 0.5) * CELL, (Math.floor(i / GW) + 0.5) * CELL];
+}
 function nearestFree(c: Pt): Pt {
   if (!BLOCK[c[1] * GW + c[0]]) return c;
-  for (let r = 1; r < 10; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
-    const x = c[0] + dx, y = c[1] + dy;
-    if (x >= 0 && y >= 0 && x < GW && y < GH && !BLOCK[y * GW + x]) return [x, y];
-  }
+  for (let r = 1; r < 10; r++)
+    for (let dy = -r; dy <= r; dy++)
+      for (let dx = -r; dx <= r; dx++) {
+        const x = c[0] + dx,
+          y = c[1] + dy;
+        if (x >= 0 && y >= 0 && x < GW && y < GH && !BLOCK[y * GW + x]) return [x, y];
+      }
   return c;
 }
 export function clearPt(p: Pt, m: number) {
@@ -82,71 +127,125 @@ export function clearPt(p: Pt, m: number) {
 }
 function lineFree(a: Pt, b: Pt) {
   const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.05));
-  for (let i = 0; i <= n; i++) { const t = i / n; if (!clearPt([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], 0.1)) return false; }
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    if (!clearPt([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], 0.1)) return false;
+  }
   return true;
 }
-const G = new Float32Array(GW * GH), FROM = new Int32Array(GW * GH), SEEN = new Int32Array(GW * GH);
+const G = new Float32Array(GW * GH),
+  FROM = new Int32Array(GW * GH),
+  SEEN = new Int32Array(GW * GH);
 let STAMP = 0;
 function astar(from: Pt, to: Pt): Pt[] | null {
-  const s = nearestFree(cellOf(from)), g = nearestFree(cellOf(to)), si = s[1] * GW + s[0], gi = g[1] * GW + g[0];
+  const s = nearestFree(cellOf(from)),
+    g = nearestFree(cellOf(to)),
+    si = s[1] * GW + s[0],
+    gi = g[1] * GW + g[0];
   STAMP++;
-  const heap: number[] = [], hf: number[] = [];
+  const heap: number[] = [],
+    hf: number[] = [];
   const push = (i: number, f: number) => {
-    heap.push(i); hf.push(f); let k = heap.length - 1;
-    while (k > 0) { const p = (k - 1) >> 1; if (hf[p] <= hf[k]) break; [heap[p], heap[k]] = [heap[k], heap[p]]; [hf[p], hf[k]] = [hf[k], hf[p]]; k = p; }
+    heap.push(i);
+    hf.push(f);
+    let k = heap.length - 1;
+    while (k > 0) {
+      const p = (k - 1) >> 1;
+      if (hf[p] <= hf[k]) break;
+      [heap[p], heap[k]] = [heap[k], heap[p]];
+      [hf[p], hf[k]] = [hf[k], hf[p]];
+      k = p;
+    }
   };
   const pop = () => {
-    const top = heap[0], li = heap.pop()!, lf = hf.pop()!;
+    const top = heap[0],
+      li = heap.pop()!,
+      lf = hf.pop()!;
     if (heap.length) {
-      heap[0] = li; hf[0] = lf; let k = 0; const n = heap.length;
+      heap[0] = li;
+      hf[0] = lf;
+      let k = 0;
+      const n = heap.length;
       for (;;) {
-        const l = 2 * k + 1, r = l + 1; let m = k;
-        if (l < n && hf[l] < hf[m]) m = l; if (r < n && hf[r] < hf[m]) m = r; if (m === k) break;
-        [heap[m], heap[k]] = [heap[k], heap[m]]; [hf[m], hf[k]] = [hf[k], hf[m]]; k = m;
+        const l = 2 * k + 1,
+          r = l + 1;
+        let m = k;
+        if (l < n && hf[l] < hf[m]) m = l;
+        if (r < n && hf[r] < hf[m]) m = r;
+        if (m === k) break;
+        [heap[m], heap[k]] = [heap[k], heap[m]];
+        [hf[m], hf[k]] = [hf[k], hf[m]];
+        k = m;
       }
     }
     return top;
   };
-  SEEN[si] = STAMP; G[si] = 0; FROM[si] = -1; push(si, 0);
+  SEEN[si] = STAMP;
+  G[si] = 0;
+  FROM[si] = -1;
+  push(si, 0);
   let guard = 0;
   while (heap.length && guard++ < 60000) {
-    const cur = pop(); if (cur === gi) break;
-    const cx = cur % GW, cy = (cur - cx) / GW, cg = G[cur];
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-      if (!dx && !dy) continue;
-      const nx = cx + dx, ny = cy + dy; if (nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue;
-      const ni = ny * GW + nx; if (BLOCK[ni]) continue;
-      if (dx && dy && (BLOCK[cy * GW + nx] || BLOCK[ny * GW + cx])) continue;
-      const ng = cg + (dx && dy ? 1.4142 : 1);
-      if (SEEN[ni] !== STAMP || ng < G[ni] - 1e-6) {
-        SEEN[ni] = STAMP; G[ni] = ng; FROM[ni] = cur;
-        const hx = Math.abs(g[0] - nx), hy = Math.abs(g[1] - ny);
-        push(ni, ng + Math.max(hx, hy) + 0.4142 * Math.min(hx, hy));
+    const cur = pop();
+    if (cur === gi) break;
+    const cx = cur % GW,
+      cy = (cur - cx) / GW,
+      cg = G[cur];
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        const nx = cx + dx,
+          ny = cy + dy;
+        if (nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue;
+        const ni = ny * GW + nx;
+        if (BLOCK[ni]) continue;
+        if (dx && dy && (BLOCK[cy * GW + nx] || BLOCK[ny * GW + cx])) continue;
+        const ng = cg + (dx && dy ? 1.4142 : 1);
+        if (SEEN[ni] !== STAMP || ng < G[ni] - 1e-6) {
+          SEEN[ni] = STAMP;
+          G[ni] = ng;
+          FROM[ni] = cur;
+          const hx = Math.abs(g[0] - nx),
+            hy = Math.abs(g[1] - ny);
+          push(ni, ng + Math.max(hx, hy) + 0.4142 * Math.min(hx, hy));
+        }
       }
-    }
   }
   if (SEEN[gi] !== STAMP) return null;
-  const out: Pt[] = []; let c = gi;
-  while (c !== -1) { out.push(centerOf(c)); c = FROM[c]; }
+  const out: Pt[] = [];
+  let c = gi;
+  while (c !== -1) {
+    out.push(centerOf(c));
+    c = FROM[c];
+  }
   return out.reverse();
 }
 function smooth(pts: Pt[]) {
   if (pts.length < 3) return pts;
-  const out = [pts[0]]; let i = 0;
-  while (i < pts.length - 1) { let j = Math.min(pts.length - 1, i + 40); while (j > i + 1 && !lineFree(pts[i], pts[j])) j--; out.push(pts[j]); i = j; }
+  const out = [pts[0]];
+  let i = 0;
+  while (i < pts.length - 1) {
+    let j = Math.min(pts.length - 1, i + 40);
+    while (j > i + 1 && !lineFree(pts[i], pts[j])) j--;
+    out.push(pts[j]);
+    i = j;
+  }
   return out;
 }
 const STEP = 0.75;
 function steps(pts: Pt[]) {
   const out: Pt[] = [];
   for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1], b = pts[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / STEP));
-    for (let k = 1; k <= n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
+    const a = pts[i - 1],
+      b = pts[i],
+      n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / STEP));
+    for (let k = 1; k <= n; k++) out.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
   }
   return out;
 }
 export function routeFrom(pos: Pt | null, fromKey: string | null, toKey: string): Pt[] | null {
-  const b = SPOTS[toKey], start = fromKey ? SPOTS[fromKey].app : pos!;
+  const b = SPOTS[toKey],
+    start = fromKey ? SPOTS[fromKey].app : pos!;
   const path = astar(start, b.app);
   if (!path) return null;
   let chain: Pt[] = [fromKey ? SPOTS[fromKey].pt : pos!, start, ...smooth(path), b.app];
@@ -169,41 +268,97 @@ const ACTS: Record<string, { prefix: string[]; label: string; going: string }> =
 const WEIGHTS: Record<string, Record<string, number>> = {
   base: { work: 50, coffee: 12, lounge: 7, play: 6, gym: 5, walk: 7, war: 3, lab: 2 },
   gorkem: { work: 88, coffee: 6, lounge: 1, play: 0, gym: 0, walk: 1, war: 0, lab: 0 },
-  nexa: { war: 6, coffee: 14 }, genel: { lab: 5, play: 8 }, human: { coffee: 16, lounge: 9, gym: 7 }
+  nexa: { war: 6, coffee: 14 },
+  genel: { lab: 5, play: 8 },
+  human: { coffee: 16, lounge: 9, gym: 7 }
 };
 const seats = (prefix: string, keys: string[]) => keys.map(k => prefix + k);
 export const ROOMS: Record<string, { name: string; seats: string[] }> = {
-  board: { name: 'Boardroom', seats: seats('meet:board:', ['a0', 'a1', 'a2', 'a3', 'a4', 'b0', 'b1', 'b2', 'b3', 'b4']) },
-  t2: { name: 'Toplantı 2', seats: seats('meet:t2:', ['a0', 'a1', 'a2', 'a3', 'b0', 'b1', 'b2', 'b3', 's0', 's1', 's2']) },
-  standup: { name: 'Görkem’in ekibi', seats: seats('seat:mine2:', ['A0', 'A1', 'A2', 'A3', 'A4', 'B0', 'B1', 'B2', 'B3', 'B4']) },
+  board: {
+    name: 'Boardroom',
+    seats: seats('meet:board:', ['a0', 'a1', 'a2', 'a3', 'a4', 'b0', 'b1', 'b2', 'b3', 'b4'])
+  },
+  t2: {
+    name: 'Toplantı 2',
+    seats: seats('meet:t2:', ['a0', 'a1', 'a2', 'a3', 'b0', 'b1', 'b2', 'b3', 's0', 's1', 's2'])
+  },
+  standup: {
+    name: 'Görkem’in ekibi',
+    seats: seats('seat:mine2:', ['A0', 'A1', 'A2', 'A3', 'A4', 'B0', 'B1', 'B2', 'B3', 'B4'])
+  },
   focus: { name: 'Focus odası', seats: seats('meet:focus:', ['a0', 'a1', 'a2', 'b0', 'b1', 'b2']) },
-  nexa: { name: 'NEXA stajyer odası', seats: seats('meet:nexa:', ['a0', 'a1', 'a2', 'a3', 'a4', 'b0', 'b1', 'b2', 'b3', 'b4']) },
+  nexa: {
+    name: 'NEXA stajyer odası',
+    seats: seats('meet:nexa:', ['a0', 'a1', 'a2', 'a3', 'a4', 'b0', 'b1', 'b2', 'b3', 'b4'])
+  },
   fellow: { name: 'Fellowship köşesi', seats: ['meet:fellow:0', 'meet:fellow:1'] },
   mehmet: { name: 'Mehmet’in odası', seats: ['meet:mehmet:0', 'meet:mehmet:1'] },
   emirhan: { name: 'Emirhan’ın odası', seats: ['meet:emirhan:0', 'meet:emirhan:1'] },
   gozde: { name: 'Gözde’nin odası', seats: ['meet:gozde:0', 'meet:gozde:1'] }
 };
-const ofGroup = (g: Group, kind?: Kind) => ORDER.filter(id => NAMES[id].group === g && (!kind || NAMES[id].kind === kind));
+const ofGroup = (g: Group, kind?: Kind) =>
+  ORDER.filter(id => NAMES[id].group === g && (!kind || NAMES[id].kind === kind));
 const EVENTS: { title: string; room: string; ids: () => string[]; color: string; rare?: boolean }[] = [
-  { title: 'Liderler toplantısı', room: 'board', ids: () => ['gorkem', 'mehmet', 'emirhan', 'gozde', 'yaver'], color: '#ffd166' },
+  {
+    title: 'Liderler toplantısı',
+    room: 'board',
+    ids: () => ['gorkem', 'mehmet', 'emirhan', 'gozde', 'yaver'],
+    color: '#ffd166'
+  },
   { title: 'Yaver standup', room: 'standup', ids: () => ofGroup('gorkem'), color: '#ffd166' },
   { title: 'NEXA stajyer toplantısı', room: 'nexa', ids: () => ofGroup('nexa'), color: '#38d9c0' },
-  { title: 'NEXA × Görkem', room: 't2', ids: () => ['gorkem', 'venture', ...ofGroup('nexa')], color: '#38d9c0', rare: true },
-  { title: 'Fellowship oryantasyonu', room: 't2', ids: () => [...ofGroup('genel', 'human'), 'tensor', 'forge'], color: '#aab3d9' },
+  {
+    title: 'NEXA × Görkem',
+    room: 't2',
+    ids: () => ['gorkem', 'venture', ...ofGroup('nexa')],
+    color: '#38d9c0',
+    rare: true
+  },
+  {
+    title: 'Fellowship oryantasyonu',
+    room: 't2',
+    ids: () => [...ofGroup('genel', 'human'), 'tensor', 'forge'],
+    color: '#aab3d9'
+  },
   { title: 'Genel ofis sync', room: 'board', ids: () => ofGroup('genel', 'agent'), color: '#5b9cff' },
-  { title: 'Araştırma okuma saati', room: 'focus', ids: () => ['tensor', 'gradient', 'sigma', 'quark', 'neuron'], color: '#7ee0ff' },
+  {
+    title: 'Araştırma okuma saati',
+    room: 'focus',
+    ids: () => ['tensor', 'gradient', 'sigma', 'quark', 'neuron'],
+    color: '#7ee0ff'
+  },
   { title: 'Mehmet · Atlas brifingi', room: 'mehmet', ids: () => ['mehmet', 'atlas'], color: '#ff8a5b' },
   { title: 'Emirhan · Nova brifingi', room: 'emirhan', ids: () => ['emirhan', 'nova'], color: '#5be3a0' },
   { title: 'Gözde · Lyra brifingi', room: 'gozde', ids: () => ['gozde', 'lyra'], color: '#ff7ec8' },
-  { title: 'Fellow mentorluğu', room: 'fellow', ids: () => ['fellow' + (1 + Math.floor(Math.random() * 6)), 'docker'], color: '#aab3d9' }
+  {
+    title: 'Fellow mentorluğu',
+    room: 'fellow',
+    ids: () => ['fellow' + (1 + Math.floor(Math.random() * 6)), 'docker'],
+    color: '#aab3d9'
+  }
 ];
-const weightsFor = (id: string) => { const m = NAMES[id]; return { ...WEIGHTS.base, ...(WEIGHTS[m.group] || {}), ...(m.kind === 'human' ? WEIGHTS.human : {}) }; };
-function pickW(w: Record<string, number>) { let t = 0; for (const k in w) t += w[k]; let r = Math.random() * t; for (const k in w) { r -= w[k]; if (r <= 0) return k; } return 'work'; }
+const weightsFor = (id: string) => {
+  const m = NAMES[id];
+  return { ...WEIGHTS.base, ...(WEIGHTS[m.group] || {}), ...(m.kind === 'human' ? WEIGHTS.human : {}) };
+};
+function pickW(w: Record<string, number>) {
+  let t = 0;
+  for (const k in w) t += w[k];
+  let r = Math.random() * t;
+  for (const k in w) {
+    r -= w[k];
+    if (r <= 0) return k;
+  }
+  return 'work';
+}
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pad2 = (n: number) => (n < 10 ? '0' : '') + n;
 export const hm = (d: Date) => pad2(d.getHours()) + ':' + pad2(d.getMinutes());
 export function zoneOf(x: number, y: number) {
-  for (let i = 0; i < ZONES.length; i++) { const z = ZONES[i].r; if (x >= z[0] && x <= z[2] && y >= z[1] && y <= z[3]) return i; }
+  for (let i = 0; i < ZONES.length; i++) {
+    const z = ZONES[i].r;
+    if (x >= z[0] && x <= z[2] && y >= z[1] && y <= z[3]) return i;
+  }
   return -1;
 }
 
@@ -217,27 +372,53 @@ export class CampusEngine {
 
   constructor(now = Date.now()) {
     const START: Record<string, string> = {
-      echo: 'play:arcade0', palette: 'coffee:t0s0', kernel: 'coffee:t0s1', kutay: 'coffee:t1s0', mustafa: 'coffee:t1s1', ledger: 'war:stand0',
-      sigma: 'lab:rack2', socket: 'gym:tread1', fellow2: 'lounge:s01', pixel: 'lounge:s02', nova: 'coffee:counter2', patch: 'play:bean1',
-      fellow3: 'walk:2', fellow5: 'lib:chair0', sedat: 'gym:tread0'
+      echo: 'play:arcade0',
+      palette: 'coffee:t0s0',
+      kernel: 'coffee:t0s1',
+      kutay: 'coffee:t1s0',
+      mustafa: 'coffee:t1s1',
+      ledger: 'war:stand0',
+      sigma: 'lab:rack2',
+      socket: 'gym:tread1',
+      fellow2: 'lounge:s01',
+      pixel: 'lounge:s02',
+      nova: 'coffee:counter2',
+      patch: 'play:bean1',
+      fellow3: 'walk:2',
+      fellow5: 'lib:chair0',
+      sedat: 'gym:tread0'
     };
     this.agents = ORDER.map(id => {
-      const key = START[id] || HOME[id], p = SPOTS[key].pt;
+      const key = START[id] || HOME[id],
+        p = SPOTS[key].pt;
       let act = 'work';
       if (START[id]) for (const k in ACTS) if (ACTS[k].prefix.some(pf => key.startsWith(pf))) act = k;
       return { id, spot: key, act, x: p[0], y: p[1], path: [], until: now + rand(4000, 40000) };
     });
-    this.feed = [{ id: 'f0', time: hm(new Date(now)), who: 'Yaver', text: 'kampüsü açtı — ' + ORDER.length + ' kişi ve ajan vardiyada.', color: '#b3a6ff' }];
-    this.nextGroup = now + 7000; this.nextPair = now + 6000;
+    this.feed = [
+      {
+        id: 'f0',
+        time: hm(new Date(now)),
+        who: 'Yaver',
+        text: 'kampüsü açtı — ' + ORDER.length + ' kişi ve ajan vardiyada.',
+        color: '#b3a6ff'
+      }
+    ];
+    this.nextGroup = now + 7000;
+    this.nextPair = now + 6000;
   }
 
   private log(who: string, text: string, color: string, now: number) {
-    this.feed = [{ id: 'f' + now + Math.random(), time: hm(new Date(now)), who, text, color }, ...this.feed].slice(0, 6);
+    this.feed = [{ id: 'f' + now + Math.random(), time: hm(new Date(now)), who, text, color }, ...this.feed].slice(
+      0,
+      6
+    );
   }
   private go(a: Agent, key: string, act: string, until: number): Agent {
     const path = a.path.length ? routeFrom([a.x, a.y], null, key) : routeFrom(null, a.spot, key);
     if (!path) return a;
-    const carry = act === 'coffee' ? 'cup' : act === 'meeting' || act === 'war' ? 'laptop' : a.act === 'coffee' ? 'cup' : null;
+    const carry =
+      act === 'coffee' ? 'cup' : act === 'meeting' || act === 'war' ? 'laptop' : a.act === 'coffee' ? 'cup' : null;
     return { ...a, spot: key, act, path, until, carry };
   }
 
@@ -254,22 +435,45 @@ export class CampusEngine {
 
     let agents = this.agents.map((a, idx): Agent => {
       if (a.path.length) {
-        const p = a.path[0], rest = a.path.slice(1);
+        const p = a.path[0],
+          rest = a.path.slice(1);
         if (rest.length && (a.wait || 0) < 3 && crowded(a.id, p)) return { ...a, wait: (a.wait || 0) + 1 };
         pos[idx] = [a.id, p[0], p[1]];
-        return { ...a, x: p[0], y: p[1], path: rest, wait: 0, carry: rest.length ? a.carry : a.act === 'coffee' ? 'cup' : null };
+        return {
+          ...a,
+          x: p[0],
+          y: p[1],
+          path: rest,
+          wait: 0,
+          carry: rest.length ? a.carry : a.act === 'coffee' ? 'cup' : null
+        };
       }
       if (a.until > now || a.group) return a;
       const home = HOME[a.id];
       let act = a.spot !== home && Math.random() < 0.6 ? 'work' : pickW(weightsFor(a.id));
       if (a.id === 'gorkem' || a.id === 'yaver') {
         const r = Math.random();
-        act = a.spot !== home ? 'work' : r < 0.5 ? 'work' : r < 0.72 ? 'talk' : r < 0.82 ? 'coffee' : r < 0.88 ? (a.id === 'gorkem' ? 'gym' : 'work') : 'visit';
+        act =
+          a.spot !== home
+            ? 'work'
+            : r < 0.5
+              ? 'work'
+              : r < 0.72
+                ? 'talk'
+                : r < 0.82
+                  ? 'coffee'
+                  : r < 0.88
+                    ? a.id === 'gorkem'
+                      ? 'gym'
+                      : 'work'
+                    : 'visit';
         if (act === 'talk') {
           const tk = ['mine:talk0', 'mine:talk1', 'mine:talk2', 'mine:talk3'].filter(k => !used[k]);
           if (tk.length) {
-            const k3 = tk[Math.floor(Math.random() * tk.length)], who = ['scholar', 'chrono', 'coach', 'mentor'][+k3.slice(-1)];
-            used[k3] = a.id; this.log(shortName(a.id), NAMES[who].name + '’ın masasına uğradı.', NAMES[a.id].color, now);
+            const k3 = tk[Math.floor(Math.random() * tk.length)],
+              who = ['scholar', 'chrono', 'coach', 'mentor'][+k3.slice(-1)];
+            used[k3] = a.id;
+            this.log(shortName(a.id), NAMES[who].name + '’ın masasına uğradı.', NAMES[a.id].color, now);
             return this.go(a, k3, 'talk', now + rand(12000, 22000));
           }
           act = 'work';
@@ -277,7 +481,13 @@ export class CampusEngine {
         if (act === 'visit') {
           const k2 = a.id === 'gorkem' ? 'sofa:yaver:0' : 'sofa:gorkem:0';
           if (!used[k2]) {
-            used[k2] = a.id; this.log(shortName(a.id), a.id === 'gorkem' ? 'Yaver’in odasına geçti.' : 'Görkem’in odasına brifinge gidiyor.', NAMES[a.id].color, now);
+            used[k2] = a.id;
+            this.log(
+              shortName(a.id),
+              a.id === 'gorkem' ? 'Yaver’in odasına geçti.' : 'Görkem’in odasına brifinge gidiyor.',
+              NAMES[a.id].color,
+              now
+            );
             return this.go(a, k2, 'visit', now + rand(15000, 30000));
           }
           act = 'work';
@@ -292,14 +502,17 @@ export class CampusEngine {
       const k = freeOf(act);
       if (!k) return { ...a, until: now + 8000 };
       used[k] = a.id;
-      if (Math.random() < 0.3) this.log(shortName(a.id), ACTS[act].going.toLocaleLowerCase('tr') + '.', NAMES[a.id].color, now);
+      if (Math.random() < 0.3)
+        this.log(shortName(a.id), ACTS[act].going.toLocaleLowerCase('tr') + '.', NAMES[a.id].color, now);
       return this.go(a, k, act, now + (focus ? rand(9000, 18000) : rand(15000, 38000)));
     });
 
     // meetings, several rooms at once
     const ended = this.meetings.filter(m => now > m.end);
     for (const m of ended) {
-      agents = agents.map(a => a.group !== m.id ? a : this.go({ ...a, group: null }, HOME[a.id], 'work', now + rand(20000, 60000)));
+      agents = agents.map(a =>
+        a.group !== m.id ? a : this.go({ ...a, group: null }, HOME[a.id], 'work', now + rand(20000, 60000))
+      );
       this.log(ROOMS[m.room].name, m.title + ' bitti.', m.color, now);
     }
     this.meetings = this.meetings.filter(m => now <= m.end);
@@ -308,14 +521,26 @@ export class CampusEngine {
       const busy = new Set(this.meetings.map(m => m.room));
       const cand = EVENTS.filter(e => !busy.has(e.room) && (!e.rare || Math.random() < 0.3));
       if (cand.length) {
-        const ev = cand[Math.floor(Math.random() * cand.length)], gid = 'g' + now + Math.floor(Math.random() * 1000);
-        const want = new Set(ev.ids()), free = ROOMS[ev.room].seats.slice();
+        const ev = cand[Math.floor(Math.random() * cand.length)],
+          gid = 'g' + now + Math.floor(Math.random() * 1000);
+        const want = new Set(ev.ids()),
+          free = ROOMS[ev.room].seats.slice();
         const members = agents.filter(a => want.has(a.id) && !a.group).slice(0, free.length);
         if (members.length >= 2) {
           const ids = new Set(members.map(m => m.id));
-          agents = agents.map(a => !ids.has(a.id) ? a : { ...this.go(a, free.shift()!, 'meeting', now + 999999), group: gid, room: ev.room });
-          this.meetings = [...this.meetings, { id: gid, room: ev.room, title: ev.title, color: ev.color, end: now + rand(38000, 62000) }];
-          this.banner = { title: ROOMS[ev.room].name, text: ev.title + ' · ' + members.length + ' kişi', color: ev.color, at: now };
+          agents = agents.map(a =>
+            !ids.has(a.id) ? a : { ...this.go(a, free.shift()!, 'meeting', now + 999999), group: gid, room: ev.room }
+          );
+          this.meetings = [
+            ...this.meetings,
+            { id: gid, room: ev.room, title: ev.title, color: ev.color, end: now + rand(38000, 62000) }
+          ];
+          this.banner = {
+            title: ROOMS[ev.room].name,
+            text: ev.title + ' · ' + members.length + ' kişi',
+            color: ev.color,
+            at: now
+          };
           this.log(ROOMS[ev.room].name, ev.title + ' başladı (' + members.length + ' kişi).', ev.color, now);
         }
       }
@@ -325,13 +550,24 @@ export class CampusEngine {
     // ping-pong / foosball pairs
     if (now > this.nextPair) {
       this.nextPair = now + rand(14000, 26000);
-      const game = Math.random() < 0.55 ? ['play:pingL', 'play:pingR', 'masa tenisi'] : ['play:fooA', 'play:fooB', 'langırt'];
+      const game =
+        Math.random() < 0.55 ? ['play:pingL', 'play:pingR', 'masa tenisi'] : ['play:fooA', 'play:fooB', 'langırt'];
       const busy = new Set(agents.map(a => a.spot));
       if (!busy.has(game[0]) && !busy.has(game[1])) {
-        const idle = agents.filter(a => !a.group && !a.path.length && a.act === 'work' && NAMES[a.id].group !== 'gorkem');
+        const idle = agents.filter(
+          a => !a.group && !a.path.length && a.act === 'work' && NAMES[a.id].group !== 'gorkem'
+        );
         if (idle.length >= 2) {
-          const p1 = idle.splice(Math.floor(Math.random() * idle.length), 1)[0], p2 = idle[Math.floor(Math.random() * idle.length)], until = now + rand(25000, 40000);
-          agents = agents.map(a => a.id === p1.id ? this.go(a, game[0], 'play', until) : a.id === p2.id ? this.go(a, game[1], 'play', until) : a);
+          const p1 = idle.splice(Math.floor(Math.random() * idle.length), 1)[0],
+            p2 = idle[Math.floor(Math.random() * idle.length)],
+            until = now + rand(25000, 40000);
+          agents = agents.map(a =>
+            a.id === p1.id
+              ? this.go(a, game[0], 'play', until)
+              : a.id === p2.id
+                ? this.go(a, game[1], 'play', until)
+                : a
+          );
           this.log(shortName(p1.id) + ' × ' + shortName(p2.id), game[2] + ' maçına gidiyor.', '#ffb547', now);
         }
       }
@@ -341,14 +577,29 @@ export class CampusEngine {
 
   statusOf(a: Agent) {
     const moving = a.path.length > 0;
-    if (a.act === 'meeting') return moving ? 'Toplantıya gidiyor' : (ROOMS[a.room || 'board'] || ROOMS.board).name + ' · toplantıda';
-    if (a.act === 'visit') return moving ? (a.id === 'gorkem' ? 'Yaver’in odasına gidiyor' : 'Görkem’in odasına gidiyor') : 'Birebir görüşmede';
+    if (a.act === 'meeting')
+      return moving ? 'Toplantıya gidiyor' : (ROOMS[a.room || 'board'] || ROOMS.board).name + ' · toplantıda';
+    if (a.act === 'visit')
+      return moving
+        ? a.id === 'gorkem'
+          ? 'Yaver’in odasına gidiyor'
+          : 'Görkem’in odasına gidiyor'
+        : 'Birebir görüşmede';
     if (a.act === 'talk') return moving ? 'Ajanlarının masasına gidiyor' : 'Ajanlarıyla konuşuyor';
-    if (a.act === 'play') return moving ? 'Oyun alanına gidiyor' : a.spot.includes('ping') ? 'Masa tenisi oynuyor' : a.spot.includes('foo') ? 'Langırt oynuyor' : 'Oyun alanında';
+    if (a.act === 'play')
+      return moving
+        ? 'Oyun alanına gidiyor'
+        : a.spot.includes('ping')
+          ? 'Masa tenisi oynuyor'
+          : a.spot.includes('foo')
+            ? 'Langırt oynuyor'
+            : 'Oyun alanında';
     if (a.act === 'work') {
       if (moving) return 'Masasına dönüyor';
       if (HOME[a.id].startsWith('studio')) return 'Stüdyoda çalışıyor';
-      return NAMES[a.id].kind === 'human' && /^seat:[a-z]+$/.test(HOME[a.id]) ? 'Odasında çalışıyor' : 'Masasında çalışıyor';
+      return NAMES[a.id].kind === 'human' && /^seat:[a-z]+$/.test(HOME[a.id])
+        ? 'Odasında çalışıyor'
+        : 'Masasında çalışıyor';
     }
     return moving ? ACTS[a.act].going : ACTS[a.act].label;
   }
@@ -357,12 +608,16 @@ export class CampusEngine {
   zIndex(a: Agent, sit: boolean) {
     let z = Math.round((a.x + a.y) * 20) + (sit ? 6 : 2);
     if (sit) return z;
-    let lo = -1e9, hi = 1e9;
-    const d = a.x - a.y, s = a.x + a.y;
+    let lo = -1e9,
+      hi = 1e9;
+    const d = a.x - a.y,
+      s = a.x + a.y;
     for (const b of DATA.big) {
       if (d < b[0] - b[3] - 0.5 || d > b[2] - b[1] + 0.5) continue;
       if (s < b[0] + b[1] - 2.5 || s > b[2] + b[3] + 1.5) continue;
-      if (a.x >= b[2] - 0.02 || a.y >= b[3] - 0.02) { if (b[4] > lo) lo = b[4]; } else if (b[4] < hi) hi = b[4];
+      if (a.x >= b[2] - 0.02 || a.y >= b[3] - 0.02) {
+        if (b[4] > lo) lo = b[4];
+      } else if (b[4] < hi) hi = b[4];
     }
     if (z <= lo) z = lo + 1;
     if (z >= hi) z = hi - 1;

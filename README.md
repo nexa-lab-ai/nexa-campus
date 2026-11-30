@@ -21,11 +21,11 @@ npm run test:routes  # kimse mobilyanın içinden geçmiyor mu, her nokta erişi
 
 ## İçeriği güncellemek
 
-| Ne | Dosya |
-|---|---|
-| Kişi kartları, biyografiler, ajan notları, fellowship masa sayısı | `src/content/team.json` |
-| Hizmetler, süreç, ürünler, haftalık ritim, örnek görev akışları, iletişim | `src/content/site.ts` |
-| Kampüsteki odalar, masalar, kadro (kim nerede oturuyor) | `tools/campus/campus.py` → `npm run campus` |
+| Ne                                                                        | Dosya                                       |
+| ------------------------------------------------------------------------- | ------------------------------------------- |
+| Kişi kartları, biyografiler, ajan notları, fellowship masa sayısı         | `src/content/team.json`                     |
+| Hizmetler, süreç, ürünler, haftalık ritim, örnek görev akışları, iletişim | `src/content/site.ts`                       |
+| Kampüsteki odalar, masalar, kadro (kim nerede oturuyor)                   | `tools/campus/campus.py` → `npm run campus` |
 
 `npm run campus` sahneyi yeniden üretir: `public/campus/scene.json` (statik izometrik sahne, ~1 MB, çalışma anında yüklenir) ve `src/campus/data.json` (engeller, noktalar, kadro, bölgeler).
 

@@ -1,7 +1,14 @@
 {
   "_readme": "Ekip sitesindeki kişi kartları ve kampüs panelindeki notlar buradan gelir. Değiştir, commit'le, site güncellenir. API bağlantısı yok.",
   "people": [
-    { "id": "gorkem", "name": "Görkem Ergüne", "role": "Kurucu", "team": "lead", "bio": "NEXA'nın kurucusu. Ürünleri, Yaver ajan altyapısını ve bu kampüsü kuruyor.", "links": { "github": "https://github.com/gorkemergune", "web": "https://gorkemergune.com" } },
+    {
+      "id": "gorkem",
+      "name": "Görkem Ergüne",
+      "role": "Kurucu",
+      "team": "lead",
+      "bio": "NEXA'nın kurucusu. Ürünleri, Yaver ajan altyapısını ve bu kampüsü kuruyor.",
+      "links": { "github": "https://github.com/gorkemergune", "web": "https://gorkemergune.com" }
+    },
     { "id": "mehmet", "name": "Mehmet Sağdıç", "role": "Ekip", "team": "lead", "bio": "", "assistant": "atlas" },
     { "id": "emirhan", "name": "Emirhan Kocaker", "role": "Ekip", "team": "lead", "bio": "", "assistant": "nova" },
     { "id": "gozde", "name": "Gözde Kacar", "role": "Ekip", "team": "lead", "bio": "", "assistant": "lyra" },

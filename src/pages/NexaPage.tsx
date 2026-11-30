@@ -13,21 +13,55 @@ export default function NexaPage() {
       <section className="hero wrap">
         <div className="hero-copy">
           <span className="kicker">NEXA · İstanbul</span>
-          <h1>İşine özel<br /><span className="grad">uygulama, otomasyon</span><br />ve AI ajanı.</h1>
-          <p className="lead">Hazır kalıplara sığmayan işler için çalışıyoruz. Akışını dinliyor, sana özel ürünü kuruyor ve ekibimizle — insan ve ajan — haftalık teslimlerle büyütüyoruz.</p>
+          <h1>
+            İşine özel
+            <br />
+            <span className="grad">uygulama, otomasyon</span>
+            <br />
+            ve AI ajanı.
+          </h1>
+          <p className="lead">
+            Hazır kalıplara sığmayan işler için çalışıyoruz. Akışını dinliyor, sana özel ürünü kuruyor ve ekibimizle —
+            insan ve ajan — haftalık teslimlerle büyütüyoruz.
+          </p>
           <div className="cta">
-            <a className="btn" href="#iletisim" onClick={e => { e.preventDefault(); document.getElementById('iletisim')?.scrollIntoView({ behavior: 'smooth' }); }}>Projeni anlat</a>
-            <a className="btn ghost" href="#/lab">Kampüsü gez →</a>
+            <a
+              className="btn"
+              href="#iletisim"
+              onClick={e => {
+                e.preventDefault();
+                document.getElementById('iletisim')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
+              Projeni anlat
+            </a>
+            <a className="btn ghost" href="#/lab">
+              Kampüsü gez →
+            </a>
           </div>
           <dl className="facts">
-            <div><dt>{PRODUCTS.length}</dt><dd>yayında uygulama</dd></div>
-            <div><dt>{humans}</dt><dd>kişi kampüste</dd></div>
-            <div><dt>{agents}</dt><dd>ajan vardiyada</dd></div>
+            <div>
+              <dt>{PRODUCTS.length}</dt>
+              <dd>yayında uygulama</dd>
+            </div>
+            <div>
+              <dt>{humans}</dt>
+              <dd>kişi kampüste</dd>
+            </div>
+            <div>
+              <dt>{agents}</dt>
+              <dd>ajan vardiyada</dd>
+            </div>
           </dl>
         </div>
         <a className="hero-campus" href="#/lab" aria-label="Canlı kampüse gir">
-          <Suspense fallback={<div className="campus-skeleton" />}><Campus variant="preview" tour={TOUR} /></Suspense>
-          <span className="hero-campus-label"><i />Canlı ofis · NEXA LAB<b>Kampüse gir →</b></span>
+          <Suspense fallback={<div className="campus-skeleton" />}>
+            <Campus variant="preview" tour={TOUR} />
+          </Suspense>
+          <span className="hero-campus-label">
+            <i />
+            Canlı ofis · NEXA LAB<b>Kampüse gir →</b>
+          </span>
         </a>
       </section>
 
@@ -56,7 +90,11 @@ export default function NexaPage() {
         </header>
         <ol className="process">
           {PROCESS.map((p, i) => (
-            <li key={p.title}><span className="mono">0{i + 1}</span><h3>{p.title}</h3><p>{p.text}</p></li>
+            <li key={p.title}>
+              <span className="mono">0{i + 1}</span>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </li>
           ))}
         </ol>
       </section>
@@ -85,13 +123,28 @@ export default function NexaPage() {
           <div>
             <span className="kicker">NEXA LAB</span>
             <h2>Arkasında bir ekip ve bir kampüs var.</h2>
-            <p>NEXA LAB, işlerimizin üretildiği yer: kurucu, ekip, NEXA stajyer ekibi, fellow'lar ve onlarla birlikte çalışan ajanlar. Her şeyi canlı bir izometrik ofiste görebilirsin — kim nerede, hangi toplantı sürüyor, bir iş ekipte nasıl akıyor.</p>
-            <a className="btn" href="#/lab">NEXA LAB'e geç →</a>
+            <p>
+              NEXA LAB, işlerimizin üretildiği yer: kurucu, ekip, NEXA stajyer ekibi, fellow'lar ve onlarla birlikte
+              çalışan ajanlar. Her şeyi canlı bir izometrik ofiste görebilirsin — kim nerede, hangi toplantı sürüyor,
+              bir iş ekipte nasıl akıyor.
+            </p>
+            <a className="btn" href="#/lab">
+              NEXA LAB'e geç →
+            </a>
           </div>
           <ul className="lab-list">
-            <li><b>Canlı kampüs</b><span>Sürükle, yakınlaştır, herkesi takip et.</span></li>
-            <li><b>Görev akışı</b><span>Bir iş kişiden ajana nasıl geçiyor, haritada izle.</span></li>
-            <li><b>Fellowship</b><span>Yeni katılanlar için açık masalar.</span></li>
+            <li>
+              <b>Canlı kampüs</b>
+              <span>Sürükle, yakınlaştır, herkesi takip et.</span>
+            </li>
+            <li>
+              <b>Görev akışı</b>
+              <span>Bir iş kişiden ajana nasıl geçiyor, haritada izle.</span>
+            </li>
+            <li>
+              <b>Fellowship</b>
+              <span>Yeni katılanlar için açık masalar.</span>
+            </li>
           </ul>
         </div>
       </section>
@@ -101,10 +154,21 @@ export default function NexaPage() {
           <div>
             <span className="kicker">Sponsorluk</span>
             <h2>Genç bir ekibin büyümesine ortak ol.</h2>
-            <p>NEXA stajyer ekibi ve fellowship programı sponsorlarla büyüyor. Etkinlik, donanım ya da proje desteği için konuşalım.</p>
+            <p>
+              NEXA stajyer ekibi ve fellowship programı sponsorlarla büyüyor. Etkinlik, donanım ya da proje desteği için
+              konuşalım.
+            </p>
           </div>
           <div className="cta">
-            {CONTACT.email ? <a className="btn" href={'mailto:' + CONTACT.email + '?subject=NEXA sponsorluk'}>Sponsorluk için yaz</a> : <a className="btn" href={CONTACT.github} target="_blank" rel="noreferrer">GitHub'dan ulaş</a>}
+            {CONTACT.email ? (
+              <a className="btn" href={'mailto:' + CONTACT.email + '?subject=NEXA sponsorluk'}>
+                Sponsorluk için yaz
+              </a>
+            ) : (
+              <a className="btn" href={CONTACT.github} target="_blank" rel="noreferrer">
+                GitHub'dan ulaş
+              </a>
+            )}
           </div>
         </div>
       </section>

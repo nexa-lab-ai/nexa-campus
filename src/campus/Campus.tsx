@@ -44,6 +44,19 @@ const Scene = memo(function Scene({ html }: { html: string }) {
   return <div className="campus-scene" dangerouslySetInnerHTML={{ __html: html }} />;
 });
 
+// Very dark hair disappears against the night-blue floor; lift it a little so the head never reads as bald.
+function readableHair(hex: string) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = n >> 16,
+    g = (n >> 8) & 255,
+    b = n & 255;
+  const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  if (lum >= 0.2) return hex;
+  const k = 0.4; // mix toward a warm grey
+  const mix = (c: number, t: number) => Math.round(c + (t - c) * k);
+  return '#' + [mix(r, 120), mix(g, 104), mix(b, 112)].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+
 function Sprite({
   a,
   engine,
@@ -63,6 +76,7 @@ function Sprite({
 }) {
   const m = NAMES[a.id],
     lk = LOOK[a.id],
+    hair = readableHair(LOOK[a.id].hair),
     p = iso(a.x, a.y),
     moving = a.path.length > 0;
   const sp = SPOTS[a.spot],
@@ -128,7 +142,10 @@ function Sprite({
                 // one hood-shaped piece: covers the crown and falls down both sides of the face
                 <path
                   d="M5.2 21.5 V11 C5.2 1.8 22.8 1.8 22.8 11 V21.5 H19.6 V11.6 C17.6 9 10.4 9 8.4 11.6 V21.5 Z"
-                  fill={lk.hair}
+                  fill={hair}
+                  stroke="#ffffff"
+                  strokeOpacity={0.28}
+                  strokeWidth={0.7}
                 />
               )}
               {style === 'curly' &&
@@ -138,12 +155,28 @@ function Sprite({
                   [14.6, 4.4, 3.3],
                   [18, 5.4, 3.1],
                   [20.4, 8.4, 2.8]
-                ].map(([cx, cy, r], i) => <circle key={i} cx={cx} cy={cy} r={r} fill={lk.hair} />)}
+                ].map(([cx, cy, r], i) => <circle key={i} cx={cx} cy={cy} r={r} fill={hair} />)}
               {(style === 'short' || style === 'bun') && (
                 // crown reaches the top of the head (y 4.5) so it never looks bald
-                <path d="M6.4 11 C6 2.2 22 2.2 21.6 11 C18 8.6 10 8.6 6.4 11 Z" fill={lk.hair} />
+                <path
+                  d="M6.4 11 C6 2.2 22 2.2 21.6 11 C18 8.6 10 8.6 6.4 11 Z"
+                  fill={hair}
+                  stroke="#ffffff"
+                  strokeOpacity={0.28}
+                  strokeWidth={0.7}
+                />
               )}
-              {style === 'bun' && <circle cx="14" cy="3.6" r="3.2" fill={lk.hair} />}
+              {style === 'bun' && <circle cx="14" cy="3.6" r="3.2" fill={hair} />}
+              {style !== 'cap' && (
+                <path
+                  d="M10.2 6.4 Q14 4.7 17.8 6.4"
+                  fill="none"
+                  stroke="#ffffff"
+                  strokeOpacity={0.3}
+                  strokeWidth={0.9}
+                  strokeLinecap="round"
+                />
+              )}
               {style === 'cap' && (
                 <>
                   <path d="M6.4 10 C7 3.6 21 3.6 21.6 10 Z" fill={m.color} />
@@ -160,10 +193,10 @@ function Sprite({
             </>
           ) : (
             <>
-              <circle cx="14" cy="12" r="7.5" fill={lk.hair} />
+              <circle cx="14" cy="12" r="7.5" fill={hair} stroke="#ffffff" strokeOpacity={0.22} strokeWidth={0.7} />
               <rect x="12" y="18" width="4" height="2" fill={lk.skin} />
-              {style === 'long' && <rect x="7" y="12" width="14" height="10" rx="4" fill={lk.hair} />}
-              {style === 'bun' && <circle cx="14" cy="4" r="3.2" fill={lk.hair} />}
+              {style === 'long' && <rect x="7" y="12" width="14" height="10" rx="4" fill={hair} />}
+              {style === 'bun' && <circle cx="14" cy="4" r="3.2" fill={hair} />}
               {style === 'cap' && <path d="M6.4 11 C7 3.4 21 3.4 21.6 11 Z" fill={m.color} />}
             </>
           )}

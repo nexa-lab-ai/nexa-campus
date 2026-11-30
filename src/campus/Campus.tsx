@@ -75,6 +75,7 @@ function Sprite({
   engine,
   sel,
   onPick,
+  onFocus,
   dim,
   showTag,
   mine,
@@ -84,6 +85,7 @@ function Sprite({
   engine: CampusEngine;
   sel: boolean;
   onPick: () => void;
+  onFocus?: () => void;
   dim: boolean;
   showTag: boolean;
   mine: boolean;
@@ -107,6 +109,7 @@ function Sprite({
       type="button"
       className="sprite"
       onClick={onPick}
+      onFocus={onFocus}
       aria-label={`${m.name}, ${m.role} — ${engine.statusOf(a)}`}
       style={{ left, top, zIndex: engine.zIndex(a, !!sit), opacity: dim ? 0.2 : 1 }}
     >
@@ -306,6 +309,7 @@ export default function Campus({
   const [grab, setGrab] = useState(false);
   const [paused, setPaused] = useState(false);
   const [room, setRoom] = useState<number | null>(null);
+  const [kbFocus, setKbFocus] = useState<string | null>(null);
   // photo mode: UI hidden, optional slow cinematic camera tour, PNG export of the current view
   const [photo, setPhoto] = useState(false);
   const [cine, setCine] = useState(false);
@@ -708,6 +712,38 @@ export default function Campus({
         onClick={onMapClick}
         onKeyDown={e => {
           if ((e.target as HTMLElement).closest('input, textarea')) return;
+          const t = e.target as HTMLElement;
+          const onMap = full && (t === viewRef.current || t.classList.contains('sprite'));
+          if (onMap && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            const k = e.key,
+              st = e.shiftKey ? 200 : 70,
+              v = vsize();
+            if (k.startsWith('Arrow')) {
+              e.preventDefault();
+              setFollow(null);
+              setCine(false);
+              cam.current.x += k === 'ArrowLeft' ? st : k === 'ArrowRight' ? -st : 0;
+              cam.current.y += k === 'ArrowUp' ? st : k === 'ArrowDown' ? -st : 0;
+              apply('ease');
+              return;
+            }
+            if (k === '+' || k === '=' || e.code === 'NumpadAdd') {
+              e.preventDefault();
+              zoomAt(v.w / 2, v.h / 2, 1.25);
+              return;
+            }
+            if (k === '-' || k === '_' || e.code === 'NumpadSubtract') {
+              e.preventDefault();
+              zoomAt(v.w / 2, v.h / 2, 1 / 1.25);
+              return;
+            }
+            if (k === '0') {
+              e.preventDefault();
+              setFollow(null);
+              fit('ease');
+              return;
+            }
+          }
           if ((e.key === 'h' || e.key === 'H') && full && !e.ctrlKey && !e.metaKey && !e.altKey) {
             e.preventDefault();
             if (photo) exitPhoto();
@@ -720,6 +756,17 @@ export default function Campus({
           else if (selected) onSelect?.(null);
         }}
         aria-label="NEXA kampüsü — izometrik ofis haritası"
+        {...(full
+          ? {
+              tabIndex: 0,
+              role: 'region',
+              'aria-roledescription': 'kampüs haritası',
+              'aria-describedby': 'campus-keys'
+            }
+          : {})}
+        onBlur={e => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node)) setKbFocus(null);
+        }}
       >
         <div ref={stageRef} className="campus-stage" style={{ width: SW, height: SH }}>
           {html && <Scene html={html} />}
@@ -744,10 +791,24 @@ export default function Campus({
                 engine={engine}
                 sel={selected === a.id}
                 onPick={() => pick(a.id)}
+                onFocus={() => {
+                  // keyboard (Tab) focus: keep the overflow box unscrolled and bring the person into view
+                  const v = viewRef.current;
+                  if (v) v.scrollTop = v.scrollLeft = 0;
+                  setKbFocus(a.id);
+                  if (!full) return;
+                  const p = iso(a.x, a.y),
+                    c = cam.current,
+                    vs = vsize();
+                  const sx = c.x + p.X * c.s,
+                    sy = c.y + p.Y * c.s;
+                  if (sx < 80 || sy < 80 || sx > vs.w - 80 || sy > vs.h - 80) centerOn(p.X, p.Y - 20);
+                }}
                 dim={!inFilter(a.id)}
                 mine={NAMES[a.id].group === 'gorkem'}
                 cocoa={winter}
                 showTag={
+                  kbFocus === a.id ||
                   names ||
                   (bigZoom && inFilter(a.id)) ||
                   (NAMES[a.id].kind === 'human' && NAMES[a.id].group !== 'genel' && inFilter(a.id)) ||
@@ -795,6 +856,13 @@ export default function Campus({
           <div className="campus-night" />
         </div>
         {!html && <div className="campus-loading">Kampüs yükleniyor…</div>}
+        {full && (
+          <p className="campus-keys" id="campus-keys">
+            <kbd>← ↑ → ↓</kbd> kaydır <kbd>+</kbd>
+            <kbd>−</kbd> yakınlaştır <kbd>0</kbd> tümü <kbd>Tab</kbd> karakterler <kbd>Enter</kbd> detay <kbd>H</kbd>{' '}
+            fotoğraf <kbd>Esc</kbd> kapat
+          </p>
+        )}
 
         {full && (
           <div className="campus-status" aria-label="Kampüs saati">

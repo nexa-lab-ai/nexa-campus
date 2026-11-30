@@ -602,6 +602,50 @@
   background: #070a16;
 }
 
+/* keyboard: focusable map, key hints while it (or a character) has keyboard focus */
+.campus-view:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: -3px;
+}
+.campus-keys {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 21;
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: rgba(10, 13, 30, 0.94);
+  border: 1px solid var(--line);
+  color: #c7cbe0;
+  font: 500 11px var(--sans);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.campus-keys kbd {
+  display: inline-block;
+  margin: 0 3px 0 8px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  border: 1px solid #39448a;
+  background: #151b3a;
+  color: var(--ink);
+  font: 600 10px var(--mono);
+}
+.campus-keys kbd:first-child {
+  margin-left: 0;
+}
+.campus-view:focus-visible .campus-keys,
+.campus-view:has(.sprite:focus-visible) .campus-keys {
+  opacity: 1;
+}
+.photo-mode .campus-keys {
+  display: none;
+}
+
 /* agents */
 .sprite {
   position: absolute;
@@ -1060,6 +1104,9 @@
     scrollbar-width: none;
   }
   .campus-photo-bar .mono {
+    display: none;
+  }
+  .campus-keys {
     display: none;
   }
   .campus-banner,

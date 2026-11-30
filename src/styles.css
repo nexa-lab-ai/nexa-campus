@@ -1457,3 +1457,228 @@ section {
     padding: 18px;
   }
 }
+
+/* Form penceresi */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: start center;
+  padding: 40px 16px;
+  overflow-y: auto;
+  background: rgba(3, 5, 12, 0.72);
+  backdrop-filter: blur(6px);
+  animation: modalIn 0.18s ease-out;
+}
+.modal-box {
+  width: min(820px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.modal-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.modal-head .kicker {
+  margin-bottom: 6px;
+}
+.modal-head h2 {
+  font-size: clamp(24px, 3vw, 32px);
+}
+.modal-close {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #0e1326;
+  color: var(--ink);
+  font-size: 24px;
+  cursor: pointer;
+}
+.modal-close:hover {
+  border-color: var(--mint);
+}
+.form-sub {
+  font: 700 11px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 4px;
+}
+@keyframes modalIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-width: 640px) {
+  .modal {
+    padding: 14px 10px;
+  }
+}
+
+/* Program bilgisi */
+.program-info {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: rgba(6, 8, 15, 0.45);
+}
+.apply > .program-info {
+  margin-bottom: 18px;
+  background: var(--panel);
+}
+.deadline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(124, 242, 208, 0.1);
+  border: 1px solid rgba(124, 242, 208, 0.35);
+}
+.deadline b {
+  color: var(--mint);
+}
+.deadline span {
+  color: #cfd4ee;
+  font-size: 14px;
+}
+.deadline.closed {
+  background: rgba(255, 154, 168, 0.08);
+  border-color: rgba(255, 154, 168, 0.35);
+}
+.deadline.closed b {
+  color: #ff9aa8;
+}
+.facts-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.facts-grid div {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #0a0f22;
+  border: 1px solid var(--line);
+}
+.facts-grid dt {
+  font: 700 10px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.facts-grid dd {
+  margin: 2px 0 0;
+  font: 600 15px var(--display);
+}
+.program-lead {
+  color: #cfd4ee;
+  font-size: 15px;
+}
+.program-info .linklike {
+  align-self: flex-start;
+  font-weight: 600;
+  text-decoration: none;
+}
+.program-more {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: #cfd4ee;
+  font-size: 15px;
+}
+.program-more h3 {
+  font-size: 16px;
+  color: var(--ink);
+  margin-top: 8px;
+}
+.program-more ul {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+}
+.program-more .week {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.program-more .week li {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #0a0f22;
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+.program-more .week .mono {
+  color: var(--violet);
+  font-size: 11px;
+}
+.program-more .cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.program-note {
+  font-size: 13px;
+  color: var(--muted);
+  border-left: 2px solid var(--violet);
+  padding-left: 10px;
+}
+.radio-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.radio-row legend {
+  width: 100%;
+}
+.radio {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 8px !important;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #0a0f22;
+  cursor: pointer;
+  font-weight: 600 !important;
+}
+.radio input {
+  accent-color: var(--mint);
+  width: 16px;
+  height: 16px;
+}
+.radio:has(input:checked) {
+  border-color: var(--mint);
+}
+@media (max-width: 760px) {
+  .facts-grid,
+  .program-more .week {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .program-more .cols {
+    grid-template-columns: 1fr;
+  }
+}

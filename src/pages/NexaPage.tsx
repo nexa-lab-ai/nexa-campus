@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { CONTACT, PROCESS, PRODUCTS, SERVICES } from '../content/site';
+import FormLink from '../components/FormLink';
 import { ORDER, NAMES } from '../campus/engine';
 
 const Campus = lazy(() => import('../campus/Campus'));
@@ -25,9 +26,9 @@ export default function NexaPage() {
             insan ve ajan — haftalık teslimlerle büyütüyoruz.
           </p>
           <div className="cta">
-            <a className="btn" href={'mailto:' + CONTACT.email + '?subject=NEXA proje'}>
+            <FormLink kind="contact" preset="proje" className="btn">
               Projeni anlat
-            </a>
+            </FormLink>
             <a className="btn ghost" href="#/lab">
               Kampüsü gez →
             </a>
@@ -125,9 +126,9 @@ export default function NexaPage() {
               <a className="btn" href="#/lab">
                 NEXA LAB'e geç →
               </a>
-              <a className="btn ghost" href="#/basvur">
+              <FormLink kind="apply" className="btn ghost">
                 Stajyer / Fellow ol
-              </a>
+              </FormLink>
             </div>
           </div>
           <ul className="lab-list">
@@ -158,20 +159,12 @@ export default function NexaPage() {
             </p>
           </div>
           <div className="cta">
-            {CONTACT.email ? (
-              <a className="btn" href={'mailto:' + CONTACT.email + '?subject=NEXA sponsorluk'}>
-                Sponsorluk için yaz
-              </a>
-            ) : null}
-            {CONTACT.email ? (
-              <a className="btn ghost" href={'mailto:' + CONTACT.email + '?subject=NEXA işbirliği'}>
-                İşbirliği teklif et
-              </a>
-            ) : (
-              <a className="btn" href={CONTACT.github} target="_blank" rel="noreferrer">
-                GitHub'dan ulaş
-              </a>
-            )}
+            <FormLink kind="contact" preset="sponsorluk" className="btn">
+              Sponsorluk için yaz
+            </FormLink>
+            <FormLink kind="contact" preset="isbirligi" className="btn ghost">
+              İşbirliği teklif et
+            </FormLink>
           </div>
         </div>
       </section>

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { MISSIONS, RHYTHM } from '../content/site';
+import FormLink from '../components/FormLink';
 import { FELLOW_SEATS, PEOPLE, profile } from '../content/team';
 import { NAMES, ORDER, OWNED, shortName, type Category } from '../campus/engine';
 
@@ -350,9 +351,9 @@ export default function LabPage() {
               Fellowship, NEXA LAB'e yeni katılanların programı. Bir mentorla eşleşir, ilk haftanda ortamını kurar ve
               haftalık toplantıda ilk işini sunarsın. Masan, ajanın ve kampüsteki yerin hazır.
             </p>
-            <a className="btn" href="#/basvur/fellow">
+            <FormLink kind="apply" preset="fellow" className="btn">
               Fellowship'e başvur →
-            </a>
+            </FormLink>
           </div>
           <div className="seats" aria-label={`${FELLOW_SEATS} fellowship masası`}>
             {Array.from({ length: FELLOW_SEATS }).map((_, i) => (

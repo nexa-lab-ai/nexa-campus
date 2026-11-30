@@ -4,9 +4,12 @@ import NexaPage from './pages/NexaPage';
 import LabPage from './pages/LabPage';
 import TeamPage from './pages/TeamPage';
 import ApplyPage from './pages/ApplyPage';
+import ContactPage from './pages/ContactPage';
+import FormModal from './components/FormModal';
+import FormLink from './components/FormLink';
 import { CONTACT } from './content/site';
 
-type Tab = 'nexa' | 'lab' | 'ekip' | 'basvur';
+type Tab = 'nexa' | 'lab' | 'ekip' | 'basvur' | 'iletisim';
 const tabFromHash = (): Tab =>
   location.hash.startsWith('#/lab')
     ? 'lab'
@@ -14,7 +17,9 @@ const tabFromHash = (): Tab =>
       ? 'ekip'
       : location.hash.startsWith('#/basvur')
         ? 'basvur'
-        : 'nexa';
+        : location.hash.startsWith('#/iletisim')
+          ? 'iletisim'
+          : 'nexa';
 
 export default function App() {
   const [tab, setTab] = useState<Tab>(tabFromHash);
@@ -36,7 +41,9 @@ export default function App() {
           ? 'NEXA · Ekip & Stajyerler'
           : tab === 'basvur'
             ? 'NEXA · Başvuru'
-            : 'NEXA · Özel uygulama ve otomasyon';
+            : tab === 'iletisim'
+              ? 'NEXA · İletişim'
+              : 'NEXA · Özel uygulama ve otomasyon';
   }, [tab]);
 
   return (
@@ -64,19 +71,12 @@ export default function App() {
           </a>
         </nav>
         <div className="nav-end">
-          <a className={'btn small' + (tab === 'basvur' ? '' : ' ghost')} href="#/basvur">
+          <FormLink kind="apply" className="btn small ghost">
             Başvur
-          </a>
-          <a
-            className="btn small"
-            href={tab === 'lab' ? '#/lab' : '#/'}
-            onClick={e => {
-              e.preventDefault();
-              document.getElementById('iletisim')?.scrollIntoView({ behavior: 'smooth' });
-            }}
-          >
+          </FormLink>
+          <FormLink kind="contact" preset="proje" className="btn small">
             İletişim
-          </a>
+          </FormLink>
         </div>
       </header>
       <main>
@@ -86,10 +86,13 @@ export default function App() {
           <TeamPage />
         ) : tab === 'basvur' ? (
           <ApplyPage key={hash} />
+        ) : tab === 'iletisim' ? (
+          <ContactPage key={hash} />
         ) : (
           <NexaPage />
         )}
       </main>
+      <FormModal />
       <footer className="footer" id="iletisim">
         <div className="wrap footer-grid">
           <div>
@@ -101,7 +104,7 @@ export default function App() {
             <a href="#/">NEXA</a>
             <a href="#/lab">NEXA LAB · Kampüs</a>
             <a href="#/ekip">Ekip & Stajyerler</a>
-            <a href="#/basvur">Stajyer & Fellow başvurusu</a>
+            <FormLink kind="apply">Stajyer & Fellow başvurusu</FormLink>
             <a
               href="#/lab"
               onClick={() =>
@@ -113,6 +116,12 @@ export default function App() {
           </div>
           <div>
             <h4>İletişim</h4>
+            <FormLink kind="contact" preset="proje">
+              Bize yaz
+            </FormLink>
+            <FormLink kind="contact" preset="hata">
+              Hata / geri bildirim bildir
+            </FormLink>
             <a href={CONTACT.github} target="_blank" rel="noreferrer">
               github.com/nexa-lab-ai
             </a>

@@ -35,11 +35,12 @@ Katkı akışı, commit formatı ve kampüs değişiklik adımları için: [CONT
 
 ## İçeriği güncellemek
 
-| Ne                                                                        | Dosya                                       |
-| ------------------------------------------------------------------------- | ------------------------------------------- |
-| Kişi kartları, biyografiler, ajan notları, fellowship masa sayısı         | `src/content/team.json`                     |
-| Hizmetler, süreç, ürünler, haftalık ritim, örnek görev akışları, iletişim | `src/content/site.ts`                       |
-| Kampüsteki odalar, masalar, kadro (kim nerede oturuyor)                   | `tools/campus/campus.py` → `npm run campus` |
+| Ne                                                                                 | Dosya                                       |
+| ---------------------------------------------------------------------------------- | ------------------------------------------- |
+| Kişi kartları, biyografiler, ajan notları, fellowship masa sayısı                  | `src/content/team.json`                     |
+| Başvuru dönemi: tarihler, program metni, nitelikler (form üstündeki bilgilendirme) | `src/content/program.ts`                    |
+| Hizmetler, süreç, ürünler, haftalık ritim, örnek görev akışları, iletişim          | `src/content/site.ts`                       |
+| Kampüsteki odalar, masalar, kadro (kim nerede oturuyor)                            | `tools/campus/campus.py` → `npm run campus` |
 
 ### Ekip profilleri (EKİP sekmesi, `#/ekip`)
 

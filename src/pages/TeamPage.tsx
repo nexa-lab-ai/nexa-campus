@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CONTACT } from '../content/site';
+import FormLink from '../components/FormLink';
 import { FELLOW_SEATS, PEOPLE, profile, type Person } from '../content/team';
 import { NAMES, OWNED, shortName } from '../campus/engine';
 
@@ -139,9 +140,9 @@ export default function TeamPage() {
           kişinin kampüste bir masası ve bir karakteri var.
         </p>
         <div className="cta">
-          <a className="btn" href="#/basvur">
+          <FormLink kind="apply" className="btn">
             Ekibe katıl — başvur →
-          </a>
+          </FormLink>
         </div>
         <div className="chips team-chips" role="group" aria-label="Ekip filtresi">
           {FILTERS.map(f => (
@@ -175,11 +176,11 @@ export default function TeamPage() {
               ))}
               {g === 'fellow' &&
                 Array.from({ length: openSeats }).map((_, i) => (
-                  <a key={'seat' + i} className="profile seat-card" href="#/basvur/fellow">
+                  <FormLink key={'seat' + i} kind="apply" preset="fellow" className="profile seat-card">
                     <span className="mono">Masa {fellows.length + i + 1}</span>
                     <b>Bu masa boş</b>
                     <span>Fellowship'e başvur →</span>
-                  </a>
+                  </FormLink>
                 ))}
             </div>
           </section>
@@ -194,8 +195,11 @@ export default function TeamPage() {
             <p>Proje, işbirliği, etkinlik ya da sponsorluk için bize yaz.</p>
           </div>
           <div className="cta">
+            <FormLink kind="contact" preset="isbirligi" className="btn">
+              Bize yaz
+            </FormLink>
             {mail && (
-              <a className="btn" href={`mailto:${mail}?subject=NEXA işbirliği`}>
+              <a className="btn ghost" href={`mailto:${mail}?subject=NEXA işbirliği`}>
                 {mail}
               </a>
             )}

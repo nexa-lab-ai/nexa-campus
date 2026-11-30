@@ -5,6 +5,9 @@ import {
   MINI,
   NAMES,
   OWNED,
+  OX,
+  OY,
+  ROOMS,
   SH,
   SPOTS,
   SW,
@@ -17,6 +20,7 @@ import {
   type Category
 } from './engine';
 import { notesFor } from '../content/team';
+import { ROOM_INFO } from '../content/rooms';
 import { clockNow } from './clock';
 import { daylight } from './daylight';
 import WindowWeather from './Weather';
@@ -292,6 +296,8 @@ export default function Campus({
   const [follow, setFollow] = useState<string | null>(null);
   const [grab, setGrab] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [room, setRoom] = useState<number | null>(null);
+  const roomRef = useRef<HTMLElement>(null);
   const viewRef = useRef<HTMLDivElement>(null),
     stageRef = useRef<HTMLDivElement>(null),
     miniRef = useRef<SVGRectElement>(null);
@@ -452,6 +458,32 @@ export default function Campus({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, html]);
 
+  // a selected person replaces an open room card
+  useEffect(() => {
+    if (selected) setRoom(null);
+  }, [selected]);
+  const openRoom = (i: number, focus = false) => {
+    onSelect?.(null);
+    setFollow(null);
+    setRoom(i);
+    if (focus) setTimeout(() => roomRef.current?.focus({ preventScroll: true }), 0);
+  };
+  /** Clicking the floor opens the card of the room under the pointer (screen → tile coordinates). */
+  const onMapClick = (e: React.MouseEvent) => {
+    if (!full || justDragged.current) return;
+    if ((e.target as HTMLElement).closest('button, a, aside, .campus-zones, .campus-feed, .campus-mini, .campus-tools'))
+      return;
+    const r = viewRef.current!.getBoundingClientRect(),
+      c = cam.current;
+    const sx = (e.clientX - r.left - c.x) / c.s,
+      sy = (e.clientY - r.top - c.y) / c.s;
+    const d = (sx - OX) / 32,
+      s = (sy - OY) / 16;
+    const z = zoneOf((d + s) / 2, (s - d) / 2);
+    if (z >= 0) openRoom(z);
+    else setRoom(null);
+  };
+
   // follow the selected route step
   useEffect(() => {
     if (!route || !full) return;
@@ -559,9 +591,9 @@ export default function Campus({
     .filter(a => !a.path.length && a.act === 'work' && a.spot.startsWith('seat:') && a.spot.includes(':B'))
     .map(a => `.campus [data-s="${a.spot}"] line`);
   const codeCss = busy.length ? busy.join(',') + '{animation:ambCode 2.4s linear infinite}' : '';
-  const pick = (id: string) => {
+  const pick = (id: string, move = false) => {
     if (justDragged.current) return;
-    internalPick.current = id;
+    if (!move) internalPick.current = id;
     onSelect?.(id);
   };
 
@@ -584,11 +616,29 @@ export default function Campus({
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
+        onClick={onMapClick}
+        onKeyDown={e => {
+          if (e.key !== 'Escape') return;
+          if (room !== null) setRoom(null);
+          else if (selected) onSelect?.(null);
+        }}
         aria-label="NEXA kampüsü — izometrik ofis haritası"
       >
         <div ref={stageRef} className="campus-stage" style={{ width: SW, height: SH }}>
           {html && <Scene html={html} />}
           {html && <WindowWeather kind={dl.weather} width={SW} height={SH} />}
+          {full && room !== null && (
+            <svg className="campus-roomline" width={SW} height={SH} aria-hidden="true">
+              <polygon
+                points={(() => {
+                  const [x1, y1, x2, y2] = ZONES[room].r;
+                  return [iso(x1, y1), iso(x2, y1), iso(x2, y2), iso(x1, y2)].map(p => p.X + ',' + p.Y).join(' ');
+                })()}
+                stroke={ZONES[room].color}
+                fill={ZONES[room].color}
+              />
+            </svg>
+          )}
           {html &&
             engine.agents.map(a => (
               <Sprite
@@ -726,9 +776,11 @@ export default function Campus({
               <button
                 type="button"
                 key={z.name}
-                onClick={() => {
-                  setFollow(null);
+                aria-label={`${z.name} — odaya git, oda kartını aç`}
+                aria-current={room === i ? 'true' : undefined}
+                onClick={e => {
                   centerOn(z.c[0], z.c[1], Math.max(0.9, Math.min(1.3, vsize().w / (z.w + 160))));
+                  openRoom(i, e.detail === 0);
                 }}
               >
                 <i style={{ background: z.color }} />
@@ -801,6 +853,67 @@ export default function Campus({
             </svg>
           </div>
         )}
+
+        {full &&
+          room !== null &&
+          !sel &&
+          (() => {
+            const z = ZONES[room];
+            const inside = engine.agents.filter(a => zoneOf(a.x, a.y) === room);
+            const mt = engine.meetings.find(m => ROOMS[m.room]?.zone === z.name);
+            return (
+              <aside
+                ref={roomRef}
+                tabIndex={-1}
+                className="campus-detail campus-room campus-scroll"
+                aria-labelledby="campus-room-title"
+                style={{ ['--c' as string]: z.color }}
+              >
+                <header>
+                  <div className="avatar room-swatch" style={{ background: z.color }} aria-hidden="true">
+                    ⌂
+                  </div>
+                  <div>
+                    <h3 id="campus-room-title" style={{ color: z.color }}>
+                      {z.name}
+                    </h3>
+                    <p>Oda kartı</p>
+                  </div>
+                  <button type="button" onClick={() => setRoom(null)} aria-label="Oda kartını kapat">
+                    ×
+                  </button>
+                </header>
+                {ROOM_INFO[z.name] && <p className="note">{ROOM_INFO[z.name]}</p>}
+                {mt && (
+                  <div className="now" role="status">
+                    <small>Süren toplantı</small>
+                    <span>
+                      <i className="room-dot" style={{ background: mt.color }} />
+                      {mt.title} · {engine.agents.filter(a => a.group === mt.id).length} katılımcı
+                    </span>
+                  </div>
+                )}
+                <div className="chips">
+                  <small>Şu an içeride · {inside.length}</small>
+                  {inside.length ? (
+                    inside.map(a => (
+                      <button type="button" key={a.id} onClick={() => pick(a.id, true)}>
+                        <i style={{ background: NAMES[a.id].color }} />
+                        {shortName(a.id)}
+                      </button>
+                    ))
+                  ) : (
+                    <span className="muted">Şu an kimse yok.</span>
+                  )}
+                </div>
+                <div className="row">
+                  <button type="button" onClick={() => centerOn(z.c[0], z.c[1], Math.max(cam.current.s, 0.9))}>
+                    Kamerayı götür
+                  </button>
+                </div>
+              </aside>
+            );
+          })()}
 
         {full &&
           sel &&

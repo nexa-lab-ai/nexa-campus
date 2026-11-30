@@ -316,28 +316,37 @@ const WEIGHTS: Record<string, Record<string, number>> = {
   human: { coffee: 16, lounge: 9, gym: 7 }
 };
 const seats = (prefix: string, keys: string[]) => keys.map(k => prefix + k);
-export const ROOMS: Record<string, { name: string; seats: string[] }> = {
+/** Meeting rooms; `zone` is the campus zone (ZONES[].name) the room sits in. */
+export const ROOMS: Record<string, { name: string; zone: string; seats: string[] }> = {
   board: {
     name: 'Boardroom',
+    zone: 'Boardroom',
     seats: seats('meet:board:', ['a0', 'a1', 'a2', 'a3', 'a4', 'b0', 'b1', 'b2', 'b3', 'b4'])
   },
   t2: {
     name: 'Toplantı 2',
+    zone: 'Toplantı 2',
     seats: seats('meet:t2:', ['a0', 'a1', 'a2', 'a3', 'b0', 'b1', 'b2', 'b3', 's0', 's1', 's2'])
   },
   standup: {
     name: 'Görkem’in ekibi',
+    zone: 'Görkem · ajanlar',
     seats: seats('seat:mine2:', ['A0', 'A1', 'A2', 'A3', 'A4', 'B0', 'B1', 'B2', 'B3', 'B4'])
   },
-  focus: { name: 'Focus odası', seats: seats('meet:focus:', ['a0', 'a1', 'a2', 'b0', 'b1', 'b2']) },
+  focus: {
+    name: 'Focus odası',
+    zone: 'Focus odası',
+    seats: seats('meet:focus:', ['a0', 'a1', 'a2', 'b0', 'b1', 'b2'])
+  },
   nexa: {
     name: 'NEXA stajyer odası',
+    zone: 'NEXA stajyer odası',
     seats: seats('meet:nexa:', ['a0', 'a1', 'a2', 'a3', 'a4', 'b0', 'b1', 'b2', 'b3', 'b4'])
   },
-  fellow: { name: 'Fellowship köşesi', seats: ['meet:fellow:0', 'meet:fellow:1'] },
-  mehmet: { name: 'Mehmet’in odası', seats: ['meet:mehmet:0', 'meet:mehmet:1'] },
-  emirhan: { name: 'Emirhan’ın odası', seats: ['meet:emirhan:0', 'meet:emirhan:1'] },
-  gozde: { name: 'Gözde’nin odası', seats: ['meet:gozde:0', 'meet:gozde:1'] }
+  fellow: { name: 'Fellowship köşesi', zone: 'Fellowship & genel', seats: ['meet:fellow:0', 'meet:fellow:1'] },
+  mehmet: { name: 'Mehmet’in odası', zone: 'Mehmet Sağdıç', seats: ['meet:mehmet:0', 'meet:mehmet:1'] },
+  emirhan: { name: 'Emirhan’ın odası', zone: 'Emirhan Kocaker', seats: ['meet:emirhan:0', 'meet:emirhan:1'] },
+  gozde: { name: 'Gözde’nin odası', zone: 'Gözde Kacar', seats: ['meet:gozde:0', 'meet:gozde:1'] }
 };
 const ofGroup = (g: Group, kind?: Kind) =>
   ORDER.filter(id => NAMES[id].group === g && (!kind || NAMES[id].kind === kind));

@@ -33,6 +33,8 @@ export type Agent = {
   room?: string;
   wait?: number;
 };
+/** Pırıl, the office robot vacuum (the campus mascot): wanders corridors and the café on its own. */
+export type Bot = { x: number; y: number; path: Pt[]; until: number; dir: 1 | -1 };
 export type FeedItem = { id: string; time: string; who: string; text: string; color: string };
 export type Meeting = { id: string; room: string; title: string; color: string; end: number };
 export type Banner = { title: string; text: string; color: string; at: number } | null;
@@ -409,8 +411,12 @@ export function zoneOf(x: number, y: number) {
   return -1;
 }
 
+const BOT_SPOTS = () =>
+  Object.keys(SPOTS).filter(k => k.startsWith('walk:') || k.startsWith('coffee:counter') || k.startsWith('gym:mat'));
+
 export class CampusEngine {
   agents: Agent[];
+  bot: Bot;
   feed: FeedItem[];
   meetings: Meeting[] = [];
   banner: Banner = null;
@@ -451,6 +457,8 @@ export class CampusEngine {
         color: '#b3a6ff'
       }
     ];
+    const bp = SPOTS['walk:5'].pt;
+    this.bot = { x: bp[0], y: bp[1], path: [], until: now + 4000, dir: 1 };
     this.nextGroup = now + 7000;
     this.nextPair = now + 6000;
   }
@@ -617,6 +625,25 @@ export class CampusEngine {
       }
     }
     this.agents = agents;
+    this.moveBot(now);
+  }
+
+  private moveBot(now: number) {
+    const b = this.bot;
+    if (b.path.length) {
+      const [x, y] = b.path[0],
+        path = b.path.slice(1);
+      this.bot = { ...b, x, y, path, dir: x - y < b.x - b.y ? -1 : x - y > b.x - b.y ? 1 : b.dir };
+      if (!path.length && Math.random() < 0.25) {
+        const z = zoneOf(x, y);
+        this.log('Pırıl', 'süpürme turu bitti · ' + (z >= 0 ? ZONES[z].name : 'koridor'), '#7cf2d0', now);
+      }
+      return;
+    }
+    if (b.until > now) return;
+    const keys = BOT_SPOTS(),
+      path = routeFrom([b.x, b.y], null, keys[Math.floor(Math.random() * keys.length)]);
+    this.bot = path ? { ...b, path, until: now + rand(6000, 16000) } : { ...b, until: now + 5000 };
   }
 
   statusOf(a: Agent) {
@@ -649,7 +676,7 @@ export class CampusEngine {
   }
 
   /** Depth for an agent: seats use their spot depth, walkers are clamped against large furniture. */
-  zIndex(a: Agent, sit: boolean) {
+  zIndex(a: { x: number; y: number }, sit: boolean) {
     let z = Math.round((a.x + a.y) * 20) + (sit ? 6 : 2);
     if (sit) return z;
     let lo = -1e9,

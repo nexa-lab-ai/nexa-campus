@@ -87,13 +87,15 @@ def screen_lines(x1, x2, y, z1, z2, col, n=3):
         a = P(x1 + 0.05, y, hh); b = P(x1 + 0.05 + (x2 - x1 - 0.1) * (0.85 - 0.3 * (i % 2)), y, hh)
         o += line(a, b, col, 1.1, ' stroke-opacity="0.85"')
     return o
-def monitor(x, y, z, w, front, scr, kind="code"):
+def monitor(x, y, z, w, front, scr, kind="code", seat=None):
     o = box(x, y, w, 0.06, 20, "#1a1d29", scr if front else "#151824", "#0c0e16", z0=z + 4)
     if front:
         if kind == "chart":
             for i, hh in enumerate([5, 9, 7, 12, 10]):
                 bx = x + 0.06 + i * (w - 0.12) / 5
                 o += poly([P(bx, y + 0.06, z + 7), P(bx + (w - 0.12) / 7, y + 0.06, z + 7), P(bx + (w - 0.12) / 7, y + 0.06, z + 7 + hh), P(bx, y + 0.06, z + 7 + hh)], "#0b0f24", ' class="yhq-bar" opacity="0.75"')
+        elif seat:
+            o += f'<g class="c-code" data-s="{seat}">' + screen_lines(x, x + w, y + 0.06, z + 6, z + 23, "#0b0f24") + '</g>'
         else:
             o += screen_lines(x, x + w, y + 0.06, z + 6, z + 23, "#0b0f24")
     o += box(x + w / 2 - 0.04, y + 0.02, 0.08, 0.05, 4, "#2a2e3c", "#20232f", "#1a1d27", z0=z)
@@ -120,6 +122,7 @@ def plant_svg(x, y, big=False, kind=0):
     h = 14 if big else 10
     o = box(x, y, 0.36, 0.36, h, "#4a3a30", "#3a2d25", "#2f241e")
     X, Y = P(x + 0.18, y + 0.18, h + 2)
+    o += f'<g class="c-sway c-s{LX.randrange(3)}">'
     if kind == 1:  # snake plant
         for i, dx in enumerate([-5, -2, 1, 4, 6]):
             o += f'<path d="M{X+dx:.1f} {Y:.1f} q{(-2 if i%2 else 2)} -14 {dx*0.3:.1f} -{24 + (i % 3) * 6}" stroke="#3d8a52" stroke-width="3.2" fill="none" stroke-linecap="round"></path>'
@@ -133,7 +136,7 @@ def plant_svg(x, y, big=False, kind=0):
         o += (f'<circle cx="{X-5:.1f}" cy="{Y-6:.1f}" r="{r*0.7:.1f}" fill="#2f6b45"></circle>'
               f'<circle cx="{X+5:.1f}" cy="{Y-8:.1f}" r="{r*0.75:.1f}" fill="#3b8456"></circle>'
               f'<circle cx="{X:.1f}" cy="{Y-14-(6 if big else 0):.1f}" r="{r*0.8:.1f}" fill="#47995f"></circle>')
-    return o
+    return o + '</g>'
 def plant(x, y, big=False, kind=0):
     with Item(x + 0.18, y + 0.18) as it: it.add(plant_svg(x, y, big, kind))
     obst(x, y, x + 0.36, y + 0.36)
@@ -269,7 +272,7 @@ def bench_cluster(x0, y0, cols, rowA, rowB, zone, empty_label=False):
             it.add(box(xx, y0 + DD - 0.03, DW, 0.03, 9, "#3a4166", "#2e3454", "#272c48", z0=22))
         with Item(xx + 0.7, y0 + DD + 0.35, bias=2) as it:
             it.add(box(xx, y0 + DD, DW, DD, 22, "#8b7356", "#5e4c39", "#4e3f30", stroke="#3d3126"))
-            it.add(desk_items(xx, y0 + DD, sb, True, b_id))
+            it.add(desk_items(xx, y0 + DD, sb, True, b_id, f"seat:{zone}:B{i}"))
         obst(xx, y0, xx + DW, y0 + 2 * DD)
         # chairs row B
         with Item(xx + 0.7, y0 + 2.0, bias=-6) as it: it.add(office_chair(xx + 0.48, y0 + 2.0, "plus")[0])
@@ -282,13 +285,13 @@ def bench_cluster(x0, y0, cols, rowA, rowB, zone, empty_label=False):
         if b_id: SEAT_AGENT[b_id] = kb
 
 ACC = {}
-def desk_items(x, y, setup, front, pid):
+def desk_items(x, y, setup, front, pid, seat=None):
     z = 22; scr = ACC.get(pid, "#3a4166"); far, near = [], []
     my = y + 0.7 - 0.16 if not front else y + 0.08
     if setup in ("triple", "dual", "single"):
         offs = {"triple": [(0.08, 0.4), (0.5, 0.4), (0.92, 0.4)], "dual": [(0.2, 0.46), (0.68, 0.46)], "single": [(0.45, 0.5)]}[setup]
         for k, (ox, w) in enumerate(offs):
-            far.append(monitor(x + ox, my, z, w, front, scr, "chart" if (setup == "triple" and k == 1) else "code"))
+            far.append(monitor(x + ox, my, z, w, front, scr, "chart" if (setup == "triple" and k == 1) else "code", seat))
         ky = y + 0.4 if front else y + 0.14
         near.append(keyboard(x + 0.42, ky, z))
     elif setup == "paper":
@@ -377,6 +380,9 @@ def cafe(x1, y1, x2, y2):
         ex = x1 + 0.7
         it.add(box(ex, 0.08, 0.7, 0.5, 24, "#2b2b30", "#3a3a42", "#26262c", z0=30))
         X, Y = P(ex + 0.35, 0.58, 42); it.add(f'<circle class="yhq-led" cx="{X+9:.1f}" cy="{Y-8:.1f}" r="2" fill="#e05050"></circle>')
+        for mx in (ex + 0.35, ex + 1.25):  # steam over both machines
+            X, Y = P(mx, 0.33, 56)
+            it.add(f'<path class="c-steam" d="M{X-3:.1f} {Y:.1f} q3 -5 0 -10 q-3 -5 0 -10 M{X+3:.1f} {Y-2:.1f} q3 -5 0 -10 q-3 -5 0 -8" stroke="#ffffff" stroke-width="1.6" fill="none" stroke-linecap="round"></path>')
         it.add(box(ex + 0.9, 0.08, 0.7, 0.5, 24, "#2b2b30", "#3a3a42", "#26262c", z0=30))
         it.add(box(ex + 1.8, 0.12, 0.4, 0.4, 28, "#c8ccd6", "#a9aebb", "#959aa8", z0=30))
         for k, c in enumerate(["#f4f1ea", "#e8b04a", "#4cbcff", "#ff7eb0", "#86e886"]):

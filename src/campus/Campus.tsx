@@ -242,6 +242,32 @@ function Sprite({
   );
 }
 
+function Mascot({ engine, tag }: { engine: CampusEngine; tag: boolean }) {
+  const b = engine.bot,
+    p = iso(b.x, b.y);
+  return (
+    <div
+      className={'mascot' + (b.path.length ? ' moving' : '')}
+      style={{ left: Math.round(p.X - 13), top: Math.round(p.Y - 13), zIndex: engine.zIndex(b, false) }}
+      aria-hidden="true"
+    >
+      {tag && <span className="sprite-tag mascot-tag">Pırıl</span>}
+      <svg width="26" height="18" viewBox="0 0 26 18">
+        <g transform={b.dir < 0 ? 'matrix(-1 0 0 1 26 0)' : undefined}>
+          <ellipse cx="13" cy="13" rx="12" ry="4.6" fill="#000" opacity="0.35" />
+          <ellipse cx="13" cy="10.6" rx="11" ry="5.4" fill="#2a2f45" />
+          <ellipse cx="13" cy="9" rx="10.4" ry="4.9" fill="#eef1f8" />
+          <ellipse cx="13" cy="8.2" rx="5.2" ry="2.3" fill="#cfd5e3" />
+          <circle cx="16.4" cy="10.6" r="0.95" fill="#0b0f24" />
+          <circle cx="19.4" cy="10.2" r="0.95" fill="#0b0f24" />
+          <path d="M16.6 12 q1.4 1 2.8 0" stroke="#0b0f24" strokeWidth="0.7" fill="none" strokeLinecap="round" />
+          <circle className="mascot-led" cx="10" cy="8.2" r="1.2" fill="#38d9c0" />
+        </g>
+      </svg>
+    </div>
+  );
+}
+
 function clockText(min: number) {
   const m = Math.floor(min);
   return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
@@ -528,6 +554,11 @@ export default function Campus({
       })
     : [];
   const sel = selected ? engine.agents.find(a => a.id === selected) : null;
+  // code scrolls on the screens of desks where someone is working right now
+  const busy = engine.agents
+    .filter(a => !a.path.length && a.act === 'work' && a.spot.startsWith('seat:') && a.spot.includes(':B'))
+    .map(a => `.campus [data-s="${a.spot}"] line`);
+  const codeCss = busy.length ? busy.join(',') + '{animation:ambCode 2.4s linear infinite}' : '';
   const pick = (id: string) => {
     if (justDragged.current) return;
     internalPick.current = id;
@@ -576,6 +607,8 @@ export default function Campus({
                 }
               />
             ))}
+          {html && <Mascot engine={engine} tag={names || bigZoom} />}
+          {codeCss && <style>{codeCss}</style>}
           {route && routePts.length > 1 && (
             <svg className="campus-route" width={SW} height={SH} aria-hidden="true">
               <polyline

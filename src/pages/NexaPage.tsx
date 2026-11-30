@@ -1,81 +1,154 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { CONTACT, PROCESS, PRODUCTS, SERVICES } from '../content/site';
 import FormLink from '../components/FormLink';
-import { ORDER, NAMES } from '../campus/engine';
+import { ORDER, NAMES, ZONES } from '../campus/engine';
+import { useMedia } from '../lib/useMedia';
 
 const Campus = lazy(() => import('../campus/Campus'));
 const TOUR = [6, 1, 0, 2, 3, 4, 5, 10, 13, 15];
 const humans = ORDER.filter(id => NAMES[id].kind === 'human').length;
 const agents = ORDER.length - humans;
+// Scroll story: each service flies the campus camera to the room where that kind of work happens.
+const STORY: Record<string, { zone: string; label: string }> = {
+  '01': { zone: 'NEXA stajyer odası', label: 'Ekip masaları' },
+  '02': { zone: 'War room', label: 'War room' },
+  '03': { zone: 'Görkem · ajanlar', label: 'Görkem’in ajanları' },
+  '04': { zone: 'Araştırma lab', label: 'Araştırma lab' }
+};
+const zoneIndex = (k: string | null) => (k && STORY[k] ? ZONES.findIndex(z => z.name === STORY[k].zone) : -1);
+
+function HeroCampus({ step }: { step: string | null }) {
+  const i = zoneIndex(step),
+    sv = SERVICES.find(x => x.k === step);
+  return (
+    <a className="hero-campus" href="#/lab" aria-label="Canlı kampüse gir">
+      <Suspense fallback={<div className="campus-skeleton" />}>
+        <Campus variant="preview" tour={TOUR} focus={i >= 0 ? i : null} />
+      </Suspense>
+      <span className="hero-campus-label">
+        <i />
+        {sv && i >= 0 ? (
+          <span className="story-where" style={{ ['--c' as string]: ZONES[i].color }}>
+            {sv.k} · {sv.title} → <b>{STORY[sv.k].label}</b>
+          </span>
+        ) : (
+          <>Canlı ofis · NEXA LAB</>
+        )}
+        <b>Kampüse gir →</b>
+      </span>
+    </a>
+  );
+}
 
 export default function NexaPage() {
+  const wide = useMedia('(min-width: 1000px)');
+  const [step, setStep] = useState<string | null>(null);
+  const storyRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = storyRef.current;
+    if (!wide || !root) return;
+    const steps = Array.from(root.querySelectorAll<HTMLElement>('[data-step]'));
+    const io = new IntersectionObserver(
+      entries => {
+        for (const e of entries) {
+          if (e.isIntersecting) setStep(e.target.getAttribute('data-step'));
+          else if (e.target === steps[0] && e.boundingClientRect.top > 0) setStep(null);
+        }
+      },
+      { rootMargin: '-45% 0px -45% 0px' }
+    );
+    steps.forEach(el => io.observe(el));
+    return () => io.disconnect();
+  }, [wide]);
+
+  const heroCopy = (
+    <div className="hero-copy">
+      <span className="kicker">NEXA · İstanbul</span>
+      <h1>
+        İşine özel
+        <br />
+        <span className="grad">uygulama, otomasyon</span>
+        <br />
+        ve AI ajanı.
+      </h1>
+      <p className="lead">
+        Hazır kalıplara sığmayan işler için çalışıyoruz. Akışını dinliyor, sana özel ürünü kuruyor ve ekibimizle — insan
+        ve ajan — haftalık teslimlerle büyütüyoruz.
+      </p>
+      <div className="cta">
+        <FormLink kind="contact" preset="proje" className="btn">
+          Projeni anlat
+        </FormLink>
+        <a className="btn ghost" href="#/lab">
+          Kampüsü gez →
+        </a>
+      </div>
+      <dl className="facts">
+        <div>
+          <dt>{PRODUCTS.length}</dt>
+          <dd>yayında uygulama</dd>
+        </div>
+        <div>
+          <dt>{humans}</dt>
+          <dd>kişi kampüste</dd>
+        </div>
+        <div>
+          <dt>{agents}</dt>
+          <dd>ajan vardiyada</dd>
+        </div>
+      </dl>
+    </div>
+  );
+  const servicesHead = (
+    <header className="section-head">
+      <span className="kicker">Ne yapıyoruz</span>
+      <h2>Tek bir işe odaklı, sonuna kadar senin.</h2>
+    </header>
+  );
+
   return (
     <>
-      <section className="hero wrap">
-        <div className="hero-copy">
-          <span className="kicker">NEXA · İstanbul</span>
-          <h1>
-            İşine özel
-            <br />
-            <span className="grad">uygulama, otomasyon</span>
-            <br />
-            ve AI ajanı.
-          </h1>
-          <p className="lead">
-            Hazır kalıplara sığmayan işler için çalışıyoruz. Akışını dinliyor, sana özel ürünü kuruyor ve ekibimizle —
-            insan ve ajan — haftalık teslimlerle büyütüyoruz.
-          </p>
-          <div className="cta">
-            <FormLink kind="contact" preset="proje" className="btn">
-              Projeni anlat
-            </FormLink>
-            <a className="btn ghost" href="#/lab">
-              Kampüsü gez →
-            </a>
-          </div>
-          <dl className="facts">
-            <div>
-              <dt>{PRODUCTS.length}</dt>
-              <dd>yayında uygulama</dd>
-            </div>
-            <div>
-              <dt>{humans}</dt>
-              <dd>kişi kampüste</dd>
-            </div>
-            <div>
-              <dt>{agents}</dt>
-              <dd>ajan vardiyada</dd>
-            </div>
-          </dl>
-        </div>
-        <a className="hero-campus" href="#/lab" aria-label="Canlı kampüse gir">
-          <Suspense fallback={<div className="campus-skeleton" />}>
-            <Campus variant="preview" tour={TOUR} />
-          </Suspense>
-          <span className="hero-campus-label">
-            <i />
-            Canlı ofis · NEXA LAB<b>Kampüse gir →</b>
-          </span>
-        </a>
-      </section>
-
-      <section className="band">
-        <div className="wrap">
-          <header className="section-head">
-            <span className="kicker">Ne yapıyoruz</span>
-            <h2>Tek bir işe odaklı, sonuna kadar senin.</h2>
-          </header>
-          <div className="services">
-            {SERVICES.map(s => (
-              <article key={s.k} className="service">
-                <span className="mono">{s.k}</span>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
+      {wide ? (
+        <section className="story wrap" aria-label="NEXA ne yapıyor">
+          <div className="story-copy" ref={storyRef}>
+            <div className="story-hero">{heroCopy}</div>
+            <div className="story-head">{servicesHead}</div>
+            {SERVICES.map(sv => (
+              <article key={sv.k} data-step={sv.k} className={'story-step' + (step === sv.k ? ' on' : '')}>
+                <span className="mono">
+                  {sv.k} · kampüste: {STORY[sv.k]?.label}
+                </span>
+                <h3>{sv.title}</h3>
+                <p>{sv.text}</p>
               </article>
             ))}
           </div>
-        </div>
-      </section>
+          <div className="story-stage">
+            <HeroCampus step={step} />
+          </div>
+        </section>
+      ) : (
+        <>
+          <section className="hero wrap">
+            {heroCopy}
+            <HeroCampus step={null} />
+          </section>
+          <section className="band">
+            <div className="wrap">
+              {servicesHead}
+              <div className="services">
+                {SERVICES.map(sv => (
+                  <article key={sv.k} className="service">
+                    <span className="mono">{sv.k}</span>
+                    <h3>{sv.title}</h3>
+                    <p>{sv.text}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        </>
+      )}
 
       <section className="wrap">
         <header className="section-head">

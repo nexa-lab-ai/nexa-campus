@@ -2,6 +2,7 @@
 // Pure TypeScript, no React. The UI calls tick() on an interval and reads the state.
 import RAW from './data.json';
 import TEAM from '../content/team.json';
+import { clockNow, istanbul } from './clock';
 
 type Pt = [number, number];
 type Spot = { pt: Pt; app: Pt; sit: { elev: number; back: boolean } | null; kind: string; zone: string };
@@ -32,6 +33,8 @@ export type Agent = {
   room?: string;
   wait?: number;
 };
+/** Pırıl, the office robot vacuum (the campus mascot): wanders corridors and the café on its own. */
+export type Bot = { x: number; y: number; path: Pt[]; until: number; dir: 1 | -1 };
 export type FeedItem = { id: string; time: string; who: string; text: string; color: string };
 export type Meeting = { id: string; room: string; title: string; color: string; end: number };
 export type Banner = { title: string; text: string; color: string; at: number } | null;
@@ -48,6 +51,7 @@ const DATA = RAW as unknown as {
   home: Record<string, string>;
   look: Record<string, Look>;
   zones: Zone[];
+  windows: [number, number][];
 };
 
 export const TW = 32,
@@ -59,6 +63,8 @@ export const ZONES = DATA.zones;
 export const SPOTS = DATA.spots;
 export const HOME = DATA.home;
 export const LOOK = DATA.look;
+/** Skyline windows on the back wall: [x1, x2] in tiles, glass from height 44 to 120. */
+export const WINDOWS = DATA.windows;
 const HANGOUT: Record<string, string> = {
   kafe: 'coffee',
   oyun: 'play',
@@ -310,28 +316,37 @@ const WEIGHTS: Record<string, Record<string, number>> = {
   human: { coffee: 16, lounge: 9, gym: 7 }
 };
 const seats = (prefix: string, keys: string[]) => keys.map(k => prefix + k);
-export const ROOMS: Record<string, { name: string; seats: string[] }> = {
+/** Meeting rooms; `zone` is the campus zone (ZONES[].name) the room sits in. */
+export const ROOMS: Record<string, { name: string; zone: string; seats: string[] }> = {
   board: {
     name: 'Boardroom',
+    zone: 'Boardroom',
     seats: seats('meet:board:', ['a0', 'a1', 'a2', 'a3', 'a4', 'b0', 'b1', 'b2', 'b3', 'b4'])
   },
   t2: {
     name: 'Toplantı 2',
+    zone: 'Toplantı 2',
     seats: seats('meet:t2:', ['a0', 'a1', 'a2', 'a3', 'b0', 'b1', 'b2', 'b3', 's0', 's1', 's2'])
   },
   standup: {
     name: 'Görkem’in ekibi',
+    zone: 'Görkem · ajanlar',
     seats: seats('seat:mine2:', ['A0', 'A1', 'A2', 'A3', 'A4', 'B0', 'B1', 'B2', 'B3', 'B4'])
   },
-  focus: { name: 'Focus odası', seats: seats('meet:focus:', ['a0', 'a1', 'a2', 'b0', 'b1', 'b2']) },
+  focus: {
+    name: 'Focus odası',
+    zone: 'Focus odası',
+    seats: seats('meet:focus:', ['a0', 'a1', 'a2', 'b0', 'b1', 'b2'])
+  },
   nexa: {
     name: 'NEXA stajyer odası',
+    zone: 'NEXA stajyer odası',
     seats: seats('meet:nexa:', ['a0', 'a1', 'a2', 'a3', 'a4', 'b0', 'b1', 'b2', 'b3', 'b4'])
   },
-  fellow: { name: 'Fellowship köşesi', seats: ['meet:fellow:0', 'meet:fellow:1'] },
-  mehmet: { name: 'Mehmet’in odası', seats: ['meet:mehmet:0', 'meet:mehmet:1'] },
-  emirhan: { name: 'Emirhan’ın odası', seats: ['meet:emirhan:0', 'meet:emirhan:1'] },
-  gozde: { name: 'Gözde’nin odası', seats: ['meet:gozde:0', 'meet:gozde:1'] }
+  fellow: { name: 'Fellowship köşesi', zone: 'Fellowship & genel', seats: ['meet:fellow:0', 'meet:fellow:1'] },
+  mehmet: { name: 'Mehmet’in odası', zone: 'Mehmet Sağdıç', seats: ['meet:mehmet:0', 'meet:mehmet:1'] },
+  emirhan: { name: 'Emirhan’ın odası', zone: 'Emirhan Kocaker', seats: ['meet:emirhan:0', 'meet:emirhan:1'] },
+  gozde: { name: 'Gözde’nin odası', zone: 'Gözde Kacar', seats: ['meet:gozde:0', 'meet:gozde:1'] }
 };
 const ofGroup = (g: Group, kind?: Kind) =>
   ORDER.filter(id => NAMES[id].group === g && (!kind || NAMES[id].kind === kind));
@@ -374,6 +389,29 @@ const EVENTS: { title: string; room: string; ids: () => string[]; color: string;
     color: '#aab3d9'
   }
 ];
+/** Weekly rhythm on the real (Istanbul) calendar: Friday is assignment day, Sunday is presentation day.
+ *  On that day the Boardroom hosts the matching meeting much more often and the campus shows a badge. */
+export type DayEvent = { title: string; badge: string; day: string; room: string; color: string; ids: () => string[] };
+export const DAY_EVENTS: Record<number, DayEvent> = {
+  5: {
+    title: 'Ödevlendirme',
+    badge: 'Ödevlendirme günü',
+    day: 'Cuma',
+    room: 'board',
+    color: '#ffd166',
+    ids: () => ['gorkem', 'yaver', 'mehmet', 'emirhan', 'gozde', ...ofGroup('nexa', 'human')]
+  },
+  0: {
+    title: 'Sunum günü',
+    badge: 'Sunum günü',
+    day: 'Pazar',
+    room: 'board',
+    color: '#ff7ec8',
+    ids: () => ['gorkem', 'mehmet', 'emirhan', 'gozde', ...ofGroup('nexa', 'human'), ...ofGroup('genel', 'human')]
+  }
+};
+export const dayEvent = (t: number): DayEvent | null => DAY_EVENTS[istanbul(t).weekday] || null;
+
 const weightsFor = (id: string) => {
   const m = NAMES[id];
   const w = { ...WEIGHTS.base, ...(WEIGHTS[m.group] || {}), ...(m.kind === 'human' ? WEIGHTS.human : {}) };
@@ -392,7 +430,11 @@ function pickW(w: Record<string, number>) {
 }
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pad2 = (n: number) => (n < 10 ? '0' : '') + n;
-export const hm = (d: Date) => pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+/** HH:MM in Istanbul time (the campus clock). */
+export const hm = (t: number) => {
+  const m = Math.floor(istanbul(t).minutes);
+  return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60);
+};
 export function zoneOf(x: number, y: number) {
   for (let i = 0; i < ZONES.length; i++) {
     const z = ZONES[i].r;
@@ -401,15 +443,20 @@ export function zoneOf(x: number, y: number) {
   return -1;
 }
 
+const BOT_SPOTS = () =>
+  Object.keys(SPOTS).filter(k => k.startsWith('walk:') || k.startsWith('coffee:counter') || k.startsWith('gym:mat'));
+
 export class CampusEngine {
   agents: Agent[];
+  bot: Bot;
   feed: FeedItem[];
   meetings: Meeting[] = [];
   banner: Banner = null;
   nextGroup: number;
   nextPair: number;
+  private dayKick = true;
 
-  constructor(now = Date.now()) {
+  constructor(now = clockNow()) {
     const START: Record<string, string> = {
       echo: 'play:arcade0',
       palette: 'coffee:t0s0',
@@ -437,21 +484,20 @@ export class CampusEngine {
     this.feed = [
       {
         id: 'f0',
-        time: hm(new Date(now)),
+        time: hm(now),
         who: 'Yaver',
         text: 'kampüsü açtı — ' + ORDER.length + ' kişi ve ajan vardiyada.',
         color: '#b3a6ff'
       }
     ];
+    const bp = SPOTS['walk:5'].pt;
+    this.bot = { x: bp[0], y: bp[1], path: [], until: now + 4000, dir: 1 };
     this.nextGroup = now + 7000;
     this.nextPair = now + 6000;
   }
 
   private log(who: string, text: string, color: string, now: number) {
-    this.feed = [{ id: 'f' + now + Math.random(), time: hm(new Date(now)), who, text, color }, ...this.feed].slice(
-      0,
-      6
-    );
+    this.feed = [{ id: 'f' + now + Math.random(), time: hm(now), who, text, color }, ...this.feed].slice(0, 6);
   }
   private go(a: Agent, key: string, act: string, until: number): Agent {
     const path = a.path.length ? routeFrom([a.x, a.y], null, key) : routeFrom(null, a.spot, key);
@@ -461,7 +507,7 @@ export class CampusEngine {
     return { ...a, spot: key, act, path, until, carry };
   }
 
-  tick(now = Date.now()) {
+  tick(now = clockNow()) {
     const used: Record<string, string> = {};
     for (const a of this.agents) used[a.spot] = a.id;
     const freeOf = (act: string) => {
@@ -541,8 +587,16 @@ export class CampusEngine {
       const k = freeOf(act);
       if (!k) return { ...a, until: now + 8000 };
       used[k] = a.id;
-      if (Math.random() < 0.3)
-        this.log(shortName(a.id), ACTS[act].going.toLocaleLowerCase('tr') + '.', NAMES[a.id].color, now);
+      if (Math.random() < 0.3) {
+        const m = istanbul(now).month,
+          cocoa = act === 'coffee' && (m === 12 || m === 1) && Math.random() < 0.5;
+        this.log(
+          shortName(a.id),
+          cocoa ? 'sıcak çikolata almaya gidiyor.' : ACTS[act].going.toLocaleLowerCase('tr') + '.',
+          NAMES[a.id].color,
+          now
+        );
+      }
       return this.go(a, k, act, now + (focus ? rand(9000, 18000) : rand(15000, 38000)));
     });
 
@@ -556,9 +610,14 @@ export class CampusEngine {
     }
     this.meetings = this.meetings.filter(m => now <= m.end);
     if (now > this.nextGroup && this.meetings.length < 4) {
-      this.nextGroup = now + rand(9000, 17000);
+      const today = dayEvent(now);
+      this.nextGroup = now + (today ? rand(7000, 12000) : rand(9000, 17000));
       const busy = new Set(this.meetings.map(m => m.room));
-      const cand = EVENTS.filter(e => !busy.has(e.room) && (!e.rare || Math.random() < 0.3));
+      let cand: { title: string; room: string; ids: () => string[]; color: string }[] = EVENTS.filter(
+        e => !busy.has(e.room) && (!e.rare || Math.random() < 0.3)
+      );
+      if (today && !busy.has(today.room) && (this.dayKick || Math.random() < 0.65)) cand = [today];
+      if (today) this.dayKick = false;
       if (cand.length) {
         const ev = cand[Math.floor(Math.random() * cand.length)],
           gid = 'g' + now + Math.floor(Math.random() * 1000);
@@ -612,6 +671,25 @@ export class CampusEngine {
       }
     }
     this.agents = agents;
+    this.moveBot(now);
+  }
+
+  private moveBot(now: number) {
+    const b = this.bot;
+    if (b.path.length) {
+      const [x, y] = b.path[0],
+        path = b.path.slice(1);
+      this.bot = { ...b, x, y, path, dir: x - y < b.x - b.y ? -1 : x - y > b.x - b.y ? 1 : b.dir };
+      if (!path.length && Math.random() < 0.25) {
+        const z = zoneOf(x, y);
+        this.log('Pırıl', 'süpürme turu bitti · ' + (z >= 0 ? ZONES[z].name : 'koridor'), '#7cf2d0', now);
+      }
+      return;
+    }
+    if (b.until > now) return;
+    const keys = BOT_SPOTS(),
+      path = routeFrom([b.x, b.y], null, keys[Math.floor(Math.random() * keys.length)]);
+    this.bot = path ? { ...b, path, until: now + rand(6000, 16000) } : { ...b, until: now + 5000 };
   }
 
   statusOf(a: Agent) {
@@ -644,7 +722,7 @@ export class CampusEngine {
   }
 
   /** Depth for an agent: seats use their spot depth, walkers are clamped against large furniture. */
-  zIndex(a: Agent, sit: boolean) {
+  zIndex(a: { x: number; y: number }, sit: boolean) {
     let z = Math.round((a.x + a.y) * 20) + (sit ? 6 : 2);
     if (sit) return z;
     let lo = -1e9,

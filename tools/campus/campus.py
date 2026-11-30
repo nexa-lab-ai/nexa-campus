@@ -4,6 +4,7 @@ import json, math, random
 random.seed(7)
 
 TW, TH = 32, 16
+LX = random.Random(2026)  # extra details; keeps the seed-7 layout of the original scene stable
 W, D = 56, 32
 OX, OY = 1100, 170
 STAGE_W, STAGE_H = 2970, 1610
@@ -42,6 +43,7 @@ class Item:
                 + "".join(self.parts) + '</svg>')
 
 ITEMS, FLOOR, WALLART, OBST, SPOTS = [], [], [], [], {}
+WINDOWS = []  # (x1, x2) of the skyline windows on the back wall, for the weather layer
 
 def chunked(x, y, w, d, bias, draw, decor=(), cw=0.5):
     """Split a long object along x into depth-sorted chunks. draw(x1, x2) -> svg for that slice.
@@ -85,13 +87,15 @@ def screen_lines(x1, x2, y, z1, z2, col, n=3):
         a = P(x1 + 0.05, y, hh); b = P(x1 + 0.05 + (x2 - x1 - 0.1) * (0.85 - 0.3 * (i % 2)), y, hh)
         o += line(a, b, col, 1.1, ' stroke-opacity="0.85"')
     return o
-def monitor(x, y, z, w, front, scr, kind="code"):
+def monitor(x, y, z, w, front, scr, kind="code", seat=None):
     o = box(x, y, w, 0.06, 20, "#1a1d29", scr if front else "#151824", "#0c0e16", z0=z + 4)
     if front:
         if kind == "chart":
             for i, hh in enumerate([5, 9, 7, 12, 10]):
                 bx = x + 0.06 + i * (w - 0.12) / 5
                 o += poly([P(bx, y + 0.06, z + 7), P(bx + (w - 0.12) / 7, y + 0.06, z + 7), P(bx + (w - 0.12) / 7, y + 0.06, z + 7 + hh), P(bx, y + 0.06, z + 7 + hh)], "#0b0f24", ' class="yhq-bar" opacity="0.75"')
+        elif seat:
+            o += f'<g class="c-code" data-s="{seat}">' + screen_lines(x, x + w, y + 0.06, z + 6, z + 23, "#0b0f24") + '</g>'
         else:
             o += screen_lines(x, x + w, y + 0.06, z + 6, z + 23, "#0b0f24")
     o += box(x + w / 2 - 0.04, y + 0.02, 0.08, 0.05, 4, "#2a2e3c", "#20232f", "#1a1d27", z0=z)
@@ -105,10 +109,20 @@ def papers(x, y, z):
             + box(x + 0.4, y + 0.02, 0.28, 0.36, 3, "#2a3a6a", "#1f2c52", "#1a2546", z0=z) + flat(x + 0.4, y + 0.02, 0.05, 0.36, z + 3.2, "#e0a84a"))
 def books_stack(x, y, z):
     return "".join(box(x, y, 0.3, 0.2, 3, c, c, c, z0=z + 3 * i) for i, c in enumerate(["#b24a3a", "#3a6ab2", "#e3c25a"]))
+def desk_lamp(x, y, z, side=1):
+    """Small desk lamp; its warm pool of light (c-dl) switches on in the evening, tier by tier."""
+    b = P(x, y, z); t = P(x, y, z + 13)
+    o = f'<ellipse class="c-dl c-w{LX.randrange(4)}" cx="{b[0]:.1f}" cy="{b[1]+1:.1f}" rx="18" ry="9" fill="#ffd98a"></ellipse>'
+    o += f'<ellipse cx="{b[0]:.1f}" cy="{b[1]:.1f}" rx="3.2" ry="1.6" fill="#2a2c34"></ellipse>'
+    o += line(b, (t[0] + 2 * side, t[1]), "#3a3d4a", 1.3)
+    o += f'<path d="M{t[0]+2*side-4:.1f} {t[1]+3:.1f} L{t[0]+2*side-1.5:.1f} {t[1]-2:.1f} L{t[0]+2*side+1.5:.1f} {t[1]-2:.1f} L{t[0]+2*side+4:.1f} {t[1]+3:.1f} Z" fill="#3a3d4a"></path>'
+    o += f'<ellipse class="c-bulb" cx="{t[0]+2*side:.1f}" cy="{t[1]+3:.1f}" rx="3" ry="1.2" fill="#ffe6a8"></ellipse>'
+    return o
 def plant_svg(x, y, big=False, kind=0):
     h = 14 if big else 10
     o = box(x, y, 0.36, 0.36, h, "#4a3a30", "#3a2d25", "#2f241e")
     X, Y = P(x + 0.18, y + 0.18, h + 2)
+    o += f'<g class="c-sway c-s{LX.randrange(3)}">'
     if kind == 1:  # snake plant
         for i, dx in enumerate([-5, -2, 1, 4, 6]):
             o += f'<path d="M{X+dx:.1f} {Y:.1f} q{(-2 if i%2 else 2)} -14 {dx*0.3:.1f} -{24 + (i % 3) * 6}" stroke="#3d8a52" stroke-width="3.2" fill="none" stroke-linecap="round"></path>'
@@ -122,7 +136,7 @@ def plant_svg(x, y, big=False, kind=0):
         o += (f'<circle cx="{X-5:.1f}" cy="{Y-6:.1f}" r="{r*0.7:.1f}" fill="#2f6b45"></circle>'
               f'<circle cx="{X+5:.1f}" cy="{Y-8:.1f}" r="{r*0.75:.1f}" fill="#3b8456"></circle>'
               f'<circle cx="{X:.1f}" cy="{Y-14-(6 if big else 0):.1f}" r="{r*0.8:.1f}" fill="#47995f"></circle>')
-    return o
+    return o + '</g>'
 def plant(x, y, big=False, kind=0):
     with Item(x + 0.18, y + 0.18) as it: it.add(plant_svg(x, y, big, kind))
     obst(x, y, x + 0.36, y + 0.36)
@@ -180,6 +194,7 @@ def walls():
     WALLART.append(poly([P(0, 0), P(0, D), P(0, D, 6), P(0, 0, 6)], "#2f3762"))
     # windows with skyline along the right wall
     for x1, x2 in [(0.8, 4.0), (5.3, 8.6), (11.0, 15.0), (16.0, 20.0), (34.2, 38.0), (39.0, 43.2), (45.2, 49.8), (50.8, 55.4)]:
+        WINDOWS.append([x1, x2])
         WALLART.append(plane_y(x1, x2, 0, 44, 120, "{{sky}}", ' stroke="#3a4374" stroke-width="3"'))
         x = x1 + 0.1
         while x < x2 - 0.3:
@@ -189,10 +204,18 @@ def walls():
             for _ in range(int(bw * 6)):
                 wx = x + random.uniform(0.05, bw - 0.05); wh = random.uniform(50, bh - 4)
                 X, Y = P(wx, 0, wh)
-                WALLART.append(f'<rect x="{X:.1f}" y="{Y:.1f}" width="2" height="2" fill="#ffd98a" opacity="{{{{cityLights}}}}"></rect>')
+                WALLART.append(f'<rect class="c-w{LX.randrange(4)}" x="{X:.1f}" y="{Y:.1f}" width="2" height="2" fill="#ffd98a" opacity="{{{{cityLights}}}}"></rect>')
             x += bw + random.uniform(0.02, 0.15)
         xm = (x1 + x2) / 2
         WALLART.append(line(P(xm, 0, 44), P(xm, 0, 120), "#3a4374", 2))
+        # winter (c-xmas): snow along the sill, frost in the upper corners
+        ps, x = [P(x1, 0, 44)], x1
+        while x < x2 - 1e-6:
+            x = min(x2, x + 0.25); ps.append(P(x, 0, 44 + LX.uniform(2.5, 6.5)))
+        ps.append(P(x2, 0, 44))
+        frost = "".join(poly(t, "#eaf2ff", ' opacity="0.35"') for t in (
+            [P(x1, 0, 120), P(x1 + 0.7, 0, 120), P(x1, 0, 104)], [P(x2, 0, 120), P(x2 - 0.7, 0, 120), P(x2, 0, 104)]))
+        WALLART.append('<g class="c-xmas">' + poly(ps, "#f4f8ff") + frost + '</g>')
 
 def wall_sign_right(x1, x2, h1, h2, text, color, size=11):
     WALLART.append(plane_y(x1, x2, 0, h1, h2, "#0c1024", f' stroke="{color}" stroke-width="1.6" class="yhq-neon"'))
@@ -257,7 +280,7 @@ def bench_cluster(x0, y0, cols, rowA, rowB, zone, empty_label=False):
             it.add(box(xx, y0 + DD - 0.03, DW, 0.03, 9, "#3a4166", "#2e3454", "#272c48", z0=22))
         with Item(xx + 0.7, y0 + DD + 0.35, bias=2) as it:
             it.add(box(xx, y0 + DD, DW, DD, 22, "#8b7356", "#5e4c39", "#4e3f30", stroke="#3d3126"))
-            it.add(desk_items(xx, y0 + DD, sb, True, b_id))
+            it.add(desk_items(xx, y0 + DD, sb, True, b_id, f"seat:{zone}:B{i}"))
         obst(xx, y0, xx + DW, y0 + 2 * DD)
         # chairs row B
         with Item(xx + 0.7, y0 + 2.0, bias=-6) as it: it.add(office_chair(xx + 0.48, y0 + 2.0, "plus")[0])
@@ -270,13 +293,13 @@ def bench_cluster(x0, y0, cols, rowA, rowB, zone, empty_label=False):
         if b_id: SEAT_AGENT[b_id] = kb
 
 ACC = {}
-def desk_items(x, y, setup, front, pid):
+def desk_items(x, y, setup, front, pid, seat=None):
     z = 22; scr = ACC.get(pid, "#3a4166"); far, near = [], []
     my = y + 0.7 - 0.16 if not front else y + 0.08
     if setup in ("triple", "dual", "single"):
         offs = {"triple": [(0.08, 0.4), (0.5, 0.4), (0.92, 0.4)], "dual": [(0.2, 0.46), (0.68, 0.46)], "single": [(0.45, 0.5)]}[setup]
         for k, (ox, w) in enumerate(offs):
-            far.append(monitor(x + ox, my, z, w, front, scr, "chart" if (setup == "triple" and k == 1) else "code"))
+            far.append(monitor(x + ox, my, z, w, front, scr, "chart" if (setup == "triple" and k == 1) else "code", seat))
         ky = y + 0.4 if front else y + 0.14
         near.append(keyboard(x + 0.42, ky, z))
     elif setup == "paper":
@@ -284,6 +307,7 @@ def desk_items(x, y, setup, front, pid):
     if setup != "empty" and pid:
         near.append(cup_svg(x + 0.2, y + (0.48 if front else 0.12), z, random.choice(["#f4f1ea", "#e8b04a", "#4cbcff", "#ff7eb0"])))
         if random.random() < 0.35: near.append(books_stack(x + 1.05, y + (0.4 if front else 0.08), z))
+        near.append(desk_lamp(x + 1.28, y + (0.5 if front else 0.2), z, -1))
     return "".join(near + far) if not front else "".join(far + near)
 
 # ---------------------------------------------------------------- rooms & zones
@@ -305,6 +329,7 @@ def exec_office(x1, y1, x2, y2, owner, color, door, right_door=None):
         it.add(box(dx, dy, 1.6, 0.8, 24, "#6b4f3a", "#4a3628", "#3d2c20", stroke="#2e2118"))
         it.add(cup_svg(dx + 1.35, dy + 0.15, 24))
         it.add(flat(dx + 0.15, dy + 0.12, 0.3, 0.22, 24.5, "#f4f4f6"))
+        it.add(desk_lamp(dx + 0.1, dy + 0.55, 24))
         for ox in (0.15, 0.62, 1.09):
             it.add(monitor(dx + ox, dy + 0.62, 24, 0.44, False, color))
     obst(dx, dy, dx + 1.6, dy + 0.8)
@@ -363,11 +388,21 @@ def cafe(x1, y1, x2, y2):
         ex = x1 + 0.7
         it.add(box(ex, 0.08, 0.7, 0.5, 24, "#2b2b30", "#3a3a42", "#26262c", z0=30))
         X, Y = P(ex + 0.35, 0.58, 42); it.add(f'<circle class="yhq-led" cx="{X+9:.1f}" cy="{Y-8:.1f}" r="2" fill="#e05050"></circle>')
+        for mx in (ex + 0.35, ex + 1.25):  # steam over both machines
+            X, Y = P(mx, 0.33, 56)
+            it.add(f'<path class="c-steam" d="M{X-3:.1f} {Y:.1f} q3 -5 0 -10 q-3 -5 0 -10 M{X+3:.1f} {Y-2:.1f} q3 -5 0 -10 q-3 -5 0 -8" stroke="#ffffff" stroke-width="1.6" fill="none" stroke-linecap="round"></path>')
         it.add(box(ex + 0.9, 0.08, 0.7, 0.5, 24, "#2b2b30", "#3a3a42", "#26262c", z0=30))
         it.add(box(ex + 1.8, 0.12, 0.4, 0.4, 28, "#c8ccd6", "#a9aebb", "#959aa8", z0=30))
         for k, c in enumerate(["#f4f1ea", "#e8b04a", "#4cbcff", "#ff7eb0", "#86e886"]):
             it.add(cup_svg(ex + 2.6 + k * 0.2, 0.4, 30, c))
         it.add(flat(ex + 3.8, 0.12, 0.7, 0.42, 30.5, "#9aa1b0"))
+        cocoa = ""
+        for mx in (ex + 6.3, ex + 6.6):
+            X, Y = P(mx, 0.35, 30)
+            cocoa += (f'<rect x="{X-3:.1f}" y="{Y-7:.1f}" width="6" height="7" rx="1.4" fill="#8a4f2e"></rect>'
+                      f'<ellipse cx="{X:.1f}" cy="{Y-7.5:.1f}" rx="3.4" ry="1.8" fill="#fff4e6"></ellipse>'
+                      f'<circle cx="{X+1:.1f}" cy="{Y-8.6:.1f}" r="1" fill="#ffd7e6"></circle>')
+        it.add('<g class="c-xmas">' + cocoa + '</g>')
         # pastry display
         it.add(box(ex + 4.8, 0.1, 1.2, 0.5, 14, "#c9d2ff", "#7a8bc0", "#6a7ab0", z0=30))
         for k, c in enumerate(["#e3a35a", "#c86f4a", "#f0d27a", "#e3a35a"]):
@@ -419,6 +454,13 @@ def cafe(x1, y1, x2, y2):
     obst(bx, 3.0, bx + 1.6, 5.4)
     spot("coffee:island0", (bx - 0.4, 3.8), None, None, "coffee", "cafe"); spot("coffee:island1", (bx - 0.4, 4.8), None, None, "coffee", "cafe")
     wall_sign_right(x1 + 1.5, x1 + 5.5, 104, 124, "CAFE · BAR", "#e0b07a", 13)
+    bx1, bx2 = x1 + 6.0, x1 + 8.1  # winter menu board (c-xmas)
+    o = plane_y(bx1, bx2, 0, 100, 128, "#1d2a26", ' stroke="#8a6a44" stroke-width="2"')
+    X, Y = P(bx1 + 0.2, 0, 118)
+    o += f'<text transform="matrix(1,0.5,0,1,{X:.1f},{Y:.1f})" font-family="Space Grotesk, Inter, sans-serif" font-size="7.5" font-weight="700" fill="#f4f1ea" textLength="{(bx2-bx1-0.4)*32:.1f}" lengthAdjust="spacingAndGlyphs">SICAK ÇİKOLATA</text>'
+    X, Y = P(bx1 + 0.2, 0, 108)
+    o += f'<text transform="matrix(1,0.5,0,1,{X:.1f},{Y:.1f})" font-family="Inter, sans-serif" font-size="6" fill="#ffd166" textLength="{(bx2-bx1-0.9)*32:.1f}" lengthAdjust="spacingAndGlyphs">marshmallow · tarçın</text>'
+    WALLART.append('<g class="c-xmas">' + o + '</g>')
 
 def studio(x1, y1, x2, y2):
     floor_zone(x1, y1, x2, y2, "#1c1a28", "grid", "#24213a", 0.5)
@@ -683,6 +725,30 @@ def play_zone(x1, y1, x2, y2):
     obst(x1 + 3.8, y2 - 5.8, x1 + 6.8, y2 - 5.4)
     stand_sign(x1 + 1.6, x1 + 3.6, y1 + 0.5, "PLAY", "#ffb547")
 
+def xmas_tree(cx, cy):
+    """New-year tree with blinking lights and gifts; only visible in December and January (c-xmas)."""
+    with Item(cx, cy, bias=2) as it:
+        P(cx, cy, 80)  # extents include the star
+        o = '<g class="c-xmas">'
+        o += box(cx - 0.18, cy - 0.18, 0.36, 0.36, 8, "#8a5a2b", "#6b4423", "#5a391d")
+        X, Y = P(cx, cy, 8)
+        for i, (h0, hw, hh, col) in enumerate([(0, 28, 26, "#1f6b45"), (17, 23, 23, "#257a4f"), (32, 17, 19, "#2c8a59"), (45, 11, 15, "#35996a")]):
+            yb = Y - h0
+            o += f'<path d="M{X-hw:.1f} {yb:.1f} L{X:.1f} {yb-hh:.1f} L{X+hw:.1f} {yb:.1f} Q{X:.1f} {yb+5:.1f} {X-hw:.1f} {yb:.1f} Z" fill="{col}"></path>'
+        sy = Y - 62
+        o += (f'<path d="M{X:.1f} {sy-6:.1f} l1.8 4 4.3 .4 -3.3 2.8 1 4.2 -3.8 -2.2 -3.8 2.2 1 -4.2 -3.3 -2.8 4.3 -.4 z" '
+              f'fill="#ffd166" class="c-tl c-tl0"></path>')
+        for k, (dx, dy) in enumerate([(-15, -4), (12, -7), (-4, -12), (-10, -21), (9, -24), (2, -30), (-7, -37), (6, -41), (-2, -50)]):
+            col = ["#e05050", "#ffd166", "#4cbcff"][k % 3]
+            o += f'<circle cx="{X+dx:.1f}" cy="{Y+dy:.1f}" r="2.3" fill="{col}"></circle>'
+        for k, (dx, dy) in enumerate([(-19, -2), (-6, -6), (7, -2), (17, -3), (-12, -16), (3, -18), (14, -15), (-8, -29), (8, -32), (-3, -40), (4, -47)]):
+            o += f'<circle class="c-tl c-tl{k % 3}" cx="{X+dx:.1f}" cy="{Y+dy:.1f}" r="1.3" fill="#fff3b0"></circle>'
+        o += box(cx + 0.2, cy + 0.05, 0.26, 0.26, 7, "#e05050", "#b83c3c", "#9e3232")
+        o += box(cx - 0.05, cy + 0.28, 0.22, 0.22, 6, "#4cbcff", "#3a95c9", "#2f7cab")
+        o += '</g>'
+        it.add(o)
+    obst(cx - 0.3, cy - 0.3, cx + 0.48, cy + 0.52)
+
 def lounge(x1, y1, x2, y2):
     floor_zone(x1, y1, x2, y2, "#2c2a38", "planks", "#353244")
     rug(x1 + 0.8, y1 + 1.0, x2 - x1 - 1.6, y2 - y1 - 2.0, "#3a3350", "#4d446a")
@@ -714,6 +780,7 @@ def lounge(x1, y1, x2, y2):
             it.add(f'<rect x="{X-1.5:.1f}" y="{Y-12:.1f}" width="3" height="12" rx="1" fill="{["#4fe0c8", "#ffb547", "#ff7eb0", "#86e886"][k]}" opacity="0.85"></rect>')
     obst(x2 - 1.9, y1 + 3.7, x2 - 1.1, y1 + 4.2)
     stand_sign(x1 + 2.0, x1 + 5.0, y1 + 0.5, "LOUNGE", "#7fd0e0")
+    xmas_tree(x2 - 0.75, y1 + 5.8)
 
 def gym(x1, y1, x2, y2):
     floor_zone(x1, y1, x2, y2, "#1c1f26", "grid", "#262a33", 0.5)
@@ -825,6 +892,7 @@ def owner_desk(dx, dy, owner, color, chair_col="#3a2f5a"):
         it.add(cup_svg(dx + 1.35, dy + 0.15, 24))
         it.add(flat(dx + 0.15, dy + 0.12, 0.3, 0.22, 24.5, "#f4f4f6"))
         it.add(keyboard(dx + 0.5, dy + 0.2, 24))
+        it.add(desk_lamp(dx + 0.08, dy + 0.55, 24))
         for ox in (0.15, 0.62, 1.09):
             it.add(monitor(dx + ox, dy + 0.62, 24, 0.44, False, color, "chart" if ox == 0.62 else "code"))
     obst(dx, dy, dx + 1.6, dy + 0.8)
@@ -1064,7 +1132,7 @@ out = {
     "stage": [STAGE_W, STAGE_H], "origin": [OX, OY],
     "floor": f'<svg width="{STAGE_W}" height="{STAGE_H}" viewBox="0 0 {STAGE_W} {STAGE_H}" aria-hidden="true" style="position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none">' + "".join(WALLART) + "".join(FLOOR) + "</svg>",
     "items": [it.svg() for it in sorted(ITEMS, key=lambda i: i.z())],
-    "obst": OBST, "big": bigl, "spots": SPOTS, "roster": ROSTER, "home": SEAT_AGENT, "look": LOOK,
+    "obst": OBST, "big": bigl, "spots": SPOTS, "roster": ROSTER, "home": SEAT_AGENT, "look": LOOK, "windows": WINDOWS,
 }
 import os
 os.makedirs(os.path.join(os.path.dirname(os.path.abspath(__file__)), "out"), exist_ok=True)

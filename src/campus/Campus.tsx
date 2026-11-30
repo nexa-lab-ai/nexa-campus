@@ -1,15 +1,19 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import {
   CampusEngine,
   LOOK,
   MINI,
   NAMES,
   OWNED,
+  OX,
+  OY,
+  ROOMS,
   SH,
   SPOTS,
   SW,
   ZONES,
   category,
+  DAY_EVENTS,
   iso,
   shortName,
   zoneOf,
@@ -17,6 +21,11 @@ import {
   type Category
 } from './engine';
 import { notesFor } from '../content/team';
+import { ROOM_INFO } from '../content/rooms';
+import { clockNow } from './clock';
+import { daylight, winterMonth } from './daylight';
+import WindowWeather from './Weather';
+import { download, snapshotPng } from './snapshot';
 import './campus.css';
 
 export type RouteStep = { id: string; label: string };
@@ -27,9 +36,13 @@ type Props = {
   selected?: string | null;
   onSelect?: (id: string | null) => void;
   tour?: number[];
+  /** preview only: fly the camera to this zone (index into ZONES) and outline it; null resumes the tour */
+  focus?: number | null;
 };
 
 const BASE = import.meta.env.BASE_URL;
+type Anim = false | 'ease' | 'follow' | 'tour' | 'cine';
+const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // The static scene is ~1 MB of SVG; fetch it once and insert it once.
 let sceneCache: Promise<string> | null = null;
@@ -62,17 +75,21 @@ function Sprite({
   engine,
   sel,
   onPick,
+  onFocus,
   dim,
   showTag,
-  mine
+  mine,
+  cocoa
 }: {
   a: Agent;
   engine: CampusEngine;
   sel: boolean;
   onPick: () => void;
+  onFocus?: () => void;
   dim: boolean;
   showTag: boolean;
   mine: boolean;
+  cocoa: boolean;
 }) {
   const m = NAMES[a.id],
     lk = LOOK[a.id],
@@ -92,6 +109,7 @@ function Sprite({
       type="button"
       className="sprite"
       onClick={onPick}
+      onFocus={onFocus}
       aria-label={`${m.name}, ${m.role} — ${engine.statusOf(a)}`}
       style={{ left, top, zIndex: engine.zIndex(a, !!sit), opacity: dim ? 0.2 : 1 }}
     >
@@ -209,8 +227,8 @@ function Sprite({
           )}
           {(a.carry === 'cup' || (a.act === 'coffee' && !moving)) && (
             <>
-              <rect x="20" y="25" width="6" height="7" rx="1.5" fill="#f4f1ea" />
-              <rect x="20" y="25" width="6" height="2" fill="#5a3a24" />
+              <rect x="20" y="25" width="6" height="7" rx="1.5" fill={cocoa ? '#8a4f2e' : '#f4f1ea'} />
+              <rect x="20" y="25" width="6" height="2" fill={cocoa ? '#fff4e6' : '#5a3a24'} />
               <path
                 className="yhq-steam"
                 d="M22 22 q1.5 -2 0 -4 M24.5 22 q1.5 -2 0 -4"
@@ -239,13 +257,45 @@ function Sprite({
   );
 }
 
+function Mascot({ engine, tag }: { engine: CampusEngine; tag: boolean }) {
+  const b = engine.bot,
+    p = iso(b.x, b.y);
+  return (
+    <div
+      className={'mascot' + (b.path.length ? ' moving' : '')}
+      style={{ left: Math.round(p.X - 13), top: Math.round(p.Y - 13), zIndex: engine.zIndex(b, false) }}
+      aria-hidden="true"
+    >
+      {tag && <span className="sprite-tag mascot-tag">Pırıl</span>}
+      <svg width="26" height="18" viewBox="0 0 26 18">
+        <g transform={b.dir < 0 ? 'matrix(-1 0 0 1 26 0)' : undefined}>
+          <ellipse cx="13" cy="13" rx="12" ry="4.6" fill="#000" opacity="0.35" />
+          <ellipse cx="13" cy="10.6" rx="11" ry="5.4" fill="#2a2f45" />
+          <ellipse cx="13" cy="9" rx="10.4" ry="4.9" fill="#eef1f8" />
+          <ellipse cx="13" cy="8.2" rx="5.2" ry="2.3" fill="#cfd5e3" />
+          <circle cx="16.4" cy="10.6" r="0.95" fill="#0b0f24" />
+          <circle cx="19.4" cy="10.2" r="0.95" fill="#0b0f24" />
+          <path d="M16.6 12 q1.4 1 2.8 0" stroke="#0b0f24" strokeWidth="0.7" fill="none" strokeLinecap="round" />
+          <circle className="mascot-led" cx="10" cy="8.2" r="1.2" fill="#38d9c0" />
+        </g>
+      </svg>
+    </div>
+  );
+}
+
+function clockText(min: number) {
+  const m = Math.floor(min);
+  return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+}
+
 export default function Campus({
   variant = 'full',
   filter = 'all',
   route = null,
   selected = null,
   onSelect,
-  tour
+  tour,
+  focus = null
 }: Props) {
   const full = variant === 'full';
   const [html, setHtml] = useState('');
@@ -258,6 +308,15 @@ export default function Campus({
   const [follow, setFollow] = useState<string | null>(null);
   const [grab, setGrab] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [room, setRoom] = useState<number | null>(null);
+  const [kbFocus, setKbFocus] = useState<string | null>(null);
+  // photo mode: UI hidden, optional slow cinematic camera tour, PNG export of the current view
+  const [photo, setPhoto] = useState(false);
+  const [cine, setCine] = useState(false);
+  const [shooting, setShooting] = useState(false);
+  const [idle, setIdle] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const roomRef = useRef<HTMLElement>(null);
   const viewRef = useRef<HTMLDivElement>(null),
     stageRef = useRef<HTMLDivElement>(null),
     miniRef = useRef<SVGRectElement>(null);
@@ -266,9 +325,11 @@ export default function Campus({
   const ptrs = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<number | null>(null);
   const justDragged = useRef(false);
-  const night = useMemo(() => {
-    const h = new Date().getHours();
-    return h >= 19 || h < 7;
+  // day cycle on Istanbul time: recomputed every 30 s, CSS transitions smooth the steps
+  const [dl, setDl] = useState(() => daylight(clockNow()));
+  useEffect(() => {
+    const t = setInterval(() => setDl(daylight(clockNow())), 30000);
+    return () => clearInterval(t);
   }, []);
   const tickMs = 900;
 
@@ -281,7 +342,7 @@ export default function Campus({
     const v = viewRef.current;
     return v ? { w: v.clientWidth || 1200, h: v.clientHeight || 700 } : { w: 1200, h: 700 };
   };
-  const apply = useCallback((anim: false | 'ease' | 'follow' | 'tour' = false) => {
+  const apply = useCallback((anim: Anim = false) => {
     const c = cam.current,
       v = vsize(),
       w = SW * c.s,
@@ -296,9 +357,11 @@ export default function Campus({
           ? `transform ${tickMs / 1000}s linear`
           : anim === 'tour'
             ? 'transform 2.4s cubic-bezier(.45,.05,.25,1)'
-            : anim
-              ? 'transform .55s cubic-bezier(.2,.7,.2,1)'
-              : 'none';
+            : anim === 'cine'
+              ? 'transform 8s cubic-bezier(.45,.05,.35,1)'
+              : anim
+                ? 'transform .55s cubic-bezier(.2,.7,.2,1)'
+                : 'none';
       st.style.transform = `translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px) scale(${c.s.toFixed(4)})`;
     }
     const r = miniRef.current;
@@ -311,7 +374,7 @@ export default function Campus({
     setBigZoom(c.s >= 0.95);
   }, []);
   const centerOn = useCallback(
-    (X: number, Y: number, s?: number, anim: false | 'ease' | 'follow' | 'tour' = 'ease') => {
+    (X: number, Y: number, s?: number, anim: Anim = 'ease') => {
       const v = vsize(),
         c = cam.current;
       if (s) c.s = s;
@@ -374,7 +437,7 @@ export default function Campus({
   useEffect(() => {
     if (paused) return;
     const t = setInterval(() => {
-      engine.tick(Date.now());
+      engine.tick(clockNow());
       setTick(n => n + 1);
       if (follow) {
         const a = engine.agents.find(q => q.id === follow);
@@ -389,7 +452,7 @@ export default function Campus({
 
   // preview: slow tour across zones
   useEffect(() => {
-    if (full || !tour?.length || !html) return;
+    if (full || !tour?.length || !html || focus !== null) return;
     let i = 0;
     const go = () => {
       const z = ZONES[tour[i % tour.length]];
@@ -402,7 +465,12 @@ export default function Campus({
       clearTimeout(first);
       clearInterval(t);
     };
-  }, [full, tour, html, centerOn]);
+  }, [full, tour, html, centerOn, focus]);
+  useEffect(() => {
+    if (full || focus === null || !html) return;
+    const z = ZONES[focus];
+    centerOn(z.c[0], z.c[1], Math.max(0.8, Math.min(1.25, vsize().w / (z.w + 120))), 'tour');
+  }, [full, focus, html, centerOn]);
 
   // external selection (team cards, buttons) moves the camera; clicks on the map do not
   const internalPick = useRef<string | null>(null);
@@ -415,6 +483,91 @@ export default function Campus({
     goAgent(selected, 1.2);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, html]);
+
+  // photo mode
+  const enterPhoto = () => {
+    setPhoto(true);
+    setRoom(null);
+    onSelect?.(null);
+    setFollow(null);
+    setCine(!reducedMotion());
+  };
+  const exitPhoto = () => {
+    setPhoto(false);
+    setCine(false);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  };
+  useEffect(() => {
+    if (!photo || !cine) return;
+    const order = ZONES.map((_, i) => i).sort(() => Math.random() - 0.5);
+    let k = 0;
+    const go = () => {
+      const z = ZONES[order[k++ % order.length]];
+      centerOn(z.c[0], z.c[1], Math.max(0.85, Math.min(1.4, (vsize().w / (z.w + 260)) * 1.1)), 'cine');
+    };
+    go();
+    const t = setInterval(go, 8600);
+    return () => clearInterval(t);
+  }, [photo, cine, centerOn]);
+  useEffect(() => {
+    if (!photo) return;
+    let t = setTimeout(() => setIdle(true), 2600);
+    const wake = () => {
+      setIdle(false);
+      clearTimeout(t);
+      t = setTimeout(() => setIdle(true), 2600);
+    };
+    const el = rootRef.current;
+    el?.addEventListener('pointermove', wake);
+    el?.addEventListener('keydown', wake);
+    return () => {
+      clearTimeout(t);
+      setIdle(false);
+      el?.removeEventListener('pointermove', wake);
+      el?.removeEventListener('keydown', wake);
+    };
+  }, [photo]);
+  const savePng = async () => {
+    const st = stageRef.current;
+    if (!st || shooting) return;
+    setShooting(true);
+    try {
+      const v = vsize(),
+        l = dl.local,
+        p2 = (n: number) => String(n).padStart(2, '0');
+      const stamp = `${l.year}-${p2(l.month)}-${p2(l.day)} ${clockText(l.minutes)}`;
+      const blob = await snapshotPng(st, v.w, v.h, { ...cam.current }, `NEXA LAB kampüsü · simülasyon · ${stamp}`);
+      download(blob, `nexa-kampus-${stamp.replace(/[ :]/g, '-')}.png`);
+    } finally {
+      setShooting(false);
+    }
+  };
+
+  // a selected person replaces an open room card
+  useEffect(() => {
+    if (selected) setRoom(null);
+  }, [selected]);
+  const openRoom = (i: number, focus = false) => {
+    onSelect?.(null);
+    setFollow(null);
+    setRoom(i);
+    if (focus) setTimeout(() => roomRef.current?.focus({ preventScroll: true }), 0);
+  };
+  /** Clicking the floor opens the card of the room under the pointer (screen → tile coordinates). */
+  const onMapClick = (e: React.MouseEvent) => {
+    if (!full || justDragged.current) return;
+    if ((e.target as HTMLElement).closest('button, a, aside, .campus-zones, .campus-feed, .campus-mini, .campus-tools'))
+      return;
+    const r = viewRef.current!.getBoundingClientRect(),
+      c = cam.current;
+    const sx = (e.clientX - r.left - c.x) / c.s,
+      sy = (e.clientY - r.top - c.y) / c.s;
+    const d = (sx - OX) / 32,
+      s = (sy - OY) / 16;
+    const z = zoneOf((d + s) / 2, (s - d) / 2);
+    if (z >= 0) openRoom(z);
+    else setRoom(null);
+  };
 
   // follow the selected route step
   useEffect(() => {
@@ -454,6 +607,7 @@ export default function Campus({
       dr.moved = true;
       viewRef.current?.setPointerCapture(e.pointerId);
       setFollow(null);
+      setCine(false);
       setGrab(true);
     }
     if (dr.moved) {
@@ -490,8 +644,11 @@ export default function Campus({
   const rootCls = [
     'campus',
     full ? 'campus-full' : 'campus-preview',
-    night ? 'is-night' : '',
+    dl.dark > 0.5 ? 'is-night' : '',
+    winterMonth(dl.local.month) ? 'season-winter' : '',
     grab ? 'grabbing' : '',
+    photo ? 'photo-mode' : '',
+    photo && idle ? 'photo-idle' : '',
     occ.has('play:pingL') && occ.has('play:pingR') ? 'ball-on' : '',
     occ.has('gym:bag') ? 'bag-on' : '',
     ...[0, 1, 2].map(k => (occ.has('gym:tread' + k) ? 'belt' + k + '-on' : '')),
@@ -518,14 +675,33 @@ export default function Campus({
       })
     : [];
   const sel = selected ? engine.agents.find(a => a.id === selected) : null;
-  const pick = (id: string) => {
+  const today = DAY_EVENTS[dl.local.weekday] || null;
+  const winter = winterMonth(dl.local.month);
+  const boardZone = ZONES.findIndex(z => z.name === 'Boardroom');
+  // code scrolls on the screens of desks where someone is working right now
+  const busy = engine.agents
+    .filter(a => !a.path.length && a.act === 'work' && a.spot.startsWith('seat:') && a.spot.includes(':B'))
+    .map(a => `.campus [data-s="${a.spot}"] line`);
+  const codeCss = busy.length ? busy.join(',') + '{animation:ambCode 2.4s linear infinite}' : '';
+  const pick = (id: string, move = false) => {
     if (justDragged.current) return;
-    internalPick.current = id;
+    if (!move) internalPick.current = id;
     onSelect?.(id);
   };
 
   return (
-    <div className={rootCls}>
+    <div
+      ref={rootRef}
+      className={rootCls}
+      style={
+        {
+          '--sky': dl.sky,
+          '--dark': dl.dark.toFixed(3),
+          '--tint': dl.tint.toFixed(3),
+          '--lights': dl.lights.toFixed(3)
+        } as React.CSSProperties
+      }
+    >
       <div
         ref={viewRef}
         className="campus-view"
@@ -533,10 +709,80 @@ export default function Campus({
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
+        onClick={onMapClick}
+        onKeyDown={e => {
+          if ((e.target as HTMLElement).closest('input, textarea')) return;
+          const t = e.target as HTMLElement;
+          const onMap = full && (t === viewRef.current || t.classList.contains('sprite'));
+          if (onMap && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            const k = e.key,
+              st = e.shiftKey ? 200 : 70,
+              v = vsize();
+            if (k.startsWith('Arrow')) {
+              e.preventDefault();
+              setFollow(null);
+              setCine(false);
+              cam.current.x += k === 'ArrowLeft' ? st : k === 'ArrowRight' ? -st : 0;
+              cam.current.y += k === 'ArrowUp' ? st : k === 'ArrowDown' ? -st : 0;
+              apply('ease');
+              return;
+            }
+            if (k === '+' || k === '=' || e.code === 'NumpadAdd') {
+              e.preventDefault();
+              zoomAt(v.w / 2, v.h / 2, 1.25);
+              return;
+            }
+            if (k === '-' || k === '_' || e.code === 'NumpadSubtract') {
+              e.preventDefault();
+              zoomAt(v.w / 2, v.h / 2, 1 / 1.25);
+              return;
+            }
+            if (k === '0') {
+              e.preventDefault();
+              setFollow(null);
+              fit('ease');
+              return;
+            }
+          }
+          if ((e.key === 'h' || e.key === 'H') && full && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            e.preventDefault();
+            if (photo) exitPhoto();
+            else enterPhoto();
+            return;
+          }
+          if (e.key !== 'Escape') return;
+          if (photo) exitPhoto();
+          else if (room !== null) setRoom(null);
+          else if (selected) onSelect?.(null);
+        }}
         aria-label="NEXA kampüsü — izometrik ofis haritası"
+        {...(full
+          ? {
+              tabIndex: 0,
+              role: 'region',
+              'aria-roledescription': 'kampüs haritası',
+              'aria-describedby': 'campus-keys'
+            }
+          : {})}
+        onBlur={e => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node)) setKbFocus(null);
+        }}
       >
         <div ref={stageRef} className="campus-stage" style={{ width: SW, height: SH }}>
           {html && <Scene html={html} />}
+          {html && <WindowWeather kind={dl.weather} width={SW} height={SH} />}
+          {(full ? room : focus) !== null && (
+            <svg className="campus-roomline" width={SW} height={SH} aria-hidden="true">
+              <polygon
+                points={(() => {
+                  const [x1, y1, x2, y2] = ZONES[(full ? room : focus)!].r;
+                  return [iso(x1, y1), iso(x2, y1), iso(x2, y2), iso(x1, y2)].map(p => p.X + ',' + p.Y).join(' ');
+                })()}
+                stroke={ZONES[(full ? room : focus)!].color}
+                fill={ZONES[(full ? room : focus)!].color}
+              />
+            </svg>
+          )}
           {html &&
             engine.agents.map(a => (
               <Sprite
@@ -545,9 +791,24 @@ export default function Campus({
                 engine={engine}
                 sel={selected === a.id}
                 onPick={() => pick(a.id)}
+                onFocus={() => {
+                  // keyboard (Tab) focus: keep the overflow box unscrolled and bring the person into view
+                  const v = viewRef.current;
+                  if (v) v.scrollTop = v.scrollLeft = 0;
+                  setKbFocus(a.id);
+                  if (!full) return;
+                  const p = iso(a.x, a.y),
+                    c = cam.current,
+                    vs = vsize();
+                  const sx = c.x + p.X * c.s,
+                    sy = c.y + p.Y * c.s;
+                  if (sx < 80 || sy < 80 || sx > vs.w - 80 || sy > vs.h - 80) centerOn(p.X, p.Y - 20);
+                }}
                 dim={!inFilter(a.id)}
                 mine={NAMES[a.id].group === 'gorkem'}
+                cocoa={winter}
                 showTag={
+                  kbFocus === a.id ||
                   names ||
                   (bigZoom && inFilter(a.id)) ||
                   (NAMES[a.id].kind === 'human' && NAMES[a.id].group !== 'genel' && inFilter(a.id)) ||
@@ -555,6 +816,8 @@ export default function Campus({
                 }
               />
             ))}
+          {html && <Mascot engine={engine} tag={names || bigZoom} />}
+          {codeCss && <style>{codeCss}</style>}
           {route && routePts.length > 1 && (
             <svg className="campus-route" width={SW} height={SH} aria-hidden="true">
               <polyline
@@ -589,9 +852,48 @@ export default function Campus({
               ))}
             </svg>
           )}
+          <div className="campus-tint" />
           <div className="campus-night" />
         </div>
         {!html && <div className="campus-loading">Kampüs yükleniyor…</div>}
+        {full && (
+          <p className="campus-keys" id="campus-keys">
+            <kbd>← ↑ → ↓</kbd> kaydır <kbd>+</kbd>
+            <kbd>−</kbd> yakınlaştır <kbd>0</kbd> tümü <kbd>Tab</kbd> karakterler <kbd>Enter</kbd> detay <kbd>H</kbd>{' '}
+            fotoğraf <kbd>Esc</kbd> kapat
+          </p>
+        )}
+
+        {full && (
+          <div className="campus-status" aria-label="Kampüs saati">
+            <span>
+              <i aria-hidden="true">{dl.dark > 0.5 ? '☾' : '☀'}</i>
+              {clockText(dl.local.minutes)} · {dl.phase}
+              {dl.weather === 'rain' ? ' · yağmurlu' : dl.weather === 'snow' ? ' · karlı' : ''}
+              <small> · İstanbul</small>
+            </span>
+            {today && (
+              <button
+                type="button"
+                className="day-badge"
+                style={{ ['--c' as string]: today.color }}
+                onClick={() => {
+                  const z = ZONES[boardZone];
+                  centerOn(z.c[0], z.c[1], Math.max(cam.current.s, 0.95));
+                  openRoom(boardZone, true);
+                }}
+                aria-label={`Bugün ${today.day}: ${today.badge}. Boardroom kartını aç`}
+              >
+                ★ {today.day} · {today.badge}
+              </button>
+            )}
+          </div>
+        )}
+        {!full && today && (
+          <span className="day-badge preview" style={{ ['--c' as string]: today.color }}>
+            ★ {today.day} · {today.badge}
+          </span>
+        )}
 
         {full && engine.banner && (
           <div className="campus-banner" role="status" style={{ borderColor: engine.banner.color }}>
@@ -642,6 +944,14 @@ export default function Campus({
             >
               Aa
             </button>
+            <button type="button" onClick={enterPhoto} aria-label="Fotoğraf modu (H)" title="Fotoğraf modu (H)">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M4 7h3l1.6-2h6.8L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm8 2.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"
+                  fill="currentColor"
+                />
+              </svg>
+            </button>
             <button
               type="button"
               onClick={() => setPaused(p => !p)}
@@ -653,6 +963,39 @@ export default function Campus({
           </div>
         )}
 
+        {full && photo && (
+          <div className="campus-photo-bar" role="toolbar" aria-label="Fotoğraf modu">
+            <span className="mono">Fotoğraf modu</span>
+            <button
+              type="button"
+              aria-pressed={cine}
+              disabled={reducedMotion()}
+              title={reducedMotion() ? 'Hareket azaltma açık: tur kapalı' : undefined}
+              onClick={() => setCine(c => !c)}
+            >
+              {cine ? 'Turu durdur' : 'Sinematik tur'}
+            </button>
+            <button type="button" onClick={savePng} disabled={shooting}>
+              {shooting ? 'Hazırlanıyor…' : 'PNG indir'}
+            </button>
+            {typeof document !== 'undefined' && document.fullscreenEnabled && (
+              <button
+                type="button"
+                onClick={() =>
+                  document.fullscreenElement
+                    ? document.exitFullscreen().catch(() => {})
+                    : rootRef.current?.requestFullscreen().catch(() => {})
+                }
+              >
+                Tam ekran
+              </button>
+            )}
+            <button type="button" onClick={exitPhoto} aria-label="Fotoğraf modundan çık (Esc)">
+              Çık
+            </button>
+          </div>
+        )}
+
         {full && (
           <div className="campus-zones campus-scroll">
             <span className="eyebrow">Bölgeye git</span>
@@ -660,9 +1003,11 @@ export default function Campus({
               <button
                 type="button"
                 key={z.name}
-                onClick={() => {
-                  setFollow(null);
+                aria-label={`${z.name} — odaya git, oda kartını aç`}
+                aria-current={room === i ? 'true' : undefined}
+                onClick={e => {
                   centerOn(z.c[0], z.c[1], Math.max(0.9, Math.min(1.3, vsize().w / (z.w + 160))));
+                  openRoom(i, e.detail === 0);
                 }}
               >
                 <i style={{ background: z.color }} />
@@ -735,6 +1080,73 @@ export default function Campus({
             </svg>
           </div>
         )}
+
+        {full &&
+          room !== null &&
+          !sel &&
+          (() => {
+            const z = ZONES[room];
+            const inside = engine.agents.filter(a => zoneOf(a.x, a.y) === room);
+            const mt = engine.meetings.find(m => ROOMS[m.room]?.zone === z.name);
+            return (
+              <aside
+                ref={roomRef}
+                tabIndex={-1}
+                className="campus-detail campus-room campus-scroll"
+                aria-labelledby="campus-room-title"
+                style={{ ['--c' as string]: z.color }}
+              >
+                <header>
+                  <div className="avatar room-swatch" style={{ background: z.color }} aria-hidden="true">
+                    ⌂
+                  </div>
+                  <div>
+                    <h3 id="campus-room-title" style={{ color: z.color }}>
+                      {z.name}
+                    </h3>
+                    <p>Oda kartı</p>
+                  </div>
+                  <button type="button" onClick={() => setRoom(null)} aria-label="Oda kartını kapat">
+                    ×
+                  </button>
+                </header>
+                {ROOM_INFO[z.name] && <p className="note">{ROOM_INFO[z.name]}</p>}
+                {today && z.name === 'Boardroom' && (
+                  <p className="note day-note" style={{ ['--c' as string]: today.color }}>
+                    Bugün {today.day.toLocaleLowerCase('tr')}: {today.badge.toLocaleLowerCase('tr')}. {today.title}{' '}
+                    toplantısı burada sık sık başlar.
+                  </p>
+                )}
+                {mt && (
+                  <div className="now" role="status">
+                    <small>Süren toplantı</small>
+                    <span>
+                      <i className="room-dot" style={{ background: mt.color }} />
+                      {mt.title} · {engine.agents.filter(a => a.group === mt.id).length} katılımcı
+                    </span>
+                  </div>
+                )}
+                <div className="chips">
+                  <small>Şu an içeride · {inside.length}</small>
+                  {inside.length ? (
+                    inside.map(a => (
+                      <button type="button" key={a.id} onClick={() => pick(a.id, true)}>
+                        <i style={{ background: NAMES[a.id].color }} />
+                        {shortName(a.id)}
+                      </button>
+                    ))
+                  ) : (
+                    <span className="muted">Şu an kimse yok.</span>
+                  )}
+                </div>
+                <div className="row">
+                  <button type="button" onClick={() => centerOn(z.c[0], z.c[1], Math.max(cam.current.s, 0.9))}>
+                    Kamerayı götür
+                  </button>
+                </div>
+              </aside>
+            );
+          })()}
 
         {full &&
           sel &&

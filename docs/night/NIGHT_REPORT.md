@@ -3,7 +3,9 @@
 Dal: `night/2026-12-01` · Kuyruktaki 12 görevin hepsi yapıldı, atlanan görev yok.
 
 - Her görev ayrı commit olarak gitti. Kontroller her commit'ten önce geçti: typecheck, lint, format:check, build, kampüse dokunulduysa test:routes (`unreachable 0 · through-furniture 0 · blocked entries 0`).
-- `main`'e push ya da merge yapılmadı. Gece `main`'e giren başvuru değişikliğini (`d172c8c`) PR çakışmasın diye bu dala merge ettim (`72f5b99`). Merge temiz geçti ve kontroller yeşil.
+- Ben `main`'e push ya da merge yapmadım. Gece `main`'e giren başvuru değişikliğini (`d172c8c`) PR çakışmasın diye bu dala merge ettim (`72f5b99`). Merge temiz geçti ve kontroller yeşil.
+
+> **Not:** 1–8. görevler, 00:24'te senin açıp merge ettiğin **PR #2** ile zaten `main`'de (head `fc7b794`, merge `d2d3e19`). "Deploy site" yeşil bitti, yani bu görevler canlıda. Bu gecenin PR'ı (#3) yalnızca kalan 9–12. görevleri ve bu raporu içeriyor.
 
 ## Özet tablo
 

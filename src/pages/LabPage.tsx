@@ -348,8 +348,9 @@ export default function LabPage() {
             <span className="kicker violet">Fellowship</span>
             <h2>Kampüste senin için boş masa var.</h2>
             <p>
-              Fellowship, NEXA LAB'e yeni katılanların programı. Bir mentorla eşleşir, ilk haftanda ortamını kurar ve
-              haftalık toplantıda ilk işini sunarsın. Masan, ajanın ve kampüsteki yerin hazır.
+              Fellowship, alana yeni girenler için staj öncesi hazırlık dönemi. 3 ay boyunca haftada 12–20 saatlik
+              görevlerle (makale okuma, repo inceleme, ürün testi, AI incelemesi…) sektöre ısınırsın. Staja kabul
+              alamayanlar da fellowship için kabul alabilir.
             </p>
             <FormLink kind="apply" preset="fellow" className="btn">
               Fellowship'e başvur →

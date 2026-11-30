@@ -1,23 +1,18 @@
 // NEXA Lab başvuru dönemi. Her yeni dönemde tarihleri ve metinleri buradan güncelle.
+export type Track = 'fellow' | 'stajyer';
+
 export const PROGRAM = {
   title: 'NEXA Lab 2. Ekip Alımı',
   deadline: '2026-12-02', // son başvuru günü (bu gün dahil)
   results: '2026-12-04', // sonuçların e-postayla bildirileceği gün
-  facts: [
-    { k: 'Süre', v: '3 ay' },
-    { k: 'Haftalık', v: '10–24 saat' },
-    { k: 'Konum', v: 'Uzaktan · ayda bir İstanbul' },
-    { k: 'Ücret', v: 'Ücretsiz program' }
-  ],
+  intake: 'Fellowship ve stajyer alımları belirli dönemlerde yapılır.',
   about:
     'NEXA, her müşterinin ihtiyacına göre özel uygulamalar, yazılımlar ve yapay zekâ destekli otomasyonlar geliştiren bir girişim. Ekibimizde yeni bir dönem başlıyor ve bu yolculuğu bizimle birlikte büyütecek kişileri arıyoruz.',
   lab: [
-    'NEXA Lab, NEXA ekibine katılmak isteyenler için hazırladığımız 3 aylık fellowship programı. Bu süreçte gerçek ihtiyaçlardan çıkan görevler üzerinde çalışacak, düzenli geri bildirim alacak ve teknik olarak gelişeceksin. Biz seni çalışırken tanıyacağız, sen de ekibimizi ve çalışma şeklimizi yakından göreceksin.',
-    "Program sonunda ekipte kalıcı olmaya hak kazananlar NEXA'da gerçek bir ekip üyesi ya da stajyer olarak müşteri projelerinde çalışmaya başlayacak."
+    "NEXA Lab'e iki yoldan katılabilirsin: alana yeni girenler için 3 aylık Fellowship ya da sektördeki projelerde çalışan Stajyer ekibi. Fellowship, stajdan önceki hazırlık dönemidir.",
+    'Staja kabul alamayanlar fellowship için kabul alabilir. En az 1 ay stajyer deneyimi olanlar senior gruba geçebilir; senior grup ekipte maaş alır.'
   ],
   how: [
-    'Süre: 3 ay',
-    'Haftalık yük: görevin kapsamına göre haftada 10–24 saat (sınav haftaları dahil en az 10 saat)',
     'Uzaktan ve esnek çalışma, haftada iki ekip buluşması (Cuma ve Pazar)',
     'Her görevin sonunda karşılıklı geri bildirim',
     'Kişisel gelişim için öneriler, kaynaklar ve mentorluk'
@@ -32,8 +27,6 @@ export const PROGRAM = {
     { day: 'Pazar', title: 'Sunum', text: 'Geçen hafta yapılan projeler ekibe sunulur.' },
     { day: 'Pazar – Cuma', title: 'Çalışma', text: "Haftanın task'leri üzerinde çalışılır ve tamamlanır." }
   ],
-  sampleTasks:
-    'Makale okuma ve özetleme, repo inceleme, rakip analizi, ürün testi, benchmarking, full stack uygulama geliştirme.',
   success: [
     'Görevleri zamanında ve özenle teslim edersen',
     'Bilmediğin bir konuda araştırıp kendi çözümünü bulmaya çalışırsan',
@@ -51,10 +44,72 @@ export const PROGRAM = {
   why: [
     'Gerçek projelerde, ölçülebilir bir gelişim süreci',
     'Kurucuyla birebir çalışma ve doğrudan mentorluk',
-    "Başarılı fellow'lar için NEXA ekibinde kalıcı yer",
+    "Fellowship'ten staja, stajdan maaşlı senior gruba ilerleme yolu",
     "Ekip olarak İstanbul'daki hackathon, seminer ve girişimcilik etkinliklerine katılma fırsatı"
-  ],
-  note: 'Profesyonel bir CV hazırlamana gerek yok. Kısa bir CV linki ya da birkaç paragraflık bir ön yazı yeterli; soruları kısa ve samimi cevaplaman yeterli.'
+  ]
+};
+
+export const TRACKS: Record<
+  Track,
+  {
+    title: string;
+    tag: string;
+    color: string;
+    summary: string;
+    facts: { k: string; v: string }[];
+    points: string[];
+    tasks?: string[];
+    note: string;
+  }
+> = {
+  fellow: {
+    title: 'NEXA Lab Fellowship',
+    tag: 'Hazırlık dönemi',
+    color: '#9d8cff',
+    summary: 'Alana yeni girenler için staj öncesi hazırlık dönemi. Haftalık görevlerle seni sektöre ısındırır.',
+    facts: [
+      { k: 'Süre', v: '3 ay' },
+      { k: 'Haftalık', v: '12–20 saat' },
+      { k: 'Bilgilendirme', v: 'Dönem dönem e-posta' },
+      { k: 'Ücret', v: 'Ücretsiz program' }
+    ],
+    points: [
+      'Gelişime yeni başlayanlar için; stajdan önceki hazırlık dönemi',
+      'Haftada 12–20 saatlik görevler verilir, seni sektöre ısındırır',
+      'Program 3 ay sürer; düzenli devam etmeyenler ekipten elenir',
+      "Fellow'lara dönem dönem dönüş yapılır, bilgilendirme e-postayla gelir",
+      'Staja kabul alamayanlar fellowship için kabul alabilir'
+    ],
+    tasks: [
+      'Makale okuma',
+      'Repo inceleme',
+      'Ürün testi',
+      'Ürün değerlendirme ve analizi',
+      'Prompt & vibe coding',
+      'AI incelemesi'
+    ],
+    note: 'CV istemiyoruz. Birkaç kısa soruyu samimi cevaplaman yeterli.'
+  },
+  stajyer: {
+    title: 'NEXA Stajyer',
+    tag: 'Sektör projeleri',
+    color: '#38d9c0',
+    summary: 'Sektördeki gerçek projeler üzerinde çalışır, ekibi geliştirmeye katkı verirsin. Senior grup maaş alır.',
+    facts: [
+      { k: 'Proje', v: 'Sektördeki işler' },
+      { k: 'Geri dönüş', v: 'Her hafta' },
+      { k: 'Senior grup', v: 'Maaşlı' },
+      { k: 'Seniorluk', v: 'En az 1 ay staj' }
+    ],
+    points: [
+      'Sektördeki projeler üzerinde çalışır, ekibi geliştirmeye çalışırsın',
+      'Stajyerlere her hafta düzenli geri dönüş yapılır',
+      'Senior olan grup ekipte maaş alır',
+      'Seniorluk için en az 1 ay stajyer deneyimi gerekir',
+      'Staja kabul alamayanlar fellowship için kabul alabilir'
+    ],
+    note: "Staj başvurusunda CV linki zorunlu (Drive/PDF, 'bağlantıya sahip herkes görüntüleyebilir' olsun)."
+  }
 };
 
 const fmt = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });

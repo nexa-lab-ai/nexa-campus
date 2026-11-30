@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { PROGRAM, dateTR, isOpen } from '../content/program';
 
-/** Short program summary with the full text one click away. `full` shows everything expanded. */
+/** Intake period and the shared program text; track details live in TrackInfo. `full` shows everything expanded. */
 export default function ProgramInfo({ full = false }: { full?: boolean }) {
   const [open, setOpen] = useState(full);
   const live = isOpen();
@@ -11,24 +11,19 @@ export default function ProgramInfo({ full = false }: { full?: boolean }) {
         {live ? (
           <>
             <b>Son başvuru: {dateTR(PROGRAM.deadline)}</b>
-            <span>Sonuçlar {dateTR(PROGRAM.results)} tarihinde e-postayla bildirilecek.</span>
+            <span>
+              {PROGRAM.intake} Sonuçlar {dateTR(PROGRAM.results)} tarihinde e-postayla bildirilecek.
+            </span>
           </>
         ) : (
           <>
             <b>Bu dönemin başvuruları kapandı.</b>
-            <span>Formu yine de doldurabilirsin; başvurun bir sonraki döneme alınır.</span>
+            <span>{PROGRAM.intake} Formu yine de doldurabilirsin; başvurun bir sonraki döneme alınır.</span>
           </>
         )}
       </div>
-      <dl className="facts-grid">
-        {PROGRAM.facts.map(f => (
-          <div key={f.k}>
-            <dt>{f.k}</dt>
-            <dd>{f.v}</dd>
-          </div>
-        ))}
-      </dl>
       <p className="program-lead">{PROGRAM.lab[0]}</p>
+      <p className="program-lead">{PROGRAM.lab[1]}</p>
       {!full && (
         <button type="button" className="linklike" aria-expanded={open} onClick={() => setOpen(o => !o)}>
           {open ? 'Program detaylarını gizle' : 'Programın tamamını oku →'}
@@ -38,8 +33,7 @@ export default function ProgramInfo({ full = false }: { full?: boolean }) {
         <div className="program-more">
           <h3>NEXA hakkında</h3>
           <p>{PROGRAM.about}</p>
-          <p>{PROGRAM.lab[1]}</p>
-          <h3>Program nasıl işliyor?</h3>
+          <h3>Nasıl çalışıyoruz?</h3>
           <ul>
             {PROGRAM.how.map(x => (
               <li key={x}>{x}</li>
@@ -55,10 +49,9 @@ export default function ProgramInfo({ full = false }: { full?: boolean }) {
               </li>
             ))}
           </ol>
-          <p className="muted">Örnek task'ler: {PROGRAM.sampleTasks}</p>
           <div className="cols">
             <div>
-              <h3>Bu rolde nasıl başarılı olursun?</h3>
+              <h3>Nasıl başarılı olursun?</h3>
               <ul>
                 {PROGRAM.success.map(x => (
                   <li key={x}>{x}</li>
@@ -82,7 +75,6 @@ export default function ProgramInfo({ full = false }: { full?: boolean }) {
           </ul>
         </div>
       )}
-      <p className="program-note">{PROGRAM.note}</p>
     </section>
   );
 }

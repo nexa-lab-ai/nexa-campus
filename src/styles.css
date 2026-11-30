@@ -1682,3 +1682,101 @@ section {
     grid-template-columns: 1fr;
   }
 }
+
+/* Program yolları (Fellowship / Stajyer) ve taahhütname */
+.program-tag {
+  font-size: 10px !important;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c) !important;
+  font-weight: 700 !important;
+}
+.track-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
+  background: color-mix(in srgb, var(--c) 6%, #0a0f22);
+}
+.track-info .facts-grid dd {
+  color: var(--c);
+}
+.track-points {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+  color: #cfd4ee;
+  font-size: 14px;
+}
+.track-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.track-tasks .mono {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.track-tasks div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.task-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  color: #e7e3ff;
+  font-size: 13px;
+  font-weight: 600;
+}
+.task-chip.more {
+  border-style: dashed;
+  color: var(--muted);
+  font-weight: 400;
+}
+.track-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.taahhut {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(6, 8, 15, 0.5);
+  border: 1px solid var(--line);
+}
+.taahhut-text {
+  max-height: 240px;
+  overflow-y: auto;
+  padding-right: 8px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #cfd4ee;
+}
+.taahhut-text:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 4px;
+}
+.taahhut-text h3 {
+  font-size: 15px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.taahhut-text ol {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+.taahhut-text b {
+  color: var(--ink);
+}

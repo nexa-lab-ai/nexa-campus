@@ -1,1 +1,39 @@
+# Dependencies
 node_modules/
+
+# Build output & caches
+dist/
+.vite/
+*.tsbuildinfo
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Python
+__pycache__/
+*.pyc
+
+# Campus generator scratch output
+tools/campus/out/
+
+# Claude Code (personal settings)
+.claude/settings.local.json
+
+# NOTE: public/campus/scene.json and src/campus/data.json are generated
+# by `npm run campus`, but the site needs them — keep them committed.

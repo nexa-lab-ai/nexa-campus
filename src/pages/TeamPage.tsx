@@ -3,6 +3,7 @@ import { CONTACT } from '../content/site';
 import FormLink from '../components/FormLink';
 import { FELLOW_SEATS, PEOPLE, profile, type Person } from '../content/team';
 import { NAMES, OWNED, shortName } from '../campus/engine';
+import CharacterSvg from '../campus/Character';
 
 type Filter = 'all' | Person['team'];
 const FILTERS: { id: Filter; label: string; color: string }[] = [
@@ -66,6 +67,11 @@ function Card({ person }: { person: Person }) {
           </span>
           {p?.school && <span className="profile-school">{p.school}</span>}
         </div>
+        {m && (
+          <span className="profile-sprite" title="Kampüsteki karakteri" aria-hidden="true">
+            <CharacterSvg id={person.id} width={39} height={64} />
+          </span>
+        )}
       </header>
       {p?.bio && <p className="profile-bio">{p.bio}</p>}
       {p?.focus && (
@@ -111,7 +117,11 @@ function Card({ person }: { person: Person }) {
               Asistanı: <b>{shortName(assistant)}</b>
             </span>
           )}
-          {m && <a href={'#/lab/' + person.id}>Kampüste gör →</a>}
+          {m && (
+            <a href={'#/lab/' + person.id} aria-label={`${person.name} — kampüste gör, karakteri vurgula`}>
+              Kampüste gör →
+            </a>
+          )}
         </div>
       </footer>
     </article>

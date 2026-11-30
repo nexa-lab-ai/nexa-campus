@@ -711,6 +711,48 @@
 .dots i:nth-child(3) {
   animation-delay: 0.3s;
 }
+/* highlight after "Kampüste gör" / a card pick: spotlight ring + bouncing arrow for ~5 s */
+.sprite-spot {
+  position: absolute;
+  left: -16px;
+  bottom: -11px;
+  width: 60px;
+  height: 26px;
+  border-radius: 50%;
+  border: 3px solid;
+  box-shadow: 0 0 18px currentColor;
+  animation: flashRing 0.9s ease-in-out infinite;
+}
+.sprite-arrow {
+  position: absolute;
+  left: 50%;
+  bottom: 70px;
+  transform: translateX(-50%);
+  font-size: 18px;
+  line-height: 1;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.8);
+  animation: flashArrow 0.8s ease-in-out infinite;
+}
+@keyframes flashRing {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+@keyframes flashArrow {
+  0%,
+  100% {
+    transform: translate(-50%, 0);
+  }
+  50% {
+    transform: translate(-50%, -7px);
+  }
+}
 .sprite-ring {
   position: absolute;
   left: -10px;

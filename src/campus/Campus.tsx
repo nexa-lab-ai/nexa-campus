@@ -1,7 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import {
   CampusEngine,
-  LOOK,
   MINI,
   NAMES,
   OWNED,
@@ -25,6 +24,7 @@ import { ROOM_INFO } from '../content/rooms';
 import { clockNow } from './clock';
 import { daylight, winterMonth } from './daylight';
 import WindowWeather from './Weather';
+import CharacterSvg from './Character';
 import { download, snapshotPng } from './snapshot';
 import './campus.css';
 
@@ -57,19 +57,6 @@ const Scene = memo(function Scene({ html }: { html: string }) {
   return <div className="campus-scene" dangerouslySetInnerHTML={{ __html: html }} />;
 });
 
-// Very dark hair disappears against the night-blue floor; lift it a little so the head never reads as bald.
-function readableHair(hex: string) {
-  const n = parseInt(hex.slice(1), 16);
-  const r = n >> 16,
-    g = (n >> 8) & 255,
-    b = n & 255;
-  const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-  if (lum >= 0.2) return hex;
-  const k = 0.4; // mix toward a warm grey
-  const mix = (c: number, t: number) => Math.round(c + (t - c) * k);
-  return '#' + [mix(r, 120), mix(g, 104), mix(b, 112)].map(v => v.toString(16).padStart(2, '0')).join('');
-}
-
 function Sprite({
   a,
   engine,
@@ -79,7 +66,8 @@ function Sprite({
   dim,
   showTag,
   mine,
-  cocoa
+  cocoa,
+  flash
 }: {
   a: Agent;
   engine: CampusEngine;
@@ -90,10 +78,9 @@ function Sprite({
   showTag: boolean;
   mine: boolean;
   cocoa: boolean;
+  flash: boolean;
 }) {
   const m = NAMES[a.id],
-    lk = LOOK[a.id],
-    hair = readableHair(LOOK[a.id].hair),
     p = iso(a.x, a.y),
     moving = a.path.length > 0;
   const sp = SPOTS[a.spot],
@@ -101,7 +88,6 @@ function Sprite({
     back = !!(sit && sit.back);
   const human = m.kind === 'human';
   const typing = !moving && a.act === 'work' && m.mode === 'live' && !human;
-  const style = lk.style;
   const left = Math.round(p.X - 14),
     top = Math.round(sit ? p.Y - sit.elev - 35 : p.Y - 43);
   return (
@@ -113,7 +99,15 @@ function Sprite({
       aria-label={`${m.name}, ${m.role} — ${engine.statusOf(a)}`}
       style={{ left, top, zIndex: engine.zIndex(a, !!sit), opacity: dim ? 0.2 : 1 }}
     >
-      {(showTag || sel) && (
+      {flash && (
+        <>
+          <span className="sprite-spot" style={{ borderColor: m.color }} aria-hidden="true" />
+          <span className="sprite-arrow" style={{ color: m.color }} aria-hidden="true">
+            ▼
+          </span>
+        </>
+      )}
+      {(showTag || sel || flash) && (
         <span className="sprite-tag" style={{ borderColor: m.color, color: m.color }}>
           {shortName(a.id)}
           {typing && (
@@ -136,122 +130,14 @@ function Sprite({
       )}
       {(sel || a.id === 'gorkem') && <span className="sprite-ring" style={{ borderColor: m.color }} />}
       <span className={moving ? 'sprite-body walk' : 'sprite-body'}>
-        <svg width="28" height="46" viewBox="0 0 28 46" aria-hidden="true">
-          {sit ? (
-            <>
-              <rect x="6" y="19" width="16" height="16" rx="6" fill={m.color} />
-              <rect x="7" y="31" width="14" height="4" rx="2" fill="#000" opacity="0.25" />
-            </>
-          ) : (
-            <>
-              <ellipse cx="14" cy="43" rx="10" ry="3.5" fill="#000" opacity="0.4" />
-              <rect x="8.5" y="34" width="4.5" height="9" rx="2" fill="#262a40" />
-              <rect x="15" y="34" width="4.5" height="9" rx="2" fill="#262a40" />
-              <rect x="6" y="19" width="16" height="19" rx="7" fill={m.color} />
-            </>
-          )}
-          {!back ? (
-            <>
-              <rect x="10" y="20" width="8" height="3" rx="1.5" fill="#fff" opacity="0.35" />
-              <circle cx="14" cy="12" r="7.5" fill={lk.skin} />
-              <circle cx="11.4" cy="12.8" r="0.95" fill="#2a1a12" />
-              <circle cx="16.6" cy="12.8" r="0.95" fill="#2a1a12" />
-              {style === 'long' && (
-                // one hood-shaped piece: covers the crown and falls down both sides of the face
-                <path
-                  d="M5.2 21.5 V11 C5.2 1.8 22.8 1.8 22.8 11 V21.5 H19.6 V11.6 C17.6 9 10.4 9 8.4 11.6 V21.5 Z"
-                  fill={hair}
-                  stroke="#ffffff"
-                  strokeOpacity={0.28}
-                  strokeWidth={0.7}
-                />
-              )}
-              {style === 'curly' &&
-                [
-                  [8, 8, 3],
-                  [11, 5.2, 3.2],
-                  [14.6, 4.4, 3.3],
-                  [18, 5.4, 3.1],
-                  [20.4, 8.4, 2.8]
-                ].map(([cx, cy, r], i) => <circle key={i} cx={cx} cy={cy} r={r} fill={hair} />)}
-              {(style === 'short' || style === 'bun') && (
-                // crown reaches the top of the head (y 4.5) so it never looks bald
-                <path
-                  d="M6.4 11 C6 2.2 22 2.2 21.6 11 C18 8.6 10 8.6 6.4 11 Z"
-                  fill={hair}
-                  stroke="#ffffff"
-                  strokeOpacity={0.28}
-                  strokeWidth={0.7}
-                />
-              )}
-              {style === 'bun' && <circle cx="14" cy="3.6" r="3.2" fill={hair} />}
-              {style !== 'cap' && (
-                <path
-                  d="M10.2 6.4 Q14 4.7 17.8 6.4"
-                  fill="none"
-                  stroke="#ffffff"
-                  strokeOpacity={0.3}
-                  strokeWidth={0.9}
-                  strokeLinecap="round"
-                />
-              )}
-              {style === 'cap' && (
-                <>
-                  <path d="M6.4 10 C7 3.6 21 3.6 21.6 10 Z" fill={m.color} />
-                  <rect x="12" y="8.6" width="12" height="2.2" rx="1.1" fill={m.color} />
-                </>
-              )}
-              {lk.acc === 'glasses' && (
-                <>
-                  <circle cx="11.2" cy="12.6" r="2.3" fill="none" stroke="#14151c" />
-                  <circle cx="16.8" cy="12.6" r="2.3" fill="none" stroke="#14151c" />
-                  <line x1="13.5" y1="12.6" x2="14.5" y2="12.6" stroke="#14151c" />
-                </>
-              )}
-            </>
-          ) : (
-            <>
-              <circle cx="14" cy="12" r="7.5" fill={hair} stroke="#ffffff" strokeOpacity={0.22} strokeWidth={0.7} />
-              <rect x="12" y="18" width="4" height="2" fill={lk.skin} />
-              {style === 'long' && <rect x="7" y="12" width="14" height="10" rx="4" fill={hair} />}
-              {style === 'bun' && <circle cx="14" cy="4" r="3.2" fill={hair} />}
-              {style === 'cap' && <path d="M6.4 11 C7 3.4 21 3.4 21.6 11 Z" fill={m.color} />}
-            </>
-          )}
-          {lk.acc === 'phones' && (
-            <>
-              <path d="M5.6 12 A8.6 8.6 0 0 1 22.4 12" fill="none" stroke="#14151c" strokeWidth="1.8" />
-              <rect x="3.6" y="10" width="3.4" height="5.4" rx="1.5" fill="#14151c" />
-              <rect x="21" y="10" width="3.4" height="5.4" rx="1.5" fill="#14151c" />
-            </>
-          )}
-          {(a.carry === 'cup' || (a.act === 'coffee' && !moving)) && (
-            <>
-              <rect x="20" y="25" width="6" height="7" rx="1.5" fill={cocoa ? '#8a4f2e' : '#f4f1ea'} />
-              <rect x="20" y="25" width="6" height="2" fill={cocoa ? '#fff4e6' : '#5a3a24'} />
-              <path
-                className="yhq-steam"
-                d="M22 22 q1.5 -2 0 -4 M24.5 22 q1.5 -2 0 -4"
-                stroke="#fff"
-                strokeWidth="0.8"
-                fill="none"
-              />
-            </>
-          )}
-          {a.carry === 'laptop' && moving && (
-            <>
-              <rect x="1" y="26" width="10" height="7" rx="1" fill="#c9cfda" />
-              <rect x="2" y="27" width="8" height="5" rx="0.5" fill="#2a3157" />
-            </>
-          )}
-          {human && (
-            <path
-              d="M14 21.2 l1.1 2.2 2.4 .3 -1.8 1.6 .5 2.4 -2.2 -1.2 -2.2 1.2 .5 -2.4 -1.8 -1.6 2.4 -.3 z"
-              fill="#0b0f24"
-              opacity="0.7"
-            />
-          )}
-        </svg>
+        <CharacterSvg
+          id={a.id}
+          sit={!!sit}
+          back={back}
+          cup={a.carry === 'cup' || (a.act === 'coffee' && !moving)}
+          laptop={a.carry === 'laptop' && moving}
+          cocoa={cocoa}
+        />
       </span>
     </button>
   );
@@ -310,6 +196,7 @@ export default function Campus({
   const [paused, setPaused] = useState(false);
   const [room, setRoom] = useState<number | null>(null);
   const [kbFocus, setKbFocus] = useState<string | null>(null);
+  const [flash, setFlash] = useState<string | null>(null);
   // photo mode: UI hidden, optional slow cinematic camera tour, PNG export of the current view
   const [photo, setPhoto] = useState(false);
   const [cine, setCine] = useState(false);
@@ -321,6 +208,7 @@ export default function Campus({
     stageRef = useRef<HTMLDivElement>(null),
     miniRef = useRef<SVGRectElement>(null);
   const cam = useRef({ x: 0, y: 0, s: 0.5 });
+  const camSet = useRef(false);
   const drag = useRef<{ x: number; y: number; cx: number; cy: number; moved: boolean } | null>(null);
   const ptrs = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<number | null>(null);
@@ -377,6 +265,7 @@ export default function Campus({
     (X: number, Y: number, s?: number, anim: Anim = 'ease') => {
       const v = vsize(),
         c = cam.current;
+      camSet.current = true;
       if (s) c.s = s;
       c.x = v.w / 2 - X * c.s;
       c.y = v.h / 2 - Y * c.s;
@@ -411,7 +300,13 @@ export default function Campus({
   useEffect(() => {
     const v = viewRef.current;
     if (!v) return;
-    const ro = new ResizeObserver(() => fit(false));
+    // fit the whole campus until something (a deep link, a pick, the user) has placed the camera; after that a
+    // resize only re-clamps, so it no longer throws the view back to the overview
+    const ro = new ResizeObserver(() => {
+      if (camSet.current) return apply();
+      fit(false);
+      camSet.current = false;
+    });
     ro.observe(v);
     if (!full) return () => ro.disconnect();
     const wheel = (e: WheelEvent) => {
@@ -481,6 +376,9 @@ export default function Campus({
       return;
     }
     goAgent(selected, 1.2);
+    setFlash(selected);
+    const t = setTimeout(() => setFlash(null), 5200);
+    return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, html]);
 
@@ -807,6 +705,7 @@ export default function Campus({
                 dim={!inFilter(a.id)}
                 mine={NAMES[a.id].group === 'gorkem'}
                 cocoa={winter}
+                flash={flash === a.id}
                 showTag={
                   kbFocus === a.id ||
                   names ||

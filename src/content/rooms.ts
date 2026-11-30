@@ -10,7 +10,8 @@ export const ROOM_INFO: Record<string, string> = {
   'NEXA stajyer odası': 'NEXA stajyer ekibinin masaları ve stajyer toplantılarının yapıldığı uzun masa.',
   'Fellowship & genel': 'Fellow masaları ve ofisin ortak ajanları. Köşedeki masa mentorluk görüşmeleri için.',
   'Toplantı 2': 'Küçük toplantı odası: fellowship oryantasyonu ve NEXA × Görkem görüşmeleri.',
-  Boardroom: 'Büyük toplantı odası: liderler toplantısı ve genel ofis sync.',
+  Boardroom:
+    'Büyük toplantı odası: liderler toplantısı ve genel ofis sync. Cuma günleri ödevlendirme, pazar günleri sunumlar burada.',
   'War room': 'Operasyon ekranları. Süren işler ve acil konular burada takip edilir.',
   'Araştırma lab': 'Araştırma ajanlarının laboratuvarı ve sunucu rafları.',
   Kütüphane: 'Sessiz çalışma ve okuma alanı.',

@@ -389,6 +389,29 @@ const EVENTS: { title: string; room: string; ids: () => string[]; color: string;
     color: '#aab3d9'
   }
 ];
+/** Weekly rhythm on the real (Istanbul) calendar: Friday is assignment day, Sunday is presentation day.
+ *  On that day the Boardroom hosts the matching meeting much more often and the campus shows a badge. */
+export type DayEvent = { title: string; badge: string; day: string; room: string; color: string; ids: () => string[] };
+export const DAY_EVENTS: Record<number, DayEvent> = {
+  5: {
+    title: 'Ödevlendirme',
+    badge: 'Ödevlendirme günü',
+    day: 'Cuma',
+    room: 'board',
+    color: '#ffd166',
+    ids: () => ['gorkem', 'yaver', 'mehmet', 'emirhan', 'gozde', ...ofGroup('nexa', 'human')]
+  },
+  0: {
+    title: 'Sunum günü',
+    badge: 'Sunum günü',
+    day: 'Pazar',
+    room: 'board',
+    color: '#ff7ec8',
+    ids: () => ['gorkem', 'mehmet', 'emirhan', 'gozde', ...ofGroup('nexa', 'human'), ...ofGroup('genel', 'human')]
+  }
+};
+export const dayEvent = (t: number): DayEvent | null => DAY_EVENTS[istanbul(t).weekday] || null;
+
 const weightsFor = (id: string) => {
   const m = NAMES[id];
   const w = { ...WEIGHTS.base, ...(WEIGHTS[m.group] || {}), ...(m.kind === 'human' ? WEIGHTS.human : {}) };
@@ -431,6 +454,7 @@ export class CampusEngine {
   banner: Banner = null;
   nextGroup: number;
   nextPair: number;
+  private dayKick = true;
 
   constructor(now = clockNow()) {
     const START: Record<string, string> = {
@@ -578,9 +602,14 @@ export class CampusEngine {
     }
     this.meetings = this.meetings.filter(m => now <= m.end);
     if (now > this.nextGroup && this.meetings.length < 4) {
-      this.nextGroup = now + rand(9000, 17000);
+      const today = dayEvent(now);
+      this.nextGroup = now + (today ? rand(7000, 12000) : rand(9000, 17000));
       const busy = new Set(this.meetings.map(m => m.room));
-      const cand = EVENTS.filter(e => !busy.has(e.room) && (!e.rare || Math.random() < 0.3));
+      let cand: { title: string; room: string; ids: () => string[]; color: string }[] = EVENTS.filter(
+        e => !busy.has(e.room) && (!e.rare || Math.random() < 0.3)
+      );
+      if (today && !busy.has(today.room) && (this.dayKick || Math.random() < 0.65)) cand = [today];
+      if (today) this.dayKick = false;
       if (cand.length) {
         const ev = cand[Math.floor(Math.random() * cand.length)],
           gid = 'g' + now + Math.floor(Math.random() * 1000);

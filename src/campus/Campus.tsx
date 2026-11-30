@@ -13,6 +13,7 @@ import {
   SW,
   ZONES,
   category,
+  DAY_EVENTS,
   iso,
   shortName,
   zoneOf,
@@ -667,6 +668,8 @@ export default function Campus({
       })
     : [];
   const sel = selected ? engine.agents.find(a => a.id === selected) : null;
+  const today = DAY_EVENTS[dl.local.weekday] || null;
+  const boardZone = ZONES.findIndex(z => z.name === 'Boardroom');
   // code scrolls on the screens of desks where someone is working right now
   const busy = engine.agents
     .filter(a => !a.path.length && a.act === 'work' && a.spot.startsWith('seat:') && a.spot.includes(':B'))
@@ -796,7 +799,27 @@ export default function Campus({
               {dl.weather === 'rain' ? ' · yağmurlu' : ''}
               <small> · İstanbul</small>
             </span>
+            {today && (
+              <button
+                type="button"
+                className="day-badge"
+                style={{ ['--c' as string]: today.color }}
+                onClick={() => {
+                  const z = ZONES[boardZone];
+                  centerOn(z.c[0], z.c[1], Math.max(cam.current.s, 0.95));
+                  openRoom(boardZone, true);
+                }}
+                aria-label={`Bugün ${today.day}: ${today.badge}. Boardroom kartını aç`}
+              >
+                ★ {today.day} · {today.badge}
+              </button>
+            )}
           </div>
+        )}
+        {!full && today && (
+          <span className="day-badge preview" style={{ ['--c' as string]: today.color }}>
+            ★ {today.day} · {today.badge}
+          </span>
         )}
 
         {full && engine.banner && (
@@ -1015,6 +1038,12 @@ export default function Campus({
                   </button>
                 </header>
                 {ROOM_INFO[z.name] && <p className="note">{ROOM_INFO[z.name]}</p>}
+                {today && z.name === 'Boardroom' && (
+                  <p className="note day-note" style={{ ['--c' as string]: today.color }}>
+                    Bugün {today.day.toLocaleLowerCase('tr')}: {today.badge.toLocaleLowerCase('tr')}. {today.title}{' '}
+                    toplantısı burada sık sık başlar.
+                  </p>
+                )}
                 {mt && (
                   <div className="now" role="status">
                     <small>Süren toplantı</small>

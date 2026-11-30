@@ -735,6 +735,30 @@
   color: var(--muted);
   font: inherit;
 }
+.day-badge {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(10, 13, 30, 0.88);
+  border: 1px solid var(--c);
+  color: var(--c);
+  font: 700 11px var(--mono);
+  cursor: pointer;
+  animation: yhqRing 3s ease-in-out infinite;
+}
+.day-badge.preview {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 5;
+  cursor: default;
+}
+.day-note {
+  border-left: 2px solid var(--c);
+  padding-left: 10px;
+}
 .campus-status ~ .campus-banner {
   top: 50px;
 }
@@ -1002,6 +1026,14 @@
   }
   .campus-status small {
     display: none;
+  }
+  .campus-status {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .campus-status:has(.day-badge) ~ .campus-banner {
+    top: 78px;
   }
   .campus-photo-bar {
     left: 10px;

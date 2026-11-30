@@ -9,11 +9,12 @@ import {
   SPOTS,
   SW,
   ZONES,
+  category,
   iso,
   shortName,
   zoneOf,
   type Agent,
-  type Group
+  type Category
 } from './engine';
 import { notesFor } from '../content/team';
 import './campus.css';
@@ -21,7 +22,7 @@ import './campus.css';
 export type RouteStep = { id: string; label: string };
 type Props = {
   variant?: 'full' | 'preview';
-  filter?: Group | 'all';
+  filter?: Category | 'all';
   route?: { steps: RouteStep[]; current: number; color?: string } | null;
   selected?: string | null;
   onSelect?: (id: string | null) => void;
@@ -463,7 +464,7 @@ export default function Campus({
   ]
     .filter(Boolean)
     .join(' ');
-  const inFilter = (id: string) => filter === 'all' || NAMES[id].group === filter;
+  const inFilter = (id: string) => filter === 'all' || category(id) === filter;
   const stats = { desk: 0, meet: 0, cafe: 0, fun: 0 };
   for (const a of engine.agents)
     if (!a.path.length) {

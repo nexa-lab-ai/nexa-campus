@@ -3,7 +3,7 @@ import { CONTACT, PROCESS, PRODUCTS, SERVICES } from '../content/site';
 import { ORDER, NAMES } from '../campus/engine';
 
 const Campus = lazy(() => import('../campus/Campus'));
-const TOUR = [3, 1, 2, 8, 6, 13, 15];
+const TOUR = [3, 1, 6, 7, 8, 2, 10, 13, 15];
 const humans = ORDER.filter(id => NAMES[id].kind === 'human').length;
 const agents = ORDER.length - humans;
 

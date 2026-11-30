@@ -70,6 +70,13 @@ for (const r of DATA.roster) {
   ORDER.push(r[0]);
   if (r[5] === 'agent' && r[6] !== r[0]) (OWNED[r[6]] = OWNED[r[6]] || []).push(r[0]);
 }
+export type Category = 'ekip' | 'stajyer' | 'fellow' | 'asistan';
+/** Site-level grouping used by the filters: NEXA Ekip, Stajyer, Fellow, Asistanlar. */
+export function category(id: string): Category {
+  const m = NAMES[id];
+  if (m.kind === 'agent') return 'asistan';
+  return m.group === 'nexa' ? 'stajyer' : m.group === 'genel' ? 'fellow' : 'ekip';
+}
 export function shortName(id: string) {
   const m = NAMES[id];
   return m.kind === 'human' && m.name.includes(' ') && m.group !== 'genel' ? m.name.split(' ')[0] : m.name;

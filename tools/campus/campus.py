@@ -1024,9 +1024,9 @@ boardroom(0.3, 10.0, 9.2, 18.2)
 wall_sign_left(17.6, 11.0, 108, 126, "BOARDROOM", "#a99cff", 12)
 private_room(10.8, 10.0, 15.6, 18.2, "mehmet", "#ff8a5b", ["atlas"], "MEHMET SAĞDIÇ")
 private_room(16.0, 10.0, 20.8, 18.2, "emirhan", "#5be3a0", ["nova"], "EMİRHAN KOCAKER")
-war_room(22.0, 10.0, 32.6, 18.2)
-private_room(33.8, 10.0, 38.6, 18.2, "gozde", "#ff7ec8", ["lyra"], "GÖZDE KACAR")
-meeting_room(39.0, 10.0, 44.0, 18.2, "t2", "#ffb547", "TOPLANTI 2")
+private_room(21.2, 10.0, 26.0, 18.2, "gozde", "#ff7ec8", ["lyra"], "GÖZDE KACAR")
+meeting_room(26.4, 10.0, 31.4, 18.2, "t2", "#ffb547", "TOPLANTI 2")
+war_room(31.8, 10.0, 44.0, 18.2)
 research_lab(44.6, 10.0, 56.0, 18.2, left_door=False)
 
 # Band C
@@ -1047,7 +1047,7 @@ for (x, y, k) in [(9.6, 0.5, 2), (21.0, 0.5, 1), (33.0, 0.5, 2), (9.7, 19.0, 0),
 
 SEAT_AGENT.update({"echo": "studio:pod0", "caption": "studio:pod1", "reel": "studio:edit0", "frame": "studio:edit1"})
 
-for k, p in enumerate([(5.0, 9.0), (15.5, 9.4), (27.0, 9.3), (38.8, 9.5), (50.0, 9.5), (10.0, 14.0), (21.4, 14.0), (33.2, 14.0), (6.0, 19.1), (15.0, 19.2),
+for k, p in enumerate([(5.0, 9.0), (15.5, 9.4), (27.0, 9.3), (38.8, 9.5), (50.0, 9.5), (10.0, 14.0), (35.2, 15.0), (41.5, 15.2), (6.0, 19.1), (15.0, 19.2),
                        (27.0, 19.2), (38.0, 19.2), (50.0, 19.2), (21.2, 25.0), (33.2, 25.0), (10.0, 25.0), (43.0, 27.0)]):
     spot(f"walk:{k}", p, None, None, "walk", "corridor")
 

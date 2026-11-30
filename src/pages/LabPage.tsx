@@ -1,17 +1,15 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { MISSIONS, RHYTHM } from '../content/site';
 import { FELLOW_SEATS, PEOPLE } from '../content/team';
-import { NAMES, ORDER, OWNED, shortName, type Group } from '../campus/engine';
+import { NAMES, ORDER, OWNED, shortName, type Category } from '../campus/engine';
 
 const Campus = lazy(() => import('../campus/Campus'));
-const FILTERS: { id: Group | 'all'; label: string; color: string }[] = [
+const FILTERS: { id: Category | 'all'; label: string; color: string }[] = [
   { id: 'all', label: 'Tüm ofis', color: '#e8ebff' },
-  { id: 'gorkem', label: 'Görkem', color: '#ffd166' },
-  { id: 'mehmet', label: 'Mehmet', color: '#ff8a5b' },
-  { id: 'emirhan', label: 'Emirhan', color: '#5be3a0' },
-  { id: 'gozde', label: 'Gözde', color: '#ff7ec8' },
-  { id: 'nexa', label: 'NEXA stajyer', color: '#38d9c0' },
-  { id: 'genel', label: 'Fellowship & genel', color: '#aab3d9' }
+  { id: 'ekip', label: 'NEXA Ekip', color: '#ffd166' },
+  { id: 'stajyer', label: 'NEXA Stajyer', color: '#38d9c0' },
+  { id: 'fellow', label: 'NEXA Fellow', color: '#aab3d9' },
+  { id: 'asistan', label: 'NEXA Asistanlar', color: '#9d8cff' }
 ];
 
 function Person({ id, onPick }: { id: string; onPick: (id: string) => void }) {
@@ -56,7 +54,7 @@ function Person({ id, onPick }: { id: string; onPick: (id: string) => void }) {
 }
 
 export default function LabPage() {
-  const [filter, setFilter] = useState<Group | 'all'>('all');
+  const [filter, setFilter] = useState<Category | 'all'>('all');
   const [selected, setSelected] = useState<string | null>(null);
   const [mission, setMission] = useState<string | null>(null);
   const [step, setStep] = useState(0);
@@ -295,7 +293,7 @@ export default function LabPage() {
         </header>
         <h3 className="group-title">
           <i style={{ background: '#ffd166' }} />
-          Kurucu & ekip
+          NEXA Ekip
         </h3>
         <div className="people">
           {leads.map(id => (
@@ -304,7 +302,7 @@ export default function LabPage() {
         </div>
         <h3 className="group-title">
           <i style={{ background: '#38d9c0' }} />
-          NEXA stajyer ekibi
+          NEXA Stajyer
         </h3>
         <div className="people interns">
           {interns.map(id => (

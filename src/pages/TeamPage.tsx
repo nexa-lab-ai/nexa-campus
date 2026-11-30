@@ -138,6 +138,11 @@ export default function TeamPage() {
           Kurucu ve ekip, NEXA stajyer ekibi ve fellow'lar. Her kartta LinkedIn, GitHub ve portföy bağlantıları; her
           kişinin kampüste bir masası ve bir karakteri var.
         </p>
+        <div className="cta">
+          <a className="btn" href="#/basvur">
+            Ekibe katıl — başvur →
+          </a>
+        </div>
         <div className="chips team-chips" role="group" aria-label="Ekip filtresi">
           {FILTERS.map(f => (
             <button
@@ -170,11 +175,7 @@ export default function TeamPage() {
               ))}
               {g === 'fellow' &&
                 Array.from({ length: openSeats }).map((_, i) => (
-                  <a
-                    key={'seat' + i}
-                    className="profile seat-card"
-                    href={mail ? `mailto:${mail}?subject=NEXA Fellowship başvurusu` : '#/lab'}
-                  >
+                  <a key={'seat' + i} className="profile seat-card" href="#/basvur/fellow">
                     <span className="mono">Masa {fellows.length + i + 1}</span>
                     <b>Bu masa boş</b>
                     <span>Fellowship'e başvur →</span>

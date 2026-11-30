@@ -4,6 +4,14 @@ export const CONTACT = {
   email: 'nexacommunity0@gmail.com' // işbirliği ve sponsorluk
 };
 
+// Stajyer / Fellow başvuru formu. Web3Forms anahtarı herkese açık olacak şekilde tasarlanmıştır (gizli değildir).
+// web3forms.com → e-posta olarak nexacommunity0@gmail.com gir → gelen anahtarı buraya yapıştır.
+// Boş kalırsa form "E-postayla başvur" düğmesine döner.
+export const APPLY = {
+  endpoint: 'https://api.web3forms.com/submit',
+  accessKey: '8397d1e8-e947-4d12-abcf-47bb7d73138c'
+};
+
 export const SERVICES = [
   {
     k: '01',

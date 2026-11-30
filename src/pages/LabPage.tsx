@@ -350,8 +350,8 @@ export default function LabPage() {
               Fellowship, NEXA LAB'e yeni katılanların programı. Bir mentorla eşleşir, ilk haftanda ortamını kurar ve
               haftalık toplantıda ilk işini sunarsın. Masan, ajanın ve kampüsteki yerin hazır.
             </p>
-            <a className="btn" href="https://github.com/nexa-lab-ai" target="_blank" rel="noreferrer">
-              Başvuru için ulaş →
+            <a className="btn" href="#/basvur/fellow">
+              Fellowship'e başvur →
             </a>
           </div>
           <div className="seats" aria-label={`${FELLOW_SEATS} fellowship masası`}>

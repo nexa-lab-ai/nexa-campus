@@ -121,9 +121,14 @@ export default function NexaPage() {
               çalışan ajanlar. Her şeyi canlı bir izometrik ofiste görebilirsin — kim nerede, hangi toplantı sürüyor,
               bir iş ekipte nasıl akıyor.
             </p>
-            <a className="btn" href="#/lab">
-              NEXA LAB'e geç →
-            </a>
+            <div className="cta" style={{ marginTop: 0 }}>
+              <a className="btn" href="#/lab">
+                NEXA LAB'e geç →
+              </a>
+              <a className="btn ghost" href="#/basvur">
+                Stajyer / Fellow ol
+              </a>
+            </div>
           </div>
           <ul className="lab-list">
             <li>

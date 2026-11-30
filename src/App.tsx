@@ -3,11 +3,18 @@ import Logo from './components/Logo';
 import NexaPage from './pages/NexaPage';
 import LabPage from './pages/LabPage';
 import TeamPage from './pages/TeamPage';
+import ApplyPage from './pages/ApplyPage';
 import { CONTACT } from './content/site';
 
-type Tab = 'nexa' | 'lab' | 'ekip';
+type Tab = 'nexa' | 'lab' | 'ekip' | 'basvur';
 const tabFromHash = (): Tab =>
-  location.hash.startsWith('#/lab') ? 'lab' : location.hash.startsWith('#/ekip') ? 'ekip' : 'nexa';
+  location.hash.startsWith('#/lab')
+    ? 'lab'
+    : location.hash.startsWith('#/ekip')
+      ? 'ekip'
+      : location.hash.startsWith('#/basvur')
+        ? 'basvur'
+        : 'nexa';
 
 export default function App() {
   const [tab, setTab] = useState<Tab>(tabFromHash);
@@ -27,7 +34,9 @@ export default function App() {
         ? 'NEXA LAB · Kampüs'
         : tab === 'ekip'
           ? 'NEXA · Ekip & Stajyerler'
-          : 'NEXA · Özel uygulama ve otomasyon';
+          : tab === 'basvur'
+            ? 'NEXA · Başvuru'
+            : 'NEXA · Özel uygulama ve otomasyon';
   }, [tab]);
 
   return (
@@ -55,8 +64,8 @@ export default function App() {
           </a>
         </nav>
         <div className="nav-end">
-          <a className="btn ghost small" href={CONTACT.github} target="_blank" rel="noreferrer">
-            GitHub
+          <a className={'btn small' + (tab === 'basvur' ? '' : ' ghost')} href="#/basvur">
+            Başvur
           </a>
           <a
             className="btn small"
@@ -70,7 +79,17 @@ export default function App() {
           </a>
         </div>
       </header>
-      <main>{tab === 'lab' ? <LabPage key={hash} /> : tab === 'ekip' ? <TeamPage /> : <NexaPage />}</main>
+      <main>
+        {tab === 'lab' ? (
+          <LabPage key={hash} />
+        ) : tab === 'ekip' ? (
+          <TeamPage />
+        ) : tab === 'basvur' ? (
+          <ApplyPage key={hash} />
+        ) : (
+          <NexaPage />
+        )}
+      </main>
       <footer className="footer" id="iletisim">
         <div className="wrap footer-grid">
           <div>
@@ -82,6 +101,7 @@ export default function App() {
             <a href="#/">NEXA</a>
             <a href="#/lab">NEXA LAB · Kampüs</a>
             <a href="#/ekip">Ekip & Stajyerler</a>
+            <a href="#/basvur">Stajyer & Fellow başvurusu</a>
             <a
               href="#/lab"
               onClick={() =>

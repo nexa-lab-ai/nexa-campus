@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { MISSIONS, RHYTHM } from '../content/site';
-import { FELLOW_SEATS, PEOPLE } from '../content/team';
+import { FELLOW_SEATS, PEOPLE, profile } from '../content/team';
 import { NAMES, ORDER, OWNED, shortName, type Category } from '../campus/engine';
 
 const Campus = lazy(() => import('../campus/Campus'));
@@ -14,7 +14,7 @@ const FILTERS: { id: Category | 'all'; label: string; color: string }[] = [
 
 function Person({ id, onPick }: { id: string; onPick: (id: string) => void }) {
   const m = NAMES[id],
-    p = PEOPLE.find(q => q.id === id),
+    p = profile(id),
     assistant = (OWNED[id] || [])[0];
   return (
     <article className="person" style={{ ['--c' as string]: m.color }}>
@@ -55,7 +55,16 @@ function Person({ id, onPick }: { id: string; onPick: (id: string) => void }) {
 
 export default function LabPage() {
   const [filter, setFilter] = useState<Category | 'all'>('all');
-  const [selected, setSelected] = useState<string | null>(null);
+  // #/lab/<id> opens the campus focused on that person (links from the team page)
+  const [selected, setSelected] = useState<string | null>(() => {
+    const id = location.hash.split('/')[2];
+    return id && NAMES[id] ? id : null;
+  });
+  useEffect(() => {
+    if (selected && location.hash.split('/')[2])
+      setTimeout(() => document.getElementById('kampus')?.scrollIntoView({ block: 'start' }), 300);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [mission, setMission] = useState<string | null>(null);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -81,10 +90,10 @@ export default function LabPage() {
     setSelected(id);
     document.getElementById('kampus')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
-  const leads = PEOPLE.filter(p => p.team === 'lead')
+  const leads = PEOPLE.filter(p => p.team === 'ekip')
     .map(p => p.id)
     .filter(id => NAMES[id]);
-  const interns = PEOPLE.filter(p => p.team === 'intern')
+  const interns = PEOPLE.filter(p => p.team === 'stajyer')
     .map(p => p.id)
     .filter(id => NAMES[id]);
   const fellows = ORDER.filter(id => NAMES[id].group === 'genel' && NAMES[id].kind === 'human');
@@ -289,7 +298,10 @@ export default function LabPage() {
         <header className="section-head">
           <span className="kicker violet">Ekip</span>
           <h2>Kampüsün sakinleri.</h2>
-          <p className="muted">Bir karta tıkla, kampüste o kişiye gidelim.</p>
+          <p className="muted">
+            Bir karta tıkla, kampüste o kişiye gidelim. LinkedIn, GitHub ve portföyler için{' '}
+            <a href="#/ekip">Ekip & Stajyerler sayfası →</a>
+          </p>
         </header>
         <h3 className="group-title">
           <i style={{ background: '#ffd166' }} />

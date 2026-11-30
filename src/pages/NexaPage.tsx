@@ -25,14 +25,7 @@ export default function NexaPage() {
             insan ve ajan — haftalık teslimlerle büyütüyoruz.
           </p>
           <div className="cta">
-            <a
-              className="btn"
-              href="#iletisim"
-              onClick={e => {
-                e.preventDefault();
-                document.getElementById('iletisim')?.scrollIntoView({ behavior: 'smooth' });
-              }}
-            >
+            <a className="btn" href={'mailto:' + CONTACT.email + '?subject=NEXA proje'}>
               Projeni anlat
             </a>
             <a className="btn ghost" href="#/lab">
@@ -152,17 +145,22 @@ export default function NexaPage() {
       <section className="wrap">
         <div className="sponsor">
           <div>
-            <span className="kicker">Sponsorluk</span>
+            <span className="kicker">İşbirliği & sponsorluk</span>
             <h2>Genç bir ekibin büyümesine ortak ol.</h2>
             <p>
-              NEXA stajyer ekibi ve fellowship programı sponsorlarla büyüyor. Etkinlik, donanım ya da proje desteği için
-              konuşalım.
+              NEXA stajyer ekibi ve fellowship programı sponsorlarla büyüyor. İşbirliği, etkinlik, donanım ya da proje
+              desteği için yaz: <b>{CONTACT.email}</b>
             </p>
           </div>
           <div className="cta">
             {CONTACT.email ? (
               <a className="btn" href={'mailto:' + CONTACT.email + '?subject=NEXA sponsorluk'}>
                 Sponsorluk için yaz
+              </a>
+            ) : null}
+            {CONTACT.email ? (
+              <a className="btn ghost" href={'mailto:' + CONTACT.email + '?subject=NEXA işbirliği'}>
+                İşbirliği teklif et
               </a>
             ) : (
               <a className="btn" href={CONTACT.github} target="_blank" rel="noreferrer">

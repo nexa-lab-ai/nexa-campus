@@ -1,6 +1,7 @@
 // NEXA Campus simulation engine: walkable grid + A*, activities, meetings and depth sorting.
 // Pure TypeScript, no React. The UI calls tick() on an interval and reads the state.
 import RAW from './data.json';
+import TEAM from '../content/team.json';
 
 type Pt = [number, number];
 type Spot = { pt: Pt; app: Pt; sit: { elev: number; back: boolean } | null; kind: string; zone: string };
@@ -58,6 +59,15 @@ export const ZONES = DATA.zones;
 export const SPOTS = DATA.spots;
 export const HOME = DATA.home;
 export const LOOK = DATA.look;
+const HANGOUT: Record<string, string> = {
+  kafe: 'coffee',
+  oyun: 'play',
+  spor: 'gym',
+  kutuphane: 'lounge',
+  lounge: 'lounge',
+  war: 'war'
+};
+const FAV: Record<string, string> = {};
 export function iso(x: number, y: number) {
   return { X: OX + (x - y) * TW, Y: OY + (x + y) * TH };
 }
@@ -69,6 +79,26 @@ for (const r of DATA.roster) {
   NAMES[r[0]] = { id: r[0], name: r[1], role: r[2], group: r[3], color: r[4], kind: r[5], owner: r[6], mode: r[7] };
   ORDER.push(r[0]);
   if (r[5] === 'agent' && r[6] !== r[0]) (OWNED[r[6]] = OWNED[r[6]] || []).push(r[0]);
+}
+// Form answers in team.json personalise the campus: character look, colour, favourite break spot, assistant name.
+type TeamEntry = {
+  id: string;
+  name?: string;
+  consent?: boolean;
+  avatar?: { style?: string; acc?: string; color?: string };
+  hangout?: string;
+  assistant?: string;
+  assistantName?: string;
+};
+for (const p of (TEAM as { people: TeamEntry[] }).people) {
+  if (!NAMES[p.id] || !p.consent) continue;
+  if (p.name) NAMES[p.id].name = p.name;
+  const a = p.avatar || {};
+  if (a.style || a.acc)
+    LOOK[p.id] = { ...LOOK[p.id], ...(a.style ? { style: a.style } : {}), ...(a.acc ? { acc: a.acc } : {}) };
+  if (a.color && /^#[0-9a-f]{6}$/i.test(a.color)) NAMES[p.id].color = a.color;
+  if (p.hangout && HANGOUT[p.hangout]) FAV[p.id] = HANGOUT[p.hangout];
+  if (p.assistant && p.assistantName && NAMES[p.assistant]) NAMES[p.assistant].name = p.assistantName;
 }
 export type Category = 'ekip' | 'stajyer' | 'fellow' | 'asistan';
 /** Site-level grouping used by the filters: NEXA Ekip, Stajyer, Fellow, Asistanlar. */
@@ -346,7 +376,9 @@ const EVENTS: { title: string; room: string; ids: () => string[]; color: string;
 ];
 const weightsFor = (id: string) => {
   const m = NAMES[id];
-  return { ...WEIGHTS.base, ...(WEIGHTS[m.group] || {}), ...(m.kind === 'human' ? WEIGHTS.human : {}) };
+  const w = { ...WEIGHTS.base, ...(WEIGHTS[m.group] || {}), ...(m.kind === 'human' ? WEIGHTS.human : {}) };
+  if (FAV[id]) w[FAV[id]] = (w[FAV[id]] || 0) + 20;
+  return w;
 };
 function pickW(w: Record<string, number>) {
   let t = 0;

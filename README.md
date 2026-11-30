@@ -41,6 +41,18 @@ Katkı akışı, commit formatı ve kampüs değişiklik adımları için: [CONT
 | Hizmetler, süreç, ürünler, haftalık ritim, örnek görev akışları, iletişim | `src/content/site.ts`                       |
 | Kampüsteki odalar, masalar, kadro (kim nerede oturuyor)                   | `tools/campus/campus.py` → `npm run campus` |
 
+### Ekip profilleri (EKİP sekmesi, `#/ekip`)
+
+Profiller ekip formundan gelir. Google Forms → Yanıtlar → E-Tablolar → Dosya → İndir → CSV, sonra:
+
+```bash
+python3 tools/team/import_form.py yanitlar.csv           # önizleme
+python3 tools/team/import_form.py yanitlar.csv --write   # team.json'u günceller
+```
+
+Yayın onayı vermeyen kişinin bilgileri gösterilmez (yeni kişi hiç eklenmez). Fotoğraflar `public/team/<id>.jpg` altına konup
+`photo` alanına `team/<id>.jpg` yazılır. Formdaki karakter seçimleri (saç, aksesuar, renk) ve mola yeri kampüsteki karakteri de değiştirir.
+
 `npm run campus` sahneyi yeniden üretir: `public/campus/scene.json` (statik izometrik sahne, ~1 MB, çalışma anında yüklenir) ve `src/campus/data.json` (engeller, noktalar, kadro, bölgeler).
 
 ## Yapı

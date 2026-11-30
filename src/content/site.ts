@@ -1,7 +1,7 @@
 // NEXA sayfasının içeriği. Metinleri buradan düzenle.
 export const CONTACT = {
   github: 'https://github.com/nexa-lab-ai',
-  email: '' // ör. 'merhaba@nexa...' — boş bırakılırsa e-posta düğmesi gizlenir
+  email: 'nexacommunity0@gmail.com' // işbirliği ve sponsorluk
 };
 
 export const SERVICES = [

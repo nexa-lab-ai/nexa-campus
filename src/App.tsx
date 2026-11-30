@@ -2,23 +2,32 @@ import { useEffect, useState } from 'react';
 import Logo from './components/Logo';
 import NexaPage from './pages/NexaPage';
 import LabPage from './pages/LabPage';
+import TeamPage from './pages/TeamPage';
 import { CONTACT } from './content/site';
 
-type Tab = 'nexa' | 'lab';
-const tabFromHash = (): Tab => (location.hash.startsWith('#/lab') ? 'lab' : 'nexa');
+type Tab = 'nexa' | 'lab' | 'ekip';
+const tabFromHash = (): Tab =>
+  location.hash.startsWith('#/lab') ? 'lab' : location.hash.startsWith('#/ekip') ? 'ekip' : 'nexa';
 
 export default function App() {
   const [tab, setTab] = useState<Tab>(tabFromHash);
+  const [hash, setHash] = useState(location.hash);
   useEffect(() => {
     const on = () => {
       setTab(tabFromHash());
+      setHash(location.hash);
       window.scrollTo({ top: 0 });
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
   useEffect(() => {
-    document.title = tab === 'lab' ? 'NEXA LAB · Kampüs' : 'NEXA · Özel uygulama ve otomasyon';
+    document.title =
+      tab === 'lab'
+        ? 'NEXA LAB · Kampüs'
+        : tab === 'ekip'
+          ? 'NEXA · Ekip & Stajyerler'
+          : 'NEXA · Özel uygulama ve otomasyon';
   }, [tab]);
 
   return (
@@ -35,6 +44,14 @@ export default function App() {
           <a href="#/lab" className={tab === 'lab' ? 'active' : ''} aria-current={tab === 'lab' ? 'page' : undefined}>
             <span className="dot live" style={{ background: 'var(--violet)' }} />
             NEXA LAB
+          </a>
+          <a
+            href="#/ekip"
+            className={tab === 'ekip' ? 'active' : ''}
+            aria-current={tab === 'ekip' ? 'page' : undefined}
+          >
+            <span className="dot" style={{ background: 'var(--gold)' }} />
+            EKİP
           </a>
         </nav>
         <div className="nav-end">
@@ -53,7 +70,7 @@ export default function App() {
           </a>
         </div>
       </header>
-      <main>{tab === 'lab' ? <LabPage /> : <NexaPage />}</main>
+      <main>{tab === 'lab' ? <LabPage key={hash} /> : tab === 'ekip' ? <TeamPage /> : <NexaPage />}</main>
       <footer className="footer" id="iletisim">
         <div className="wrap footer-grid">
           <div>
@@ -64,6 +81,7 @@ export default function App() {
             <h4>Bölümler</h4>
             <a href="#/">NEXA</a>
             <a href="#/lab">NEXA LAB · Kampüs</a>
+            <a href="#/ekip">Ekip & Stajyerler</a>
             <a
               href="#/lab"
               onClick={() =>
@@ -78,7 +96,12 @@ export default function App() {
             <a href={CONTACT.github} target="_blank" rel="noreferrer">
               github.com/nexa-lab-ai
             </a>
-            {CONTACT.email && <a href={'mailto:' + CONTACT.email}>{CONTACT.email}</a>}
+            {CONTACT.email && (
+              <a href={'mailto:' + CONTACT.email + '?subject=NEXA işbirliği'}>
+                {CONTACT.email}
+                <small className="footer-note">İşbirliği ve sponsorluk</small>
+              </a>
+            )}
           </div>
         </div>
         <div className="wrap footer-base">

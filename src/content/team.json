@@ -1,22 +1,228 @@
 {
-  "_readme": "Ekip sitesindeki kişi kartları ve kampüs panelindeki notlar buradan gelir. Değiştir, commit'le, site güncellenir. API bağlantısı yok.",
+  "_readme": "Ekip sayfası, kişi kartları ve kampüs panelindeki notlar buradan gelir. Form yanıtlarını tools/team/import_form.py ile buraya aktar (ya da elle düzenle), commit'le, site güncellenir. Boş alanlar sitede görünmez.",
   "people": [
     {
       "id": "gorkem",
       "name": "Görkem Ergüne",
+      "team": "ekip",
       "role": "Kurucu",
-      "team": "lead",
+      "school": "Yeditepe Üniversitesi · Bilgisayar Mühendisliği",
       "bio": "NEXA'nın kurucusu. Ürünleri, Yaver ajan altyapısını ve bu kampüsü kuruyor.",
-      "links": { "github": "https://github.com/gorkemergune", "web": "https://gorkemergune.com" }
+      "focus": "",
+      "skills": [],
+      "links": {
+        "linkedin": "",
+        "github": "https://github.com/gorkemergune",
+        "portfolio": "https://gorkemergune.com",
+        "email": ""
+      },
+      "photo": "",
+      "avatar": {
+        "style": "",
+        "acc": "",
+        "color": ""
+      },
+      "hangout": "",
+      "consent": true
     },
-    { "id": "mehmet", "name": "Mehmet Sağdıç", "role": "Ekip", "team": "lead", "bio": "", "assistant": "atlas" },
-    { "id": "emirhan", "name": "Emirhan Kocaker", "role": "Ekip", "team": "lead", "bio": "", "assistant": "nova" },
-    { "id": "gozde", "name": "Gözde Kacar", "role": "Ekip", "team": "lead", "bio": "", "assistant": "lyra" },
-    { "id": "kaan", "name": "Kaan", "role": "NEXA stajyer ekibi", "team": "intern", "bio": "" },
-    { "id": "kutay", "name": "Kutay", "role": "NEXA stajyer ekibi", "team": "intern", "bio": "" },
-    { "id": "mustafa", "name": "Mustafa", "role": "NEXA stajyer ekibi", "team": "intern", "bio": "" },
-    { "id": "sedat", "name": "Sedat", "role": "NEXA stajyer ekibi", "team": "intern", "bio": "" },
-    { "id": "tuana", "name": "Tuana", "role": "NEXA stajyer ekibi", "team": "intern", "bio": "" }
+    {
+      "id": "mehmet",
+      "name": "Mehmet Sağdıç",
+      "team": "ekip",
+      "role": "",
+      "school": "",
+      "bio": "",
+      "focus": "",
+      "skills": [],
+      "links": {
+        "linkedin": "",
+        "github": "",
+        "portfolio": "",
+        "email": ""
+      },
+      "photo": "",
+      "avatar": {
+        "style": "",
+        "acc": "",
+        "color": ""
+      },
+      "hangout": "",
+      "consent": false,
+      "assistant": "atlas",
+      "assistantName": ""
+    },
+    {
+      "id": "emirhan",
+      "name": "Emirhan Kocaker",
+      "team": "ekip",
+      "role": "",
+      "school": "",
+      "bio": "",
+      "focus": "",
+      "skills": [],
+      "links": {
+        "linkedin": "",
+        "github": "",
+        "portfolio": "",
+        "email": ""
+      },
+      "photo": "",
+      "avatar": {
+        "style": "",
+        "acc": "",
+        "color": ""
+      },
+      "hangout": "",
+      "consent": false,
+      "assistant": "nova",
+      "assistantName": ""
+    },
+    {
+      "id": "gozde",
+      "name": "Gözde Kacar",
+      "team": "ekip",
+      "role": "",
+      "school": "",
+      "bio": "",
+      "focus": "",
+      "skills": [],
+      "links": {
+        "linkedin": "",
+        "github": "",
+        "portfolio": "",
+        "email": ""
+      },
+      "photo": "",
+      "avatar": {
+        "style": "",
+        "acc": "",
+        "color": ""
+      },
+      "hangout": "",
+      "consent": false,
+      "assistant": "lyra",
+      "assistantName": ""
+    },
+    {
+      "id": "kaan",
+      "name": "Kaan",
+      "team": "stajyer",
+      "role": "",
+      "school": "",
+      "bio": "",
+      "focus": "",
+      "skills": [],
+      "links": {
+        "linkedin": "",
+        "github": "",
+        "portfolio": "",
+        "email": ""
+      },
+      "photo": "",
+      "avatar": {
+        "style": "",
+        "acc": "",
+        "color": ""
+      },
+      "hangout": "",
+      "consent": false
+    },
+    {
+      "id": "kutay",
+      "name": "Kutay",
+      "team": "stajyer",
+      "role": "",
+      "school": "",
+      "bio": "",
+      "focus": "",
+      "skills": [],
+      "links": {
+        "linkedin": "",
+        "github": "",
+        "portfolio": "",
+        "email": ""
+      },
+      "photo": "",
+      "avatar": {
+        "style": "",
+        "acc": "",
+        "color": ""
+      },
+      "hangout": "",
+      "consent": false
+    },
+    {
+      "id": "mustafa",
+      "name": "Mustafa",
+      "team": "stajyer",
+      "role": "",
+      "school": "",
+      "bio": "",
+      "focus": "",
+      "skills": [],
+      "links": {
+        "linkedin": "",
+        "github": "",
+        "portfolio": "",
+        "email": ""
+      },
+      "photo": "",
+      "avatar": {
+        "style": "",
+        "acc": "",
+        "color": ""
+      },
+      "hangout": "",
+      "consent": false
+    },
+    {
+      "id": "sedat",
+      "name": "Sedat",
+      "team": "stajyer",
+      "role": "",
+      "school": "",
+      "bio": "",
+      "focus": "",
+      "skills": [],
+      "links": {
+        "linkedin": "",
+        "github": "",
+        "portfolio": "",
+        "email": ""
+      },
+      "photo": "",
+      "avatar": {
+        "style": "",
+        "acc": "",
+        "color": ""
+      },
+      "hangout": "",
+      "consent": false
+    },
+    {
+      "id": "tuana",
+      "name": "Tuana",
+      "team": "stajyer",
+      "role": "",
+      "school": "",
+      "bio": "",
+      "focus": "",
+      "skills": [],
+      "links": {
+        "linkedin": "",
+        "github": "",
+        "portfolio": "",
+        "email": ""
+      },
+      "photo": "",
+      "avatar": {
+        "style": "",
+        "acc": "",
+        "color": ""
+      },
+      "hangout": "",
+      "consent": false
+    }
   ],
   "fellowshipSeats": 6,
   "notes": {

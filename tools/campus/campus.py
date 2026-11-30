@@ -208,6 +208,14 @@ def walls():
             x += bw + random.uniform(0.02, 0.15)
         xm = (x1 + x2) / 2
         WALLART.append(line(P(xm, 0, 44), P(xm, 0, 120), "#3a4374", 2))
+        # winter (c-xmas): snow along the sill, frost in the upper corners
+        ps, x = [P(x1, 0, 44)], x1
+        while x < x2 - 1e-6:
+            x = min(x2, x + 0.25); ps.append(P(x, 0, 44 + LX.uniform(2.5, 6.5)))
+        ps.append(P(x2, 0, 44))
+        frost = "".join(poly(t, "#eaf2ff", ' opacity="0.35"') for t in (
+            [P(x1, 0, 120), P(x1 + 0.7, 0, 120), P(x1, 0, 104)], [P(x2, 0, 120), P(x2 - 0.7, 0, 120), P(x2, 0, 104)]))
+        WALLART.append('<g class="c-xmas">' + poly(ps, "#f4f8ff") + frost + '</g>')
 
 def wall_sign_right(x1, x2, h1, h2, text, color, size=11):
     WALLART.append(plane_y(x1, x2, 0, h1, h2, "#0c1024", f' stroke="{color}" stroke-width="1.6" class="yhq-neon"'))
@@ -388,6 +396,13 @@ def cafe(x1, y1, x2, y2):
         for k, c in enumerate(["#f4f1ea", "#e8b04a", "#4cbcff", "#ff7eb0", "#86e886"]):
             it.add(cup_svg(ex + 2.6 + k * 0.2, 0.4, 30, c))
         it.add(flat(ex + 3.8, 0.12, 0.7, 0.42, 30.5, "#9aa1b0"))
+        cocoa = ""
+        for mx in (ex + 6.3, ex + 6.6):
+            X, Y = P(mx, 0.35, 30)
+            cocoa += (f'<rect x="{X-3:.1f}" y="{Y-7:.1f}" width="6" height="7" rx="1.4" fill="#8a4f2e"></rect>'
+                      f'<ellipse cx="{X:.1f}" cy="{Y-7.5:.1f}" rx="3.4" ry="1.8" fill="#fff4e6"></ellipse>'
+                      f'<circle cx="{X+1:.1f}" cy="{Y-8.6:.1f}" r="1" fill="#ffd7e6"></circle>')
+        it.add('<g class="c-xmas">' + cocoa + '</g>')
         # pastry display
         it.add(box(ex + 4.8, 0.1, 1.2, 0.5, 14, "#c9d2ff", "#7a8bc0", "#6a7ab0", z0=30))
         for k, c in enumerate(["#e3a35a", "#c86f4a", "#f0d27a", "#e3a35a"]):
@@ -439,6 +454,13 @@ def cafe(x1, y1, x2, y2):
     obst(bx, 3.0, bx + 1.6, 5.4)
     spot("coffee:island0", (bx - 0.4, 3.8), None, None, "coffee", "cafe"); spot("coffee:island1", (bx - 0.4, 4.8), None, None, "coffee", "cafe")
     wall_sign_right(x1 + 1.5, x1 + 5.5, 104, 124, "CAFE · BAR", "#e0b07a", 13)
+    bx1, bx2 = x1 + 6.0, x1 + 8.1  # winter menu board (c-xmas)
+    o = plane_y(bx1, bx2, 0, 100, 128, "#1d2a26", ' stroke="#8a6a44" stroke-width="2"')
+    X, Y = P(bx1 + 0.2, 0, 118)
+    o += f'<text transform="matrix(1,0.5,0,1,{X:.1f},{Y:.1f})" font-family="Space Grotesk, Inter, sans-serif" font-size="7.5" font-weight="700" fill="#f4f1ea" textLength="{(bx2-bx1-0.4)*32:.1f}" lengthAdjust="spacingAndGlyphs">SICAK ÇİKOLATA</text>'
+    X, Y = P(bx1 + 0.2, 0, 108)
+    o += f'<text transform="matrix(1,0.5,0,1,{X:.1f},{Y:.1f})" font-family="Inter, sans-serif" font-size="6" fill="#ffd166" textLength="{(bx2-bx1-0.9)*32:.1f}" lengthAdjust="spacingAndGlyphs">marshmallow · tarçın</text>'
+    WALLART.append('<g class="c-xmas">' + o + '</g>')
 
 def studio(x1, y1, x2, y2):
     floor_zone(x1, y1, x2, y2, "#1c1a28", "grid", "#24213a", 0.5)
@@ -703,6 +725,30 @@ def play_zone(x1, y1, x2, y2):
     obst(x1 + 3.8, y2 - 5.8, x1 + 6.8, y2 - 5.4)
     stand_sign(x1 + 1.6, x1 + 3.6, y1 + 0.5, "PLAY", "#ffb547")
 
+def xmas_tree(cx, cy):
+    """New-year tree with blinking lights and gifts; only visible in December and January (c-xmas)."""
+    with Item(cx, cy, bias=2) as it:
+        P(cx, cy, 80)  # extents include the star
+        o = '<g class="c-xmas">'
+        o += box(cx - 0.18, cy - 0.18, 0.36, 0.36, 8, "#8a5a2b", "#6b4423", "#5a391d")
+        X, Y = P(cx, cy, 8)
+        for i, (h0, hw, hh, col) in enumerate([(0, 28, 26, "#1f6b45"), (17, 23, 23, "#257a4f"), (32, 17, 19, "#2c8a59"), (45, 11, 15, "#35996a")]):
+            yb = Y - h0
+            o += f'<path d="M{X-hw:.1f} {yb:.1f} L{X:.1f} {yb-hh:.1f} L{X+hw:.1f} {yb:.1f} Q{X:.1f} {yb+5:.1f} {X-hw:.1f} {yb:.1f} Z" fill="{col}"></path>'
+        sy = Y - 62
+        o += (f'<path d="M{X:.1f} {sy-6:.1f} l1.8 4 4.3 .4 -3.3 2.8 1 4.2 -3.8 -2.2 -3.8 2.2 1 -4.2 -3.3 -2.8 4.3 -.4 z" '
+              f'fill="#ffd166" class="c-tl c-tl0"></path>')
+        for k, (dx, dy) in enumerate([(-15, -4), (12, -7), (-4, -12), (-10, -21), (9, -24), (2, -30), (-7, -37), (6, -41), (-2, -50)]):
+            col = ["#e05050", "#ffd166", "#4cbcff"][k % 3]
+            o += f'<circle cx="{X+dx:.1f}" cy="{Y+dy:.1f}" r="2.3" fill="{col}"></circle>'
+        for k, (dx, dy) in enumerate([(-19, -2), (-6, -6), (7, -2), (17, -3), (-12, -16), (3, -18), (14, -15), (-8, -29), (8, -32), (-3, -40), (4, -47)]):
+            o += f'<circle class="c-tl c-tl{k % 3}" cx="{X+dx:.1f}" cy="{Y+dy:.1f}" r="1.3" fill="#fff3b0"></circle>'
+        o += box(cx + 0.2, cy + 0.05, 0.26, 0.26, 7, "#e05050", "#b83c3c", "#9e3232")
+        o += box(cx - 0.05, cy + 0.28, 0.22, 0.22, 6, "#4cbcff", "#3a95c9", "#2f7cab")
+        o += '</g>'
+        it.add(o)
+    obst(cx - 0.3, cy - 0.3, cx + 0.48, cy + 0.52)
+
 def lounge(x1, y1, x2, y2):
     floor_zone(x1, y1, x2, y2, "#2c2a38", "planks", "#353244")
     rug(x1 + 0.8, y1 + 1.0, x2 - x1 - 1.6, y2 - y1 - 2.0, "#3a3350", "#4d446a")
@@ -734,6 +780,7 @@ def lounge(x1, y1, x2, y2):
             it.add(f'<rect x="{X-1.5:.1f}" y="{Y-12:.1f}" width="3" height="12" rx="1" fill="{["#4fe0c8", "#ffb547", "#ff7eb0", "#86e886"][k]}" opacity="0.85"></rect>')
     obst(x2 - 1.9, y1 + 3.7, x2 - 1.1, y1 + 4.2)
     stand_sign(x1 + 2.0, x1 + 5.0, y1 + 0.5, "LOUNGE", "#7fd0e0")
+    xmas_tree(x2 - 0.75, y1 + 5.8)
 
 def gym(x1, y1, x2, y2):
     floor_zone(x1, y1, x2, y2, "#1c1f26", "grid", "#262a33", 0.5)

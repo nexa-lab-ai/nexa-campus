@@ -23,7 +23,7 @@ import {
 import { notesFor } from '../content/team';
 import { ROOM_INFO } from '../content/rooms';
 import { clockNow } from './clock';
-import { daylight } from './daylight';
+import { daylight, winterMonth } from './daylight';
 import WindowWeather from './Weather';
 import { download, snapshotPng } from './snapshot';
 import './campus.css';
@@ -77,7 +77,8 @@ function Sprite({
   onPick,
   dim,
   showTag,
-  mine
+  mine,
+  cocoa
 }: {
   a: Agent;
   engine: CampusEngine;
@@ -86,6 +87,7 @@ function Sprite({
   dim: boolean;
   showTag: boolean;
   mine: boolean;
+  cocoa: boolean;
 }) {
   const m = NAMES[a.id],
     lk = LOOK[a.id],
@@ -222,8 +224,8 @@ function Sprite({
           )}
           {(a.carry === 'cup' || (a.act === 'coffee' && !moving)) && (
             <>
-              <rect x="20" y="25" width="6" height="7" rx="1.5" fill="#f4f1ea" />
-              <rect x="20" y="25" width="6" height="2" fill="#5a3a24" />
+              <rect x="20" y="25" width="6" height="7" rx="1.5" fill={cocoa ? '#8a4f2e' : '#f4f1ea'} />
+              <rect x="20" y="25" width="6" height="2" fill={cocoa ? '#fff4e6' : '#5a3a24'} />
               <path
                 className="yhq-steam"
                 d="M22 22 q1.5 -2 0 -4 M24.5 22 q1.5 -2 0 -4"
@@ -639,6 +641,7 @@ export default function Campus({
     'campus',
     full ? 'campus-full' : 'campus-preview',
     dl.dark > 0.5 ? 'is-night' : '',
+    winterMonth(dl.local.month) ? 'season-winter' : '',
     grab ? 'grabbing' : '',
     photo ? 'photo-mode' : '',
     photo && idle ? 'photo-idle' : '',
@@ -669,6 +672,7 @@ export default function Campus({
     : [];
   const sel = selected ? engine.agents.find(a => a.id === selected) : null;
   const today = DAY_EVENTS[dl.local.weekday] || null;
+  const winter = winterMonth(dl.local.month);
   const boardZone = ZONES.findIndex(z => z.name === 'Boardroom');
   // code scrolls on the screens of desks where someone is working right now
   const busy = engine.agents
@@ -742,6 +746,7 @@ export default function Campus({
                 onPick={() => pick(a.id)}
                 dim={!inFilter(a.id)}
                 mine={NAMES[a.id].group === 'gorkem'}
+                cocoa={winter}
                 showTag={
                   names ||
                   (bigZoom && inFilter(a.id)) ||
@@ -796,7 +801,7 @@ export default function Campus({
             <span>
               <i aria-hidden="true">{dl.dark > 0.5 ? '☾' : '☀'}</i>
               {clockText(dl.local.minutes)} · {dl.phase}
-              {dl.weather === 'rain' ? ' · yağmurlu' : ''}
+              {dl.weather === 'rain' ? ' · yağmurlu' : dl.weather === 'snow' ? ' · karlı' : ''}
               <small> · İstanbul</small>
             </span>
             {today && (

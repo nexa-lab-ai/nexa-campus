@@ -16,6 +16,8 @@ export type Daylight = {
 };
 
 const NIGHT = '#141c45';
+/** December–January: the campus winter theme (tree in the lounge, snow on the windows, hot chocolate). */
+export const winterMonth = (m: number) => m === 12 || m === 1;
 const hex = (c: string) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 function mix(a: string, b: string, t: number) {
   const A = hex(a),
@@ -45,7 +47,8 @@ function override(): Weather | null {
 }
 const FORCED = override();
 
-/** Rain roughly one hour in six. Deterministic per hour, so every visitor sees the same weather. */
+/** Rain roughly one hour in six (snow in December and January). Deterministic per hour, so every visitor
+ *  sees the same weather. */
 function weatherAt(l: LocalTime): Weather {
   if (FORCED) return FORCED;
   let h = l.year * 372 + l.month * 31 + l.day;
@@ -53,7 +56,8 @@ function weatherAt(l: LocalTime): Weather {
   h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) >>> 0;
   h = Math.imul(h ^ (h >>> 12), 0x297a2d39) >>> 0;
   const r = ((h ^ (h >>> 15)) >>> 0) % 100;
-  return r < 17 ? 'rain' : 'clear';
+  if (r >= 17) return 'clear';
+  return winterMonth(l.month) ? 'snow' : 'rain';
 }
 
 export function daylight(t?: number): Daylight {

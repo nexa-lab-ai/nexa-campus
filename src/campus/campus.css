@@ -98,6 +98,23 @@
   transition: opacity 8s;
 }
 
+/* winter theme (December–January): tree, snowy sills, hot chocolate — hidden the rest of the year */
+.c-xmas {
+  display: none;
+}
+.season-winter .c-xmas {
+  display: inline;
+}
+.c-tl {
+  animation: yhqBlink 1.4s steps(2) infinite;
+}
+.c-tl1 {
+  animation-delay: -0.45s;
+}
+.c-tl2 {
+  animation-delay: -0.9s;
+}
+
 /* weather on the skyline windows */
 .campus-weather {
   position: absolute;

@@ -587,8 +587,16 @@ export class CampusEngine {
       const k = freeOf(act);
       if (!k) return { ...a, until: now + 8000 };
       used[k] = a.id;
-      if (Math.random() < 0.3)
-        this.log(shortName(a.id), ACTS[act].going.toLocaleLowerCase('tr') + '.', NAMES[a.id].color, now);
+      if (Math.random() < 0.3) {
+        const m = istanbul(now).month,
+          cocoa = act === 'coffee' && (m === 12 || m === 1) && Math.random() < 0.5;
+        this.log(
+          shortName(a.id),
+          cocoa ? 'sıcak çikolata almaya gidiyor.' : ACTS[act].going.toLocaleLowerCase('tr') + '.',
+          NAMES[a.id].color,
+          now
+        );
+      }
       return this.go(a, k, act, now + (focus ? rand(9000, 18000) : rand(15000, 38000)));
     });
 

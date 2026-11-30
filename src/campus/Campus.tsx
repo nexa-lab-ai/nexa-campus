@@ -35,6 +35,8 @@ type Props = {
   selected?: string | null;
   onSelect?: (id: string | null) => void;
   tour?: number[];
+  /** preview only: fly the camera to this zone (index into ZONES) and outline it; null resumes the tour */
+  focus?: number | null;
 };
 
 const BASE = import.meta.env.BASE_URL;
@@ -286,7 +288,8 @@ export default function Campus({
   route = null,
   selected = null,
   onSelect,
-  tour
+  tour,
+  focus = null
 }: Props) {
   const full = variant === 'full';
   const [html, setHtml] = useState('');
@@ -442,7 +445,7 @@ export default function Campus({
 
   // preview: slow tour across zones
   useEffect(() => {
-    if (full || !tour?.length || !html) return;
+    if (full || !tour?.length || !html || focus !== null) return;
     let i = 0;
     const go = () => {
       const z = ZONES[tour[i % tour.length]];
@@ -455,7 +458,12 @@ export default function Campus({
       clearTimeout(first);
       clearInterval(t);
     };
-  }, [full, tour, html, centerOn]);
+  }, [full, tour, html, centerOn, focus]);
+  useEffect(() => {
+    if (full || focus === null || !html) return;
+    const z = ZONES[focus];
+    centerOn(z.c[0], z.c[1], Math.max(0.8, Math.min(1.25, vsize().w / (z.w + 120))), 'tour');
+  }, [full, focus, html, centerOn]);
 
   // external selection (team cards, buttons) moves the camera; clicks on the map do not
   const internalPick = useRef<string | null>(null);
@@ -709,15 +717,15 @@ export default function Campus({
         <div ref={stageRef} className="campus-stage" style={{ width: SW, height: SH }}>
           {html && <Scene html={html} />}
           {html && <WindowWeather kind={dl.weather} width={SW} height={SH} />}
-          {full && room !== null && (
+          {(full ? room : focus) !== null && (
             <svg className="campus-roomline" width={SW} height={SH} aria-hidden="true">
               <polygon
                 points={(() => {
-                  const [x1, y1, x2, y2] = ZONES[room].r;
+                  const [x1, y1, x2, y2] = ZONES[(full ? room : focus)!].r;
                   return [iso(x1, y1), iso(x2, y1), iso(x2, y2), iso(x1, y2)].map(p => p.X + ',' + p.Y).join(' ');
                 })()}
-                stroke={ZONES[room].color}
-                fill={ZONES[room].color}
+                stroke={ZONES[(full ? room : focus)!].color}
+                fill={ZONES[(full ? room : focus)!].color}
               />
             </svg>
           )}

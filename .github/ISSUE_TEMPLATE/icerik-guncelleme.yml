@@ -1,0 +1,28 @@
+name: İçerik güncelleme
+description: Sitedeki bir metnin, kişi kartının veya bağlantının güncellenmesi
+title: 'İçerik: '
+labels: [içerik]
+body:
+  - type: dropdown
+    id: yer
+    attributes:
+      label: Nerede?
+      options:
+        - NEXA sekmesi (src/content/site.ts)
+        - Ekip / kişi kartı (src/content/team.json)
+        - Diğer
+    validations:
+      required: true
+  - type: textarea
+    id: mevcut
+    attributes:
+      label: Şu an ne yazıyor?
+    validations:
+      required: false
+  - type: textarea
+    id: yeni
+    attributes:
+      label: Ne yazmalı?
+      description: Kişi bilgisi ise yalnızca kişinin kendisinin onayladığı bilgiyi yaz.
+    validations:
+      required: true

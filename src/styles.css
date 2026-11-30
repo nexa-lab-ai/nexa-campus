@@ -354,6 +354,14 @@ section {
   background: radial-gradient(900px 500px at 50% 40%, #121838, #070a16);
 }
 
+.notfound {
+  min-height: 60vh;
+  padding-top: 96px;
+}
+.notfound h1 {
+  margin: 14px 0 12px;
+}
+
 /* NEXA home, wide screens: scroll story — the campus stays pinned and flies to each service's room */
 .story {
   display: grid;

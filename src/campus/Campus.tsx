@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import {
   CampusEngine,
   LOOK,
@@ -17,6 +17,9 @@ import {
   type Category
 } from './engine';
 import { notesFor } from '../content/team';
+import { clockNow } from './clock';
+import { daylight } from './daylight';
+import WindowWeather from './Weather';
 import './campus.css';
 
 export type RouteStep = { id: string; label: string };
@@ -239,6 +242,11 @@ function Sprite({
   );
 }
 
+function clockText(min: number) {
+  const m = Math.floor(min);
+  return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+}
+
 export default function Campus({
   variant = 'full',
   filter = 'all',
@@ -266,9 +274,11 @@ export default function Campus({
   const ptrs = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<number | null>(null);
   const justDragged = useRef(false);
-  const night = useMemo(() => {
-    const h = new Date().getHours();
-    return h >= 19 || h < 7;
+  // day cycle on Istanbul time: recomputed every 30 s, CSS transitions smooth the steps
+  const [dl, setDl] = useState(() => daylight(clockNow()));
+  useEffect(() => {
+    const t = setInterval(() => setDl(daylight(clockNow())), 30000);
+    return () => clearInterval(t);
   }, []);
   const tickMs = 900;
 
@@ -374,7 +384,7 @@ export default function Campus({
   useEffect(() => {
     if (paused) return;
     const t = setInterval(() => {
-      engine.tick(Date.now());
+      engine.tick(clockNow());
       setTick(n => n + 1);
       if (follow) {
         const a = engine.agents.find(q => q.id === follow);
@@ -490,7 +500,7 @@ export default function Campus({
   const rootCls = [
     'campus',
     full ? 'campus-full' : 'campus-preview',
-    night ? 'is-night' : '',
+    dl.dark > 0.5 ? 'is-night' : '',
     grab ? 'grabbing' : '',
     occ.has('play:pingL') && occ.has('play:pingR') ? 'ball-on' : '',
     occ.has('gym:bag') ? 'bag-on' : '',
@@ -525,7 +535,17 @@ export default function Campus({
   };
 
   return (
-    <div className={rootCls}>
+    <div
+      className={rootCls}
+      style={
+        {
+          '--sky': dl.sky,
+          '--dark': dl.dark.toFixed(3),
+          '--tint': dl.tint.toFixed(3),
+          '--lights': dl.lights.toFixed(3)
+        } as React.CSSProperties
+      }
+    >
       <div
         ref={viewRef}
         className="campus-view"
@@ -537,6 +557,7 @@ export default function Campus({
       >
         <div ref={stageRef} className="campus-stage" style={{ width: SW, height: SH }}>
           {html && <Scene html={html} />}
+          {html && <WindowWeather kind={dl.weather} width={SW} height={SH} />}
           {html &&
             engine.agents.map(a => (
               <Sprite
@@ -589,9 +610,21 @@ export default function Campus({
               ))}
             </svg>
           )}
+          <div className="campus-tint" />
           <div className="campus-night" />
         </div>
         {!html && <div className="campus-loading">Kampüs yükleniyor…</div>}
+
+        {full && (
+          <div className="campus-status" aria-label="Kampüs saati">
+            <span>
+              <i aria-hidden="true">{dl.dark > 0.5 ? '☾' : '☀'}</i>
+              {clockText(dl.local.minutes)} · {dl.phase}
+              {dl.weather === 'rain' ? ' · yağmurlu' : ''}
+              <small> · İstanbul</small>
+            </span>
+          </div>
+        )}
 
         {full && engine.banner && (
           <div className="campus-banner" role="status" style={{ borderColor: engine.banner.color }}>

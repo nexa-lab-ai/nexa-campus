@@ -32,15 +32,28 @@
   position: absolute;
   inset: 0;
 }
-.campus-night {
+.campus {
+  --sky: #8fbaf0;
+  --dark: 0;
+  --tint: 0;
+  --lights: 0;
+}
+/* day cycle: --dark, --tint and --lights come from daylight.ts (Istanbul sun times) */
+.campus-night,
+.campus-tint {
   position: absolute;
   inset: 0;
   z-index: 3000;
   pointer-events: none;
-  background: transparent;
+  transition: opacity 20s linear;
 }
-.is-night .campus-night {
-  background: rgba(6, 8, 30, 0.28);
+.campus-night {
+  background: rgba(6, 8, 30, 0.3);
+  opacity: var(--dark);
+}
+.campus-tint {
+  background: linear-gradient(170deg, rgba(255, 150, 80, 0.16), rgba(255, 92, 130, 0.07) 60%, transparent);
+  opacity: var(--tint);
 }
 .campus-loading {
   position: absolute;
@@ -53,22 +66,95 @@
 
 /* scene state classes (from the generator) */
 .c-sky {
-  fill: #8fbaf0;
+  fill: var(--sky);
+  transition: fill 20s linear;
 }
-.is-night .c-sky {
-  fill: #141c45;
+/* lights come on tier by tier (c-w0 first, c-w3 last) as --lights rises in the evening */
+.c-w0 {
+  --th: 0;
+}
+.c-w1 {
+  --th: 0.2;
+}
+.c-w2 {
+  --th: 0.4;
+}
+.c-w3 {
+  --th: 0.6;
 }
 .c-city {
-  opacity: 0.12;
+  opacity: calc(0.12 + 0.83 * clamp(0, (var(--lights) - var(--th, 0)) * 5, 1));
+  transition: opacity 8s;
 }
-.is-night .c-city {
-  opacity: 0.95;
+.c-dl {
+  opacity: calc(0.6 * clamp(0, (var(--lights) - var(--th, 0)) * 5, 1));
+  transition: opacity 8s;
+}
+.c-bulb {
+  opacity: calc(0.25 + 0.75 * clamp(0, (var(--lights) - var(--th, 0)) * 5, 1));
 }
 .c-lamp {
-  opacity: 0;
+  opacity: calc(0.35 * clamp(0, (var(--lights) - 0.1) * 3, 1));
+  transition: opacity 8s;
 }
-.is-night .c-lamp {
-  opacity: 0.35;
+
+/* weather on the skyline windows */
+.campus-weather {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.wx-glass {
+  fill: #9fb4dc;
+  fill-opacity: 0.16;
+}
+.is-rain .wx-glass {
+  fill: #7d8fb8;
+  fill-opacity: 0.22;
+}
+.wx-drop {
+  stroke: #e6eeff;
+  stroke-opacity: 0.85;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  animation: wxDrop 2s linear infinite;
+}
+.wx-bead {
+  fill: #e6eeff;
+  opacity: 0.6;
+}
+.wx-flake {
+  fill: #fff;
+  opacity: 0.85;
+  animation: wxFlake 3s linear infinite;
+}
+@keyframes wxDrop {
+  0% {
+    transform: translateY(-34px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(46px);
+    opacity: 0;
+  }
+}
+@keyframes wxFlake {
+  0% {
+    transform: translate(0, -30px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(6px, 40px);
+    opacity: 0;
+  }
 }
 .ball-on .c-ball {
   animation: yhqBall 0.9s ease-in-out infinite alternate;
@@ -425,6 +511,39 @@
 .campus-banner span {
   color: #c7cbe0;
 }
+.campus-status {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 19;
+  display: flex;
+  gap: 6px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.campus-status > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(10, 13, 30, 0.82);
+  border: 1px solid var(--line);
+  font: 600 11px var(--mono);
+  color: #d6daf0;
+}
+.campus-status i {
+  font-style: normal;
+  color: var(--gold);
+}
+.campus-status small {
+  color: var(--muted);
+  font: inherit;
+}
+.campus-status ~ .campus-banner {
+  top: 50px;
+}
 .campus-tools {
   position: absolute;
   right: 14px;
@@ -680,6 +799,14 @@
 @media (max-width: 760px) {
   .campus-zones,
   .campus-feed {
+    display: none;
+  }
+  .campus-status {
+    left: 10px;
+    top: 10px;
+    transform: none;
+  }
+  .campus-status small {
     display: none;
   }
   .campus-mini {

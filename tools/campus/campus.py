@@ -4,6 +4,7 @@ import json, math, random
 random.seed(7)
 
 TW, TH = 32, 16
+LX = random.Random(2026)  # extra details; keeps the seed-7 layout of the original scene stable
 W, D = 56, 32
 OX, OY = 1100, 170
 STAGE_W, STAGE_H = 2970, 1610
@@ -42,6 +43,7 @@ class Item:
                 + "".join(self.parts) + '</svg>')
 
 ITEMS, FLOOR, WALLART, OBST, SPOTS = [], [], [], [], {}
+WINDOWS = []  # (x1, x2) of the skyline windows on the back wall, for the weather layer
 
 def chunked(x, y, w, d, bias, draw, decor=(), cw=0.5):
     """Split a long object along x into depth-sorted chunks. draw(x1, x2) -> svg for that slice.
@@ -105,6 +107,15 @@ def papers(x, y, z):
             + box(x + 0.4, y + 0.02, 0.28, 0.36, 3, "#2a3a6a", "#1f2c52", "#1a2546", z0=z) + flat(x + 0.4, y + 0.02, 0.05, 0.36, z + 3.2, "#e0a84a"))
 def books_stack(x, y, z):
     return "".join(box(x, y, 0.3, 0.2, 3, c, c, c, z0=z + 3 * i) for i, c in enumerate(["#b24a3a", "#3a6ab2", "#e3c25a"]))
+def desk_lamp(x, y, z, side=1):
+    """Small desk lamp; its warm pool of light (c-dl) switches on in the evening, tier by tier."""
+    b = P(x, y, z); t = P(x, y, z + 13)
+    o = f'<ellipse class="c-dl c-w{LX.randrange(4)}" cx="{b[0]:.1f}" cy="{b[1]+1:.1f}" rx="18" ry="9" fill="#ffd98a"></ellipse>'
+    o += f'<ellipse cx="{b[0]:.1f}" cy="{b[1]:.1f}" rx="3.2" ry="1.6" fill="#2a2c34"></ellipse>'
+    o += line(b, (t[0] + 2 * side, t[1]), "#3a3d4a", 1.3)
+    o += f'<path d="M{t[0]+2*side-4:.1f} {t[1]+3:.1f} L{t[0]+2*side-1.5:.1f} {t[1]-2:.1f} L{t[0]+2*side+1.5:.1f} {t[1]-2:.1f} L{t[0]+2*side+4:.1f} {t[1]+3:.1f} Z" fill="#3a3d4a"></path>'
+    o += f'<ellipse class="c-bulb" cx="{t[0]+2*side:.1f}" cy="{t[1]+3:.1f}" rx="3" ry="1.2" fill="#ffe6a8"></ellipse>'
+    return o
 def plant_svg(x, y, big=False, kind=0):
     h = 14 if big else 10
     o = box(x, y, 0.36, 0.36, h, "#4a3a30", "#3a2d25", "#2f241e")
@@ -180,6 +191,7 @@ def walls():
     WALLART.append(poly([P(0, 0), P(0, D), P(0, D, 6), P(0, 0, 6)], "#2f3762"))
     # windows with skyline along the right wall
     for x1, x2 in [(0.8, 4.0), (5.3, 8.6), (11.0, 15.0), (16.0, 20.0), (34.2, 38.0), (39.0, 43.2), (45.2, 49.8), (50.8, 55.4)]:
+        WINDOWS.append([x1, x2])
         WALLART.append(plane_y(x1, x2, 0, 44, 120, "{{sky}}", ' stroke="#3a4374" stroke-width="3"'))
         x = x1 + 0.1
         while x < x2 - 0.3:
@@ -189,7 +201,7 @@ def walls():
             for _ in range(int(bw * 6)):
                 wx = x + random.uniform(0.05, bw - 0.05); wh = random.uniform(50, bh - 4)
                 X, Y = P(wx, 0, wh)
-                WALLART.append(f'<rect x="{X:.1f}" y="{Y:.1f}" width="2" height="2" fill="#ffd98a" opacity="{{{{cityLights}}}}"></rect>')
+                WALLART.append(f'<rect class="c-w{LX.randrange(4)}" x="{X:.1f}" y="{Y:.1f}" width="2" height="2" fill="#ffd98a" opacity="{{{{cityLights}}}}"></rect>')
             x += bw + random.uniform(0.02, 0.15)
         xm = (x1 + x2) / 2
         WALLART.append(line(P(xm, 0, 44), P(xm, 0, 120), "#3a4374", 2))
@@ -284,6 +296,7 @@ def desk_items(x, y, setup, front, pid):
     if setup != "empty" and pid:
         near.append(cup_svg(x + 0.2, y + (0.48 if front else 0.12), z, random.choice(["#f4f1ea", "#e8b04a", "#4cbcff", "#ff7eb0"])))
         if random.random() < 0.35: near.append(books_stack(x + 1.05, y + (0.4 if front else 0.08), z))
+        near.append(desk_lamp(x + 1.28, y + (0.5 if front else 0.2), z, -1))
     return "".join(near + far) if not front else "".join(far + near)
 
 # ---------------------------------------------------------------- rooms & zones
@@ -305,6 +318,7 @@ def exec_office(x1, y1, x2, y2, owner, color, door, right_door=None):
         it.add(box(dx, dy, 1.6, 0.8, 24, "#6b4f3a", "#4a3628", "#3d2c20", stroke="#2e2118"))
         it.add(cup_svg(dx + 1.35, dy + 0.15, 24))
         it.add(flat(dx + 0.15, dy + 0.12, 0.3, 0.22, 24.5, "#f4f4f6"))
+        it.add(desk_lamp(dx + 0.1, dy + 0.55, 24))
         for ox in (0.15, 0.62, 1.09):
             it.add(monitor(dx + ox, dy + 0.62, 24, 0.44, False, color))
     obst(dx, dy, dx + 1.6, dy + 0.8)
@@ -825,6 +839,7 @@ def owner_desk(dx, dy, owner, color, chair_col="#3a2f5a"):
         it.add(cup_svg(dx + 1.35, dy + 0.15, 24))
         it.add(flat(dx + 0.15, dy + 0.12, 0.3, 0.22, 24.5, "#f4f4f6"))
         it.add(keyboard(dx + 0.5, dy + 0.2, 24))
+        it.add(desk_lamp(dx + 0.08, dy + 0.55, 24))
         for ox in (0.15, 0.62, 1.09):
             it.add(monitor(dx + ox, dy + 0.62, 24, 0.44, False, color, "chart" if ox == 0.62 else "code"))
     obst(dx, dy, dx + 1.6, dy + 0.8)
@@ -1064,7 +1079,7 @@ out = {
     "stage": [STAGE_W, STAGE_H], "origin": [OX, OY],
     "floor": f'<svg width="{STAGE_W}" height="{STAGE_H}" viewBox="0 0 {STAGE_W} {STAGE_H}" aria-hidden="true" style="position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none">' + "".join(WALLART) + "".join(FLOOR) + "</svg>",
     "items": [it.svg() for it in sorted(ITEMS, key=lambda i: i.z())],
-    "obst": OBST, "big": bigl, "spots": SPOTS, "roster": ROSTER, "home": SEAT_AGENT, "look": LOOK,
+    "obst": OBST, "big": bigl, "spots": SPOTS, "roster": ROSTER, "home": SEAT_AGENT, "look": LOOK, "windows": WINDOWS,
 }
 import os
 os.makedirs(os.path.join(os.path.dirname(os.path.abspath(__file__)), "out"), exist_ok=True)

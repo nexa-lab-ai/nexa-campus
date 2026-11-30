@@ -51,7 +51,8 @@ for name, col, r in ZONES:
     mini.append({"pts": [mp(r[0], r[1]), mp(r[2], r[1]), mp(r[2], r[3]), mp(r[0], r[3])], "color": col})
 
 data = {"origin": d["origin"], "stage": d["stage"], "map": [56, 32], "mini": {"w": MW, "h": MH, "s": MS, "zones": mini},
-        "obst": d["obst"], "big": d["big"], "spots": d["spots"], "roster": d["roster"], "home": d["home"], "look": d["look"], "zones": zones}
+        "obst": d["obst"], "big": d["big"], "spots": d["spots"], "roster": d["roster"], "home": d["home"], "look": d["look"], "zones": zones,
+        "windows": d["windows"]}
 
 
 def add_class(tag, cls):

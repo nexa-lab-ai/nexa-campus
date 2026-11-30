@@ -2,6 +2,7 @@
 // Pure TypeScript, no React. The UI calls tick() on an interval and reads the state.
 import RAW from './data.json';
 import TEAM from '../content/team.json';
+import { clockNow, istanbul } from './clock';
 
 type Pt = [number, number];
 type Spot = { pt: Pt; app: Pt; sit: { elev: number; back: boolean } | null; kind: string; zone: string };
@@ -48,6 +49,7 @@ const DATA = RAW as unknown as {
   home: Record<string, string>;
   look: Record<string, Look>;
   zones: Zone[];
+  windows: [number, number][];
 };
 
 export const TW = 32,
@@ -59,6 +61,8 @@ export const ZONES = DATA.zones;
 export const SPOTS = DATA.spots;
 export const HOME = DATA.home;
 export const LOOK = DATA.look;
+/** Skyline windows on the back wall: [x1, x2] in tiles, glass from height 44 to 120. */
+export const WINDOWS = DATA.windows;
 const HANGOUT: Record<string, string> = {
   kafe: 'coffee',
   oyun: 'play',
@@ -392,7 +396,11 @@ function pickW(w: Record<string, number>) {
 }
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pad2 = (n: number) => (n < 10 ? '0' : '') + n;
-export const hm = (d: Date) => pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+/** HH:MM in Istanbul time (the campus clock). */
+export const hm = (t: number) => {
+  const m = Math.floor(istanbul(t).minutes);
+  return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60);
+};
 export function zoneOf(x: number, y: number) {
   for (let i = 0; i < ZONES.length; i++) {
     const z = ZONES[i].r;
@@ -409,7 +417,7 @@ export class CampusEngine {
   nextGroup: number;
   nextPair: number;
 
-  constructor(now = Date.now()) {
+  constructor(now = clockNow()) {
     const START: Record<string, string> = {
       echo: 'play:arcade0',
       palette: 'coffee:t0s0',
@@ -437,7 +445,7 @@ export class CampusEngine {
     this.feed = [
       {
         id: 'f0',
-        time: hm(new Date(now)),
+        time: hm(now),
         who: 'Yaver',
         text: 'kampüsü açtı — ' + ORDER.length + ' kişi ve ajan vardiyada.',
         color: '#b3a6ff'
@@ -448,10 +456,7 @@ export class CampusEngine {
   }
 
   private log(who: string, text: string, color: string, now: number) {
-    this.feed = [{ id: 'f' + now + Math.random(), time: hm(new Date(now)), who, text, color }, ...this.feed].slice(
-      0,
-      6
-    );
+    this.feed = [{ id: 'f' + now + Math.random(), time: hm(now), who, text, color }, ...this.feed].slice(0, 6);
   }
   private go(a: Agent, key: string, act: string, until: number): Agent {
     const path = a.path.length ? routeFrom([a.x, a.y], null, key) : routeFrom(null, a.spot, key);
@@ -461,7 +466,7 @@ export class CampusEngine {
     return { ...a, spot: key, act, path, until, carry };
   }
 
-  tick(now = Date.now()) {
+  tick(now = clockNow()) {
     const used: Record<string, string> = {};
     for (const a of this.agents) used[a.spot] = a.id;
     const freeOf = (act: string) => {

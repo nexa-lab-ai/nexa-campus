@@ -67,7 +67,8 @@ const Sprite = memo(function Sprite({
   showTag,
   mine,
   cocoa,
-  flash
+  flash,
+  bubble
 }: {
   a: Agent;
   engine: CampusEngine;
@@ -79,6 +80,7 @@ const Sprite = memo(function Sprite({
   mine: boolean;
   cocoa: boolean;
   flash: boolean;
+  bubble?: string;
 }) {
   const m = NAMES[a.id],
     p = iso(a.x, a.y),
@@ -106,6 +108,11 @@ const Sprite = memo(function Sprite({
             ▼
           </span>
         </>
+      )}
+      {bubble && (
+        <span className="sprite-bubble" key={bubble} aria-hidden="true">
+          {bubble}
+        </span>
       )}
       {(showTag || sel || flash) && (
         <span className="sprite-tag" style={{ borderColor: m.color, color: m.color }}>
@@ -791,6 +798,7 @@ export default function Campus({
                 mine={NAMES[a.id].group === 'gorkem'}
                 cocoa={winter}
                 flash={flash === a.id}
+                bubble={engine.bubbles[a.id]?.e}
                 showTag={
                   kbFocus === a.id ||
                   names ||

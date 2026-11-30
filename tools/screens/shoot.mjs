@@ -7,7 +7,7 @@
 // --at     pins the campus clock (Istanbul time) through the ?at= query parameter
 // --q      extra raw query, e.g. "weather=rain"
 // --do     steps, run in order: wait:<ms> · click:<selector> · key:<key> · scroll:<selector> · eval:<js>
-// --ddo / --mdo  extra steps for the desktop / phone shot only (run after --do)
+// --ddo / --mdo  steps for the desktop / phone shot only (all steps run in the order given)
 // --only   desktop | mobile
 // --out    output directory (default docs/night)
 import { chromium } from 'playwright-core';
@@ -15,11 +15,11 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const args = process.argv.slice(2);
-const opt = { do: [], ddo: [], mdo: [] };
+const opt = { steps: [] };
 for (let i = 0; i < args.length; i++) {
   const k = args[i].replace(/^--/, '');
   const v = args[i + 1];
-  if (k === 'do' || k === 'ddo' || k === 'mdo') opt[k].push(v);
+  if (k === 'do' || k === 'ddo' || k === 'mdo') opt.steps.push([k, v]);
   else opt[k] = v;
   i++;
 }
@@ -48,7 +48,8 @@ try {
     page.on('pageerror', e => console.error('pageerror:', e.message));
     await page.goto(url, { waitUntil: 'networkidle' });
     await page.waitForTimeout(Number(opt.wait || 2500));
-    for (const step of [...opt.do, ...(isMobile ? opt.mdo : opt.ddo)]) {
+    for (const [kind, step] of opt.steps) {
+      if ((kind === 'ddo' && isMobile) || (kind === 'mdo' && !isMobile)) continue;
       const i = step.indexOf(':');
       const [cmd, arg] = [step.slice(0, i), step.slice(i + 1)];
       if (cmd === 'wait') await page.waitForTimeout(Number(arg));

@@ -443,12 +443,50 @@ export function zoneOf(x: number, y: number) {
   return -1;
 }
 
+/** Little speech bubble shown when someone arrives somewhere (☕ at the café, 🏓 at the table …). */
+function arrivalEmoji(a: Agent): string | null {
+  const k = a.spot;
+  switch (a.act) {
+    case 'coffee':
+      return '☕';
+    case 'play':
+      return k.includes('ping')
+        ? '🏓'
+        : k.includes('foo')
+          ? '⚽'
+          : k.includes('arcade')
+            ? '🕹️'
+            : k.includes('fish')
+              ? '🐠'
+              : '🎮';
+    case 'gym':
+      return k.includes('hoop') ? '🏀' : '💪';
+    case 'lounge':
+      return k.startsWith('lib:') ? '📖' : '🛋️';
+    case 'lab':
+      return '🔬';
+    case 'war':
+      return '📈';
+    case 'meeting':
+    case 'talk':
+      return '💬';
+    case 'visit':
+      return '🤝';
+    case 'work':
+      return NAMES[a.id].kind === 'human' ? '💻' : null;
+    default:
+      return null;
+  }
+}
+
 const BOT_SPOTS = () =>
   Object.keys(SPOTS).filter(k => k.startsWith('walk:') || k.startsWith('coffee:counter') || k.startsWith('gym:mat'));
 
 export class CampusEngine {
   agents: Agent[];
   bot: Bot;
+  /** id -> emoji and until when it shows (purely visual, simulation only) */
+  bubbles: Record<string, { e: string; until: number }> = {};
   feed: FeedItem[];
   meetings: Meeting[] = [];
   banner: Banner = null;
@@ -524,6 +562,10 @@ export class CampusEngine {
           rest = a.path.slice(1);
         if (rest.length && (a.wait || 0) < 3 && crowded(a.id, p)) return { ...a, wait: (a.wait || 0) + 1 };
         pos[idx] = [a.id, p[0], p[1]];
+        if (!rest.length) {
+          const e = arrivalEmoji(a);
+          if (e && Math.random() < 0.8) this.bubbles[a.id] = { e, until: now + 4200 };
+        }
         return {
           ...a,
           x: p[0],
@@ -672,6 +714,11 @@ export class CampusEngine {
     }
     this.agents = agents;
     this.moveBot(now);
+    // now and then an idea pops up at a desk; expired bubbles go away
+    for (const a of agents)
+      if (!a.path.length && a.act === 'work' && !this.bubbles[a.id] && Math.random() < 0.004)
+        this.bubbles[a.id] = { e: NAMES[a.id].kind === 'human' ? '🤔' : '💡', until: now + 3600 };
+    for (const id in this.bubbles) if (this.bubbles[id].until < now) delete this.bubbles[id];
   }
 
   private moveBot(now: number) {

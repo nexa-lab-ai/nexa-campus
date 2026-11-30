@@ -1,0 +1,37 @@
+{
+  "_readme": "Ekip sitesindeki kişi kartları ve kampüs panelindeki notlar buradan gelir. Değiştir, commit'le, site güncellenir. API bağlantısı yok.",
+  "people": [
+    {
+      "id": "gorkem",
+      "name": "Görkem Ergüne",
+      "role": "Kurucu",
+      "team": "lead",
+      "bio": "NEXA'nın kurucusu. Ürünleri, Yaver ajan altyapısını ve bu kampüsü kuruyor.",
+      "links": { "github": "https://github.com/gorkemergune", "web": "https://gorkemergune.com" }
+    },
+    { "id": "mehmet", "name": "Mehmet Sağdıç", "role": "Ekip", "team": "lead", "bio": "", "assistant": "atlas" },
+    { "id": "emirhan", "name": "Emirhan Kocaker", "role": "Ekip", "team": "lead", "bio": "", "assistant": "nova" },
+    { "id": "gozde", "name": "Gözde Kacar", "role": "Ekip", "team": "lead", "bio": "", "assistant": "lyra" },
+    { "id": "kaan", "name": "Kaan", "role": "NEXA stajyer ekibi", "team": "intern", "bio": "" },
+    { "id": "kutay", "name": "Kutay", "role": "NEXA stajyer ekibi", "team": "intern", "bio": "" },
+    { "id": "mustafa", "name": "Mustafa", "role": "NEXA stajyer ekibi", "team": "intern", "bio": "" },
+    { "id": "sedat", "name": "Sedat", "role": "NEXA stajyer ekibi", "team": "intern", "bio": "" },
+    { "id": "tuana", "name": "Tuana", "role": "NEXA stajyer ekibi", "team": "intern", "bio": "" }
+  ],
+  "fellowshipSeats": 6,
+  "notes": {
+    "gorkem": ["Kampüsün kurucusu. Kendi ajanlarını ve ekibin ajanlarını buradan izler."],
+    "yaver": ["Gelen her isteği doğru masaya yönlendirir; sabah standup'ını ve gün sonu raporunu yönetir."],
+    "scholar": ["Dersler, devamsızlık, sınav takvimi ve çalışma kâğıtları."],
+    "chrono": ["Takvim, toplantılar, takip edilmesi gereken dönüşler."],
+    "coach": ["Spor günleri, ekran süresi, akşam check-in'i."],
+    "mentor": ["Kariyer, staj başvuruları ve CV."],
+    "venture": ["NEXA'nın GitHub reposu, haftalık klasörler, sunum hatırlatmaları."],
+    "metrics": ["Reklam CSV ve ekran görüntüsü analizi."],
+    "creator": ["İçerik fikirleri ve taslaklar — otomatik paylaşım yok."],
+    "buddy": ["Arkadaşlar, doğum günleri, ortak planlar."],
+    "atlas": ["Mehmet Sağdıç'ın kişisel asistanı."],
+    "nova": ["Emirhan Kocaker'ın kişisel asistanı."],
+    "lyra": ["Gözde Kacar'ın kişisel asistanı."]
+  }
+}

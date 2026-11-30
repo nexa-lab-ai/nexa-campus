@@ -1,0 +1,791 @@
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  CampusEngine,
+  LOOK,
+  MINI,
+  NAMES,
+  OWNED,
+  SH,
+  SPOTS,
+  SW,
+  ZONES,
+  iso,
+  shortName,
+  zoneOf,
+  type Agent,
+  type Group
+} from './engine';
+import { notesFor } from '../content/team';
+import './campus.css';
+
+export type RouteStep = { id: string; label: string };
+type Props = {
+  variant?: 'full' | 'preview';
+  filter?: Group | 'all';
+  route?: { steps: RouteStep[]; current: number; color?: string } | null;
+  selected?: string | null;
+  onSelect?: (id: string | null) => void;
+  tour?: number[];
+};
+
+const BASE = import.meta.env.BASE_URL;
+
+// The static scene is ~1 MB of SVG; fetch it once and insert it once.
+let sceneCache: Promise<string> | null = null;
+function loadScene() {
+  if (!sceneCache)
+    sceneCache = fetch(BASE + 'campus/scene.json')
+      .then(r => r.json())
+      .then(j => j.html as string);
+  return sceneCache;
+}
+const Scene = memo(function Scene({ html }: { html: string }) {
+  return <div className="campus-scene" dangerouslySetInnerHTML={{ __html: html }} />;
+});
+
+function Sprite({
+  a,
+  engine,
+  sel,
+  onPick,
+  dim,
+  showTag,
+  mine
+}: {
+  a: Agent;
+  engine: CampusEngine;
+  sel: boolean;
+  onPick: () => void;
+  dim: boolean;
+  showTag: boolean;
+  mine: boolean;
+}) {
+  const m = NAMES[a.id],
+    lk = LOOK[a.id],
+    p = iso(a.x, a.y),
+    moving = a.path.length > 0;
+  const sp = SPOTS[a.spot],
+    sit = !moving && sp.sit ? sp.sit : null,
+    back = !!(sit && sit.back);
+  const human = m.kind === 'human';
+  const typing = !moving && a.act === 'work' && m.mode === 'live' && !human;
+  const style = lk.style;
+  const left = Math.round(p.X - 14),
+    top = Math.round(sit ? p.Y - sit.elev - 35 : p.Y - 43);
+  return (
+    <button
+      type="button"
+      className="sprite"
+      onClick={onPick}
+      aria-label={`${m.name}, ${m.role} — ${engine.statusOf(a)}`}
+      style={{ left, top, zIndex: engine.zIndex(a, !!sit), opacity: dim ? 0.2 : 1 }}
+    >
+      {(showTag || sel) && (
+        <span className="sprite-tag" style={{ borderColor: m.color, color: m.color }}>
+          {shortName(a.id)}
+          {typing && (
+            <span className="dots">
+              <i />
+              <i />
+              <i />
+            </span>
+          )}
+        </span>
+      )}
+      {!showTag && !sel && typing && mine && (
+        <span className="sprite-tag dots-only" style={{ borderColor: m.color, color: m.color }}>
+          <span className="dots">
+            <i />
+            <i />
+            <i />
+          </span>
+        </span>
+      )}
+      {(sel || a.id === 'gorkem') && <span className="sprite-ring" style={{ borderColor: m.color }} />}
+      <span className={moving ? 'sprite-body walk' : 'sprite-body'}>
+        <svg width="28" height="46" viewBox="0 0 28 46" aria-hidden="true">
+          {sit ? (
+            <>
+              <rect x="6" y="19" width="16" height="16" rx="6" fill={m.color} />
+              <rect x="7" y="31" width="14" height="4" rx="2" fill="#000" opacity="0.25" />
+            </>
+          ) : (
+            <>
+              <ellipse cx="14" cy="43" rx="10" ry="3.5" fill="#000" opacity="0.4" />
+              <rect x="8.5" y="34" width="4.5" height="9" rx="2" fill="#262a40" />
+              <rect x="15" y="34" width="4.5" height="9" rx="2" fill="#262a40" />
+              <rect x="6" y="19" width="16" height="19" rx="7" fill={m.color} />
+            </>
+          )}
+          {!back ? (
+            <>
+              <rect x="10" y="20" width="8" height="3" rx="1.5" fill="#fff" opacity="0.35" />
+              <circle cx="14" cy="12" r="7.5" fill={lk.skin} />
+              <circle cx="11.4" cy="12.8" r="0.95" fill="#2a1a12" />
+              <circle cx="16.6" cy="12.8" r="0.95" fill="#2a1a12" />
+              {style === 'long' && (
+                <>
+                  <rect x="5.6" y="8" width="3.2" height="13" rx="1.6" fill={lk.hair} />
+                  <rect x="19.2" y="8" width="3.2" height="13" rx="1.6" fill={lk.hair} />
+                </>
+              )}
+              {style === 'curly' &&
+                [
+                  [8, 8, 3],
+                  [11, 5.2, 3.2],
+                  [14.6, 4.4, 3.3],
+                  [18, 5.4, 3.1],
+                  [20.4, 8.4, 2.8]
+                ].map(([cx, cy, r], i) => <circle key={i} cx={cx} cy={cy} r={r} fill={lk.hair} />)}
+              {style !== 'curly' && style !== 'cap' && (
+                <path d="M6.6 10.5 C7.5 4.5 20.5 4.5 21.4 10.5 C18 8.4 10 8.4 6.6 10.5 Z" fill={lk.hair} />
+              )}
+              {style === 'bun' && <circle cx="14" cy="3.6" r="3.2" fill={lk.hair} />}
+              {style === 'cap' && (
+                <>
+                  <path d="M6.4 10 C7 3.6 21 3.6 21.6 10 Z" fill={m.color} />
+                  <rect x="12" y="8.6" width="12" height="2.2" rx="1.1" fill={m.color} />
+                </>
+              )}
+              {lk.acc === 'glasses' && (
+                <>
+                  <circle cx="11.2" cy="12.6" r="2.3" fill="none" stroke="#14151c" />
+                  <circle cx="16.8" cy="12.6" r="2.3" fill="none" stroke="#14151c" />
+                  <line x1="13.5" y1="12.6" x2="14.5" y2="12.6" stroke="#14151c" />
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              <circle cx="14" cy="12" r="7.5" fill={lk.hair} />
+              <rect x="12" y="18" width="4" height="2" fill={lk.skin} />
+              {style === 'long' && <rect x="7" y="12" width="14" height="10" rx="4" fill={lk.hair} />}
+              {style === 'bun' && <circle cx="14" cy="4" r="3.2" fill={lk.hair} />}
+              {style === 'cap' && <path d="M6.4 11 C7 3.4 21 3.4 21.6 11 Z" fill={m.color} />}
+            </>
+          )}
+          {lk.acc === 'phones' && (
+            <>
+              <path d="M5.6 12 A8.6 8.6 0 0 1 22.4 12" fill="none" stroke="#14151c" strokeWidth="1.8" />
+              <rect x="3.6" y="10" width="3.4" height="5.4" rx="1.5" fill="#14151c" />
+              <rect x="21" y="10" width="3.4" height="5.4" rx="1.5" fill="#14151c" />
+            </>
+          )}
+          {(a.carry === 'cup' || (a.act === 'coffee' && !moving)) && (
+            <>
+              <rect x="20" y="25" width="6" height="7" rx="1.5" fill="#f4f1ea" />
+              <rect x="20" y="25" width="6" height="2" fill="#5a3a24" />
+              <path
+                className="yhq-steam"
+                d="M22 22 q1.5 -2 0 -4 M24.5 22 q1.5 -2 0 -4"
+                stroke="#fff"
+                strokeWidth="0.8"
+                fill="none"
+              />
+            </>
+          )}
+          {a.carry === 'laptop' && moving && (
+            <>
+              <rect x="1" y="26" width="10" height="7" rx="1" fill="#c9cfda" />
+              <rect x="2" y="27" width="8" height="5" rx="0.5" fill="#2a3157" />
+            </>
+          )}
+          {human && (
+            <path
+              d="M14 21.2 l1.1 2.2 2.4 .3 -1.8 1.6 .5 2.4 -2.2 -1.2 -2.2 1.2 .5 -2.4 -1.8 -1.6 2.4 -.3 z"
+              fill="#0b0f24"
+              opacity="0.7"
+            />
+          )}
+        </svg>
+      </span>
+    </button>
+  );
+}
+
+export default function Campus({
+  variant = 'full',
+  filter = 'all',
+  route = null,
+  selected = null,
+  onSelect,
+  tour
+}: Props) {
+  const full = variant === 'full';
+  const [html, setHtml] = useState('');
+  const engineRef = useRef<CampusEngine | null>(null);
+  if (!engineRef.current) engineRef.current = new CampusEngine();
+  const engine = engineRef.current;
+  const [, setTick] = useState(0);
+  const [names, setNames] = useState(false);
+  const [bigZoom, setBigZoom] = useState(false);
+  const [follow, setFollow] = useState<string | null>(null);
+  const [grab, setGrab] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const viewRef = useRef<HTMLDivElement>(null),
+    stageRef = useRef<HTMLDivElement>(null),
+    miniRef = useRef<SVGRectElement>(null);
+  const cam = useRef({ x: 0, y: 0, s: 0.5 });
+  const drag = useRef<{ x: number; y: number; cx: number; cy: number; moved: boolean } | null>(null);
+  const ptrs = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<number | null>(null);
+  const justDragged = useRef(false);
+  const night = useMemo(() => {
+    const h = new Date().getHours();
+    return h >= 19 || h < 7;
+  }, []);
+  const tickMs = 900;
+
+  useEffect(() => {
+    loadScene().then(setHtml);
+  }, []);
+
+  // ---------- camera ----------
+  const vsize = () => {
+    const v = viewRef.current;
+    return v ? { w: v.clientWidth || 1200, h: v.clientHeight || 700 } : { w: 1200, h: 700 };
+  };
+  const apply = useCallback((anim: false | 'ease' | 'follow' | 'tour' = false) => {
+    const c = cam.current,
+      v = vsize(),
+      w = SW * c.s,
+      h = SH * c.s,
+      m = 160;
+    c.x = w + m * 2 < v.w ? (v.w - w) / 2 : Math.min(m, Math.max(v.w - w - m, c.x));
+    c.y = h + m * 2 < v.h ? (v.h - h) / 2 : Math.min(m, Math.max(v.h - h - m, c.y));
+    const st = stageRef.current;
+    if (st) {
+      st.style.transition =
+        anim === 'follow'
+          ? `transform ${tickMs / 1000}s linear`
+          : anim === 'tour'
+            ? 'transform 2.4s cubic-bezier(.45,.05,.25,1)'
+            : anim
+              ? 'transform .55s cubic-bezier(.2,.7,.2,1)'
+              : 'none';
+      st.style.transform = `translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px) scale(${c.s.toFixed(4)})`;
+    }
+    const r = miniRef.current;
+    if (r) {
+      r.setAttribute('x', ((-c.x / c.s) * MINI.s).toFixed(1));
+      r.setAttribute('y', ((-c.y / c.s) * MINI.s).toFixed(1));
+      r.setAttribute('width', ((v.w / c.s) * MINI.s).toFixed(1));
+      r.setAttribute('height', ((v.h / c.s) * MINI.s).toFixed(1));
+    }
+    setBigZoom(c.s >= 0.95);
+  }, []);
+  const centerOn = useCallback(
+    (X: number, Y: number, s?: number, anim: false | 'ease' | 'follow' | 'tour' = 'ease') => {
+      const v = vsize(),
+        c = cam.current;
+      if (s) c.s = s;
+      c.x = v.w / 2 - X * c.s;
+      c.y = v.h / 2 - Y * c.s;
+      apply(anim);
+    },
+    [apply]
+  );
+  const fit = useCallback(
+    (anim: false | 'ease' = false) => {
+      const v = vsize();
+      centerOn(SW / 2, SH / 2 + 10, Math.min(v.w / SW, v.h / SH) * (full ? 1.02 : 1.12), anim);
+    },
+    [centerOn, full]
+  );
+  const zoomAt = (px: number, py: number, f: number) => {
+    const c = cam.current,
+      ns = Math.max(0.25, Math.min(2.4, c.s * f));
+    const sx = (px - c.x) / c.s,
+      sy = (py - c.y) / c.s;
+    c.s = ns;
+    c.x = px - sx * ns;
+    c.y = py - sy * ns;
+    apply();
+  };
+  const goAgent = (id: string, s?: number) => {
+    const a = engine.agents.find(q => q.id === id);
+    if (!a) return;
+    const p = iso(a.x, a.y);
+    centerOn(p.X, p.Y - 20, s || Math.max(cam.current.s, 1.1));
+  };
+
+  useEffect(() => {
+    const v = viewRef.current;
+    if (!v) return;
+    const ro = new ResizeObserver(() => fit(false));
+    ro.observe(v);
+    if (!full) return () => ro.disconnect();
+    const wheel = (e: WheelEvent) => {
+      if ((e.target as HTMLElement).closest?.('.campus-scroll')) return;
+      e.preventDefault();
+      const r = v.getBoundingClientRect();
+      if (e.ctrlKey || Math.abs(e.deltaY) >= Math.abs(e.deltaX))
+        zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016)));
+      else {
+        cam.current.x -= e.deltaX;
+        apply();
+      }
+    };
+    v.addEventListener('wheel', wheel, { passive: false });
+    return () => {
+      ro.disconnect();
+      v.removeEventListener('wheel', wheel);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [full]);
+
+  // ---------- simulation clock ----------
+  useEffect(() => {
+    if (paused) return;
+    const t = setInterval(() => {
+      engine.tick(Date.now());
+      setTick(n => n + 1);
+      if (follow) {
+        const a = engine.agents.find(q => q.id === follow);
+        if (a) {
+          const p = iso(a.x, a.y);
+          centerOn(p.X, p.Y - 20, undefined, 'follow');
+        }
+      }
+    }, tickMs);
+    return () => clearInterval(t);
+  }, [engine, follow, paused, centerOn]);
+
+  // preview: slow tour across zones
+  useEffect(() => {
+    if (full || !tour?.length || !html) return;
+    let i = 0;
+    const go = () => {
+      const z = ZONES[tour[i % tour.length]];
+      centerOn(z.c[0], z.c[1], 0.95, 'tour');
+      i++;
+    };
+    const first = setTimeout(go, 1200),
+      t = setInterval(go, 6500);
+    return () => {
+      clearTimeout(first);
+      clearInterval(t);
+    };
+  }, [full, tour, html, centerOn]);
+
+  // external selection (team cards, buttons) moves the camera; clicks on the map do not
+  const internalPick = useRef<string | null>(null);
+  useEffect(() => {
+    if (!selected || !html || !full) return;
+    if (internalPick.current === selected) {
+      internalPick.current = null;
+      return;
+    }
+    goAgent(selected, 1.2);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, html]);
+
+  // follow the selected route step
+  useEffect(() => {
+    if (!route || !full) return;
+    const step = route.steps[route.current];
+    if (step) goAgent(step.id, Math.max(cam.current.s, 0.85));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route?.current, route?.steps]);
+
+  // ---------- pointer: drag + pinch ----------
+  const onDown = (e: React.PointerEvent) => {
+    if (!full || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.current.size === 2) {
+      const [a, b] = [...ptrs.current.values()];
+      pinch.current = Math.hypot(a.x - b.x, a.y - b.y);
+    }
+    drag.current = { x: e.clientX, y: e.clientY, cx: cam.current.x, cy: cam.current.y, moved: false };
+  };
+  const onMove = (e: React.PointerEvent) => {
+    if (!ptrs.current.has(e.pointerId)) return;
+    ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.current.size >= 2 && pinch.current) {
+      const [a, b] = [...ptrs.current.values()],
+        d = Math.hypot(a.x - b.x, a.y - b.y),
+        r = viewRef.current!.getBoundingClientRect();
+      zoomAt((a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, d / pinch.current);
+      pinch.current = d;
+      if (drag.current) drag.current.moved = true;
+      return;
+    }
+    const dr = drag.current;
+    if (!dr) return;
+    const dx = e.clientX - dr.x,
+      dy = e.clientY - dr.y;
+    if (!dr.moved && Math.hypot(dx, dy) > 5) {
+      dr.moved = true;
+      viewRef.current?.setPointerCapture(e.pointerId);
+      setFollow(null);
+      setGrab(true);
+    }
+    if (dr.moved) {
+      cam.current.x = dr.cx + dx;
+      cam.current.y = dr.cy + dy;
+      apply();
+    }
+  };
+  const onUp = (e: React.PointerEvent) => {
+    ptrs.current.delete(e.pointerId);
+    if (ptrs.current.size < 2) pinch.current = null;
+    if (drag.current?.moved) {
+      justDragged.current = true;
+      setTimeout(() => {
+        justDragged.current = false;
+      }, 50);
+    }
+    drag.current = null;
+    setGrab(false);
+  };
+  const onMini = (e: React.PointerEvent<SVGSVGElement>) => {
+    e.stopPropagation();
+    const r = e.currentTarget.getBoundingClientRect();
+    setFollow(null);
+    centerOn(
+      (((e.clientX - r.left) / r.width) * MINI.w) / MINI.s,
+      (((e.clientY - r.top) / r.height) * MINI.h) / MINI.s,
+      Math.max(cam.current.s, 0.8)
+    );
+  };
+
+  // ---------- derived ----------
+  const occ = engine.occupied();
+  const rootCls = [
+    'campus',
+    full ? 'campus-full' : 'campus-preview',
+    night ? 'is-night' : '',
+    grab ? 'grabbing' : '',
+    occ.has('play:pingL') && occ.has('play:pingR') ? 'ball-on' : '',
+    occ.has('gym:bag') ? 'bag-on' : '',
+    ...[0, 1, 2].map(k => (occ.has('gym:tread' + k) ? 'belt' + k + '-on' : '')),
+    ...[0, 1, 2].map(k => (occ.has('play:arcade' + k) ? 'arc' + k + '-on' : ''))
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const inFilter = (id: string) => filter === 'all' || NAMES[id].group === filter;
+  const stats = { desk: 0, meet: 0, cafe: 0, fun: 0 };
+  for (const a of engine.agents)
+    if (!a.path.length) {
+      if (a.act === 'work') stats.desk++;
+      else if (a.act === 'meeting' || a.act === 'visit' || a.act === 'talk') stats.meet++;
+      else if (a.act === 'coffee') stats.cafe++;
+      else stats.fun++;
+    }
+  const seen: Record<string, number> = {};
+  const routePts = route
+    ? route.steps.map(s => {
+        const a = engine.agents.find(q => q.id === s.id),
+          p = a ? iso(a.x, a.y) : { X: 0, Y: 0 };
+        const n = (seen[s.id] = (seen[s.id] ?? -1) + 1); // the same person twice: fan the markers out
+        return [p.X + n * 22, p.Y - 22] as [number, number];
+      })
+    : [];
+  const sel = selected ? engine.agents.find(a => a.id === selected) : null;
+  const pick = (id: string) => {
+    if (justDragged.current) return;
+    internalPick.current = id;
+    onSelect?.(id);
+  };
+
+  return (
+    <div className={rootCls}>
+      <div
+        ref={viewRef}
+        className="campus-view"
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+        aria-label="NEXA kampüsü — izometrik ofis haritası"
+      >
+        <div ref={stageRef} className="campus-stage" style={{ width: SW, height: SH }}>
+          {html && <Scene html={html} />}
+          {html &&
+            engine.agents.map(a => (
+              <Sprite
+                key={a.id}
+                a={a}
+                engine={engine}
+                sel={selected === a.id}
+                onPick={() => pick(a.id)}
+                dim={!inFilter(a.id)}
+                mine={NAMES[a.id].group === 'gorkem'}
+                showTag={
+                  names ||
+                  (bigZoom && inFilter(a.id)) ||
+                  (NAMES[a.id].kind === 'human' && NAMES[a.id].group !== 'genel' && inFilter(a.id)) ||
+                  (filter !== 'all' && inFilter(a.id))
+                }
+              />
+            ))}
+          {route && routePts.length > 1 && (
+            <svg className="campus-route" width={SW} height={SH} aria-hidden="true">
+              <polyline
+                points={routePts.map(p => p.join(',')).join(' ')}
+                fill="none"
+                stroke={route.color || '#7cf2d0'}
+                strokeWidth="3"
+                className="route-dash"
+              />
+              {routePts.map((p, i) => (
+                <g key={i}>
+                  <circle
+                    cx={p[0]}
+                    cy={p[1] - 28}
+                    r={i === route.current ? 11 : 8}
+                    fill={i <= route.current ? route.color || '#7cf2d0' : '#10162e'}
+                    stroke={route.color || '#7cf2d0'}
+                    strokeWidth="2"
+                    className={i === route.current ? 'route-now' : ''}
+                  />
+                  <text
+                    x={p[0]}
+                    y={p[1] - 24}
+                    textAnchor="middle"
+                    fontSize="11"
+                    fontWeight="700"
+                    fill={i <= route.current ? '#06121a' : '#e8ebff'}
+                  >
+                    {i + 1}
+                  </text>
+                </g>
+              ))}
+            </svg>
+          )}
+          <div className="campus-night" />
+        </div>
+        {!html && <div className="campus-loading">Kampüs yükleniyor…</div>}
+
+        {full && engine.banner && (
+          <div className="campus-banner" role="status" style={{ borderColor: engine.banner.color }}>
+            <i style={{ background: engine.banner.color }} />
+            <b style={{ color: engine.banner.color }}>{engine.banner.title}</b>
+            <span>{engine.banner.text}</span>
+          </div>
+        )}
+
+        {full && (
+          <div className="campus-tools">
+            <button
+              type="button"
+              onClick={() => {
+                const v = vsize();
+                zoomAt(v.w / 2, v.h / 2, 1.3);
+              }}
+              aria-label="Yakınlaştır"
+            >
+              +
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const v = vsize();
+                zoomAt(v.w / 2, v.h / 2, 1 / 1.3);
+              }}
+              aria-label="Uzaklaştır"
+            >
+              −
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setFollow(null);
+                fit('ease');
+              }}
+              aria-label="Tüm kampüsü göster"
+            >
+              ⤢
+            </button>
+            <button
+              type="button"
+              onClick={() => setNames(n => !n)}
+              aria-pressed={names}
+              aria-label="İsim etiketleri"
+              className={names ? 'on' : ''}
+            >
+              Aa
+            </button>
+            <button
+              type="button"
+              onClick={() => setPaused(p => !p)}
+              aria-pressed={paused}
+              aria-label={paused ? 'Devam et' : 'Duraklat'}
+            >
+              {paused ? '▶' : '❚❚'}
+            </button>
+          </div>
+        )}
+
+        {full && (
+          <div className="campus-zones campus-scroll">
+            <span className="eyebrow">Bölgeye git</span>
+            {ZONES.map((z, i) => (
+              <button
+                type="button"
+                key={z.name}
+                onClick={() => {
+                  setFollow(null);
+                  centerOn(z.c[0], z.c[1], Math.max(0.9, Math.min(1.3, vsize().w / (z.w + 160))));
+                }}
+              >
+                <i style={{ background: z.color }} />
+                <span>{z.name}</span>
+                <small>{engine.agents.filter(a => zoneOf(a.x, a.y) === i).length || ''}</small>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {full && (
+          <div className="campus-feed" role="log" aria-label="Canlı akış">
+            <span className="eyebrow">
+              Canlı akış · {stats.desk} masada · {stats.meet} toplantıda · {stats.cafe} kafede
+            </span>
+            {engine.feed.slice(0, 4).map(f => (
+              <div key={f.id}>
+                <time>{f.time}</time> <b style={{ color: f.color }}>{f.who}</b> {f.text}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {full && (
+          <div className="campus-mini">
+            <svg
+              width={MINI.w}
+              height={MINI.h}
+              viewBox={`0 0 ${MINI.w} ${MINI.h}`}
+              onPointerDown={onMini}
+              role="img"
+              aria-label="Mini harita — tıklayınca oraya gider"
+            >
+              {MINI.zones.map((z, i) => (
+                <polygon
+                  key={i}
+                  points={z.pts.map(p => p.join(',')).join(' ')}
+                  fill={z.base ? '#121830' : z.color}
+                  fillOpacity={z.base ? 1 : 0.18}
+                  stroke={z.color}
+                  strokeOpacity={0.55}
+                  strokeWidth="0.8"
+                />
+              ))}
+              {engine.agents.map(a => {
+                const p = iso(a.x, a.y),
+                  m = NAMES[a.id];
+                return (
+                  <circle
+                    key={a.id}
+                    cx={p.X * MINI.s}
+                    cy={p.Y * MINI.s}
+                    r={a.id === 'gorkem' ? 3 : m.kind === 'human' ? 2.3 : 1.6}
+                    fill={m.color}
+                    opacity={inFilter(a.id) ? 1 : 0.2}
+                  />
+                );
+              })}
+              <rect
+                ref={miniRef}
+                x="0"
+                y="0"
+                width="10"
+                height="10"
+                fill="none"
+                stroke="#fff"
+                strokeWidth="1.2"
+                rx="2"
+              />
+            </svg>
+          </div>
+        )}
+
+        {full &&
+          sel &&
+          (() => {
+            const m = NAMES[sel.id],
+              human = m.kind === 'human',
+              live = m.mode === 'live',
+              zi = zoneOf(sel.x, sel.y);
+            const team = human
+              ? OWNED[sel.id] || []
+              : NAMES[m.owner] && m.owner !== sel.id && m.owner !== 'gorkem'
+                ? [m.owner]
+                : [];
+            return (
+              <aside className="campus-detail campus-scroll" aria-label="Detay">
+                <header>
+                  <div className="avatar" style={{ background: m.color }}>
+                    {m.name.charAt(0)}
+                  </div>
+                  <div>
+                    <h3 style={{ color: m.color }}>{m.name}</h3>
+                    <p>{m.role}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSelect?.(null);
+                      setFollow(null);
+                    }}
+                    aria-label="Kapat"
+                  >
+                    ×
+                  </button>
+                </header>
+                <span
+                  className="badge"
+                  style={{ color: live ? '#3ddc97' : '#9aa2c9', borderColor: live ? '#3ddc97' : '#9aa2c9' }}
+                >
+                  {live ? 'CANLI · yerel Yaver' : 'COMMIT · team.json'}
+                </span>
+                <div className="now">
+                  <small>Şu an · {zi >= 0 ? ZONES[zi].name : 'Koridor'}</small>
+                  <span>{engine.statusOf(sel)}</span>
+                </div>
+                {notesFor(sel.id).map((n, i) => (
+                  <p key={i} className="note">
+                    {n}
+                  </p>
+                ))}
+                {team.length > 0 && (
+                  <div className="chips">
+                    <small>{human ? 'Asistanı' : 'Sahibi'}</small>
+                    {team.map(id => (
+                      <button
+                        type="button"
+                        key={id}
+                        onClick={() => {
+                          onSelect?.(id);
+                          goAgent(id);
+                        }}
+                      >
+                        <i style={{ background: NAMES[id].color }} />
+                        {shortName(id)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div className="row">
+                  <button
+                    type="button"
+                    className={follow === sel.id ? 'primary' : ''}
+                    onClick={() => {
+                      const on = follow === sel.id;
+                      setFollow(on ? null : sel.id);
+                      if (!on) goAgent(sel.id);
+                    }}
+                  >
+                    {follow === sel.id ? 'Takibi bırak' : 'Takip et'}
+                  </button>
+                  <button type="button" onClick={() => goAgent(sel.id)}>
+                    Kamerayı götür
+                  </button>
+                </div>
+              </aside>
+            );
+          })()}
+      </div>
+    </div>
+  );
+}

@@ -1,7 +1,7 @@
 // Campus performance probe (production build): scene size, DOM size, scene insert time, frame times while
 // dragging the map and while idle, long tasks. Needs `npm run build && npx vite preview --port 5200` and Chrome.
 //
-//   node tools/screens/perf.mjs [--url http://localhost:5200/nexa-campus/] [--throttle 4] [--exp zoom|noanim|pause|both]
+//   node tools/screens/perf.mjs [--url http://localhost:5200/] [--throttle 4] [--exp zoom|noanim|pause|both]
 /* global document, requestAnimationFrame */ // used inside page.evaluate (runs in the browser)
 import { chromium } from 'playwright-core';
 import { readFileSync, statSync } from 'node:fs';
@@ -15,7 +15,7 @@ const args = Object.fromEntries(
     .filter(Boolean)
     .map(a => a.trim().split(/\s+/))
 );
-const base = args.url || 'http://localhost:5200/nexa-campus/';
+const base = args.url || 'http://localhost:5200/';
 const throttle = Number(args.throttle || 4);
 const scene = readFileSync('public/campus/scene.json');
 const out = {

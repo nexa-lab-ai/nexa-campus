@@ -1,13 +1,13 @@
 // Share and icon assets, generated from the real site so they never drift from it:
 //   public/og-image.png (1200x630, campus in photo mode + title), public/favicon-32.png,
 //   public/apple-touch-icon.png (180), public/icon-192.png, public/icon-512.png
-// Needs the dev server (default http://localhost:5199/nexa-campus/) and a local Chrome.
+// Needs the dev server (default http://localhost:5199/) and a local Chrome.
 //   node tools/screens/brand.mjs
 /* global document */ // used inside page.evaluate (runs in the browser)
 import { chromium } from 'playwright-core';
 import { readFileSync } from 'node:fs';
 
-const base = process.env.SHOOT_URL || 'http://localhost:5199/nexa-campus/';
+const base = process.env.SHOOT_URL || 'http://localhost:5199/';
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 });

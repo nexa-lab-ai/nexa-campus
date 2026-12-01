@@ -210,7 +210,7 @@ Ana JS artışının yaklaşık 6,3 kB'ı gece `main`'e giren başvuru değişik
   - `favicon-32`, `apple-touch-icon` (180), `icon-192` ve `icon-512` `favicon.svg`'den üretildi.
   - `tools/screens/brand.mjs` hepsini yeniden üretiyor.
 - **`404.html` (GitHub Pages):**
-  - Bilinen yollar hash'e yönleniyor: `/nexa-campus/ekip` → `#/ekip`, `/nexa-campus/lab/gozde` → `#/lab/gozde`, `/nexa-campus/basvur/stajyer` → `#/basvur/stajyer`.
+  - Bilinen yollar hash'e yönleniyor: `/nexa-campus/ekip` → `#/ekip`, `/nexa-campus/lab/gozde` → `#/lab/gozde`, `/nexa-campus/basvur/stajyer` → `#/basvur/stajyer`. (Özel alan adına geçince: `/ekip` → `/#/ekip`; eski `/nexa-campus/…` bağlantıları da köke yönleniyor.)
   - Bilinmeyen bir yolda Türkçe bir 404 sayfası açılıyor.
   - Hepsini test ettim; sayfa GitHub Pages'in davranışını taklit eden yönlendirmeyle açıldı.
 - **Uygulama içi 404:** bilinmeyen bir `#/...` artık sessizce ana sayfayı açmıyor, kısa bir 404 görünümü gösteriyor.
@@ -252,7 +252,7 @@ Kararlar verildi ve bu PR'da uygulandı:
 
 Olduğu gibi kalanlar: bilinmeyen `#/...` için 404, kamera elle yerleştirildikten sonra yeniden boyutlandırmada tüm görünüme dönmemesi, yağmur sıklığı (saatlerin yaklaşık altıda biri, Aralık–Ocak'ta kar), maskot adı Pırıl ve "Prototip & MVP → Araştırma lab" eşlemesi.
 
-Hatırlatma: og:url, og:image ve canonical `https://nexa-lab-ai.github.io/nexa-campus/`'a sabit. Özel alan adına geçilirse `index.html`'deki bu satırlar güncellenmeli.
+Hatırlatma (yapıldı): og:url, og:image ve canonical artık `https://nexacampus.tech/`'a sabit; site özel alan adının kökünden yayınlanıyor.
 
 ## Araçlar
 

@@ -1,5 +1,5 @@
 // Screenshots for reviews and reports: one desktop (1440x900) and one phone (390x844) shot per call.
-// Needs a running dev or preview server (default http://localhost:5199/nexa-campus/) and a local Chrome.
+// Needs a running dev or preview server (default http://localhost:5199/) and a local Chrome.
 //
 //   node tools/screens/shoot.mjs --name 01-gun-dongusu --path "#/lab" --at 2026-12-01T17:40 \
 //     --do "wait:3000" --do "click:.campus-tools button[aria-label='Fotoğraf modu']"
@@ -24,7 +24,7 @@ for (let i = 0; i < args.length; i++) {
   i++;
 }
 if (!opt.name) throw new Error('--name is required');
-const base = process.env.SHOOT_URL || 'http://localhost:5199/nexa-campus/';
+const base = process.env.SHOOT_URL || 'http://localhost:5199/';
 const query = [opt.at && 'at=' + encodeURIComponent(opt.at), opt.q].filter(Boolean).join('&');
 const url = base + (query ? '?' + query : '') + (opt.path || '');
 const out = opt.out || 'docs/night';

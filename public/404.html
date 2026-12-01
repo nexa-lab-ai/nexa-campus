@@ -7,18 +7,24 @@
     <meta name="theme-color" content="#06080f" />
     <title>NEXA · Sayfa bulunamadı</title>
     <script>
-      // The site uses hash routes (#/lab, #/ekip …). A link like /nexa-campus/ekip lands here on GitHub Pages:
-      // forward known sections to their hash route; anything else stays on this page.
+      // The site uses hash routes (#/lab, #/ekip …) and lives at the root of nexacampus.tech; it used to live
+      // under /nexa-campus/ on github.io. A link like /ekip or /nexa-campus/ekip lands here: forward known
+      // sections to their hash route, send the old /nexa-campus/ home to the root, keep anything else here.
+      var LEGACY = '/nexa-campus';
+      var path = location.pathname;
+      var legacy = path === LEGACY || path.indexOf(LEGACY + '/') === 0;
+      // a fork or preview still served as a github.io project page keeps its sub-path
+      var root = legacy && /\.github\.io$/.test(location.hostname) ? LEGACY + '/' : '/';
       (function () {
         var known = ['lab', 'ekip', 'basvur', 'iletisim'];
-        var parts = location.pathname.split('/').filter(Boolean);
+        var parts = (legacy ? path.slice(LEGACY.length) : path).split('/').filter(Boolean);
         for (var i = 0; i < parts.length; i++) {
           if (known.indexOf(parts[i]) >= 0) {
-            var base = '/' + parts.slice(0, i).join('/') + (i ? '/' : '');
-            location.replace(base + location.search + '#/' + parts.slice(i).join('/'));
+            location.replace(root + location.search + '#/' + parts.slice(i).join('/'));
             return;
           }
         }
+        if (legacy && root === '/' && !parts.length) location.replace('/' + location.search + location.hash);
       })();
     </script>
     <style>
@@ -87,8 +93,7 @@
       <a href="./#/basvur">Başvur</a>
     </main>
     <script>
-      // links relative to the site root, wherever the 404 was served
-      var root = location.pathname.indexOf('/nexa-campus/') === 0 ? '/nexa-campus/' : '/';
+      // links relative to the site root (root is set in the head script)
       document.querySelectorAll('a').forEach(function (a) {
         a.href = root + a.getAttribute('href').replace('./', '');
       });

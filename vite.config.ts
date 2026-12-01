@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// GitHub Pages serves the site under /nexa-campus/. Override with BASE=/ for a custom domain.
+// The site is served from the root of the nexacampus.tech custom domain. To build for a sub-path
+// (e.g. a project page at <user>.github.io/<repo>/), override it: BASE=/<repo>/ npm run build
 export default defineConfig({
-  base: process.env.BASE ?? '/nexa-campus/',
+  base: process.env.BASE ?? '/',
   plugins: [react()]
 });

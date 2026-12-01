@@ -354,6 +354,14 @@ section {
   background: radial-gradient(900px 500px at 50% 40%, #121838, #070a16);
 }
 
+.notfound {
+  min-height: 60vh;
+  padding-top: 96px;
+}
+.notfound h1 {
+  margin: 14px 0 12px;
+}
+
 /* NEXA home, wide screens: scroll story — the campus stays pinned and flies to each service's room */
 .story {
   display: grid;
@@ -1107,6 +1115,33 @@ section {
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+.profile-sprite {
+  margin-left: auto;
+  flex: none;
+  align-self: flex-start;
+  position: relative;
+  width: 44px;
+  height: 66px;
+  display: grid;
+  place-items: end center;
+}
+.profile-sprite::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 0;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 35%, transparent), transparent);
+}
+.profile-sprite svg {
+  position: relative;
+  transition: transform 0.25s;
+}
+.profile:hover .profile-sprite svg {
+  transform: translateY(-3px);
 }
 .profile-photo {
   width: 62px;

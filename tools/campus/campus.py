@@ -38,12 +38,28 @@ class Item:
         assert self.mxx >= self.mnx, ('empty extents', self.cx, self.cy, self.parts[0][:200])
         p = self.pad; L, T = math.floor(self.mnx - p), math.floor(self.mny - p - 10)
         Wd, Hd = math.ceil(self.mxx - L + p), math.ceil(self.mxy - T + p)
-        return (f'<svg width="{Wd}" height="{Hd}" viewBox="{L} {T} {Wd} {Hd}" aria-hidden="true" '
-                f'style="position: absolute; left: {L}px; top: {T}px; z-index: {self.z()}; pointer-events: none; overflow: visible">'
+        return (f'<svg width="{Wd}" height="{Hd}" viewBox="{L} {T} {Wd} {Hd}" style="left:{L}px;top:{T}px;z-index:{self.z()}">'
                 + "".join(self.parts) + '</svg>')
 
 ITEMS, FLOOR, WALLART, OBST, SPOTS = [], [], [], [], {}
 WINDOWS = []  # (x1, x2) of the skyline windows on the back wall, for the weather layer
+DEFS = {}  # svg -> id: repeated props (chairs, keyboards, monitors) drawn once and placed with <use>
+def symbolize(fn):
+    """Wrap a prop drawer: the isometric projection is a pure translation, so a prop drawn at (0, 0) and
+    moved by <use x y> looks exactly like one drawn in place. Extents of the current Item still grow."""
+    def place(svg, x, y):
+        if not svg: return ""
+        k = DEFS.setdefault(svg, f"p{len(DEFS)}")
+        return f'<use href="#{k}" x="{(x - y) * TW:.1f}" y="{(x + y) * TH:.1f}"></use>'
+    def wrapped(x, y, *a, **kw):
+        global CUR
+        real = fn(x, y, *a, **kw)  # keeps the Item extents right
+        saved, CUR = CUR, None
+        ref = fn(0, 0, *a, **kw)
+        CUR = saved
+        if isinstance(ref, tuple): return tuple(place(r, x, y) for r in ref)
+        return place(ref, x, y)
+    return wrapped
 
 def chunked(x, y, w, d, bias, draw, decor=(), cw=0.5):
     """Split a long object along x into depth-sorted chunks. draw(x1, x2) -> svg for that slice.
@@ -88,6 +104,13 @@ def screen_lines(x1, x2, y, z1, z2, col, n=3):
         o += line(a, b, col, 1.1, ' stroke-opacity="0.85"')
     return o
 def monitor(x, y, z, w, front, scr, kind="code", seat=None):
+    if not (front and kind == "chart") and not (front and seat):
+        return monitor_plain(x, y, z, w, front, scr)
+    return monitor_draw(x, y, z, w, front, scr, kind, seat)
+@symbolize
+def monitor_plain(x, y, z, w, front, scr):
+    return monitor_draw(x, y, z, w, front, scr)
+def monitor_draw(x, y, z, w, front, scr, kind="code", seat=None):
     o = box(x, y, w, 0.06, 20, "#1a1d29", scr if front else "#151824", "#0c0e16", z0=z + 4)
     if front:
         if kind == "chart":
@@ -100,6 +123,7 @@ def monitor(x, y, z, w, front, scr, kind="code", seat=None):
             o += screen_lines(x, x + w, y + 0.06, z + 6, z + 23, "#0b0f24")
     o += box(x + w / 2 - 0.04, y + 0.02, 0.08, 0.05, 4, "#2a2e3c", "#20232f", "#1a1d27", z0=z)
     return o
+@symbolize
 def keyboard(x, y, z):
     o = flat(x + 0.58, y - 0.02, 0.28, 0.22, z + 0.3, "#20243a") + box(x, y, 0.56, 0.17, 1.5, "#2a2e3c", "#1c1f2a", "#181a24", z0=z)
     m = P(x + 0.7, y + 0.09, z + 1)
@@ -148,6 +172,7 @@ def floor_lamp(x, y):
         it.add(f'<ellipse class="yhq-lampglow" cx="{X:.1f}" cy="{Y+22:.1f}" rx="30" ry="16" fill="#ffd98a" opacity="{{{{lampGlow}}}}"></ellipse>')
     obst(x - 0.15, y - 0.15, x + 0.15, y + 0.15)
 
+@symbolize
 def office_chair(x, y, back_side, color="#24262e"):
     cx, cy = x + 0.22, y + 0.21
     lower = ""
@@ -573,12 +598,15 @@ def research_lab(x1, y1, x2, y2, left_door=True):
         rx = x1 + 0.5 + k * 0.9
         with Item(rx + 0.35, y1 + 0.75) as it:
             it.add(box(rx, y1 + 0.4, 0.7, 0.7, 92, "#1b1e28", "#12141c", "#0e1016"))
+            leds = {1: [], 2: [], 3: []}
             for r in range(14):
                 hh = 8 + r * 6
                 for c in range(4):
                     X, Y = P(rx + 0.1 + c * 0.14, y1 + 1.1, hh)
                     col = random.choice(["#4fe0c8", "#4cbcff", "#86e886", "#ffb547", "#4fe0c8"])
-                    it.add(f'<rect class="yhq-led{random.randint(1,3)}" x="{X:.1f}" y="{Y:.1f}" width="2.2" height="1.6" fill="{col}"></rect>')
+                    leds[random.randint(1, 3)].append(f'<rect x="{X:.1f}" y="{Y:.1f}" width="2.2" height="1.6" fill="{col}"></rect>')
+            for k2, rects in leds.items():
+                it.add(f'<g class="yhq-led{k2}">' + "".join(rects) + '</g>')
         obst(rx, y1 + 0.4, rx + 0.7, y1 + 1.1)
         spot(f"lab:rack{k}", (rx + 0.35, y1 + 1.75), None, None, "lab", "lab")
     # GPU rig
@@ -597,7 +625,7 @@ def research_lab(x1, y1, x2, y2, left_door=True):
     wx, wy = x2 - 1.2, y1 + 3.5
     with Item(wx, wy + 1.0, bias=-2) as it:
         it.add(plane_x(wx, wy, wy + 2.2, 20, 74, "#eef0f6", ' stroke="#9aa1b8" stroke-width="2"'))
-        for r, txt in enumerate(["∇L = ∂L/∂θ", "softmax(QKᵀ/√d)V", "WER ↓ 23.4%", "lr = 3e-4"]):
+        for r, txt in enumerate(["∇L = ∂L/∂θ", "softmax(QKᵀ/√d)V", "Deney notları", "lr = 3e-4"]):
             X, Y = P(wx, wy + 2.0, 64 - r * 11)
             it.add(f'<text transform="matrix(1,-0.5,0,1,{X:.1f},{Y:.1f})" font-family="Inter, sans-serif" font-size="7" fill="{["#2a3a6a", "#b24a3a", "#2f8a4a", "#2a3a6a"][r]}">{txt}</text>')
         for xx in (wy + 0.2, wy + 2.0):
@@ -1130,7 +1158,8 @@ for o in OBST:
 print("big", len(bigl))
 out = {
     "stage": [STAGE_W, STAGE_H], "origin": [OX, OY],
-    "floor": f'<svg width="{STAGE_W}" height="{STAGE_H}" viewBox="0 0 {STAGE_W} {STAGE_H}" aria-hidden="true" style="position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none">' + "".join(WALLART) + "".join(FLOOR) + "</svg>",
+    "floor": f'<svg width="{STAGE_W}" height="{STAGE_H}" viewBox="0 0 {STAGE_W} {STAGE_H}" style="left:0;top:0;z-index:0">'
+             + "<defs>" + "".join(f'<g id="{k}">{v}</g>' for v, k in DEFS.items()) + "</defs>" + "".join(WALLART) + "".join(FLOOR) + "</svg>",
     "items": [it.svg() for it in sorted(ITEMS, key=lambda i: i.z())],
     "obst": OBST, "big": bigl, "spots": SPOTS, "roster": ROSTER, "home": SEAT_AGENT, "look": LOOK, "windows": WINDOWS,
 }

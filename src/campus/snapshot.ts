@@ -53,8 +53,9 @@ export async function snapshotPng(stage: HTMLElement, w: number, h: number, cam:
   for (const el of Array.from(stage.querySelectorAll<HTMLElement>(':scope > .sprite, :scope > .mascot'))) {
     const svg = el.querySelector('svg');
     if (!svg) continue;
-    const l = num(el.style.left),
-      t = num(el.style.top);
+    const m = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(el.style.transform) || [];
+    const l = num(m[1] || el.style.left),
+      t = num(m[2] || el.style.top);
     if (!visible(l, t, 30, 50)) continue;
     layers.push({ z: num(el.style.zIndex), svg: nested(svg, l, t, num(el.style.opacity || '1') || 1) });
   }

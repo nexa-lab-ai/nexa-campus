@@ -78,6 +78,9 @@ def transform(html):
         return tag
     out = re.sub(r"<[^<>]+>", fix, html)
     assert "{{" not in out, out[out.index("{{") - 200: out.index("{{") + 100]
+    # smaller file, same drawing: empty shapes self-close (valid inside <svg>), 12.0 -> 12
+    out = re.sub(r"<(polygon|line|rect|circle|ellipse|path|use)((?:\s[^<>]*?)?)></\1>", r"<\1\2/>", out)
+    out = re.sub(r"(?<=\d)\.0(?!\d)", "", out)
     return out
 
 

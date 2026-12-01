@@ -32,6 +32,11 @@
   position: absolute;
   inset: 0;
 }
+.campus-scene > svg {
+  position: absolute;
+  pointer-events: none;
+  overflow: visible;
+}
 .campus {
   --sky: #8fbaf0;
   --dark: 0;
@@ -372,10 +377,10 @@
 }
 
 .yhq-glow {
-  animation: yhqPulse 2.4s ease-in-out infinite;
+  animation: yhqPulse 2.4s steps(6) infinite;
 }
 .yhq-steam {
-  animation: yhqSteam 2s ease-out infinite;
+  animation: yhqSteam 2s steps(6) infinite;
 }
 .yhq-led {
   animation: yhqBlink 1.6s steps(2) infinite;
@@ -384,13 +389,13 @@
   animation: yhqBlink 0.9s steps(2) infinite;
 }
 .yhq-led2 {
-  animation: yhqBlinkB 1.3s ease-in-out infinite;
+  animation: yhqBlinkB 1.3s steps(3) infinite;
 }
 .yhq-led3 {
   animation: yhqBlink 2.2s steps(2) infinite 0.4s;
 }
 .yhq-bar {
-  animation: yhqBar 2.8s ease-in-out infinite;
+  animation: yhqBar 2.8s steps(4) infinite;
 }
 .yhq-neon {
   animation: yhqNeon 7s linear infinite;
@@ -423,7 +428,10 @@
   animation-delay: -4s;
 }
 .c-steam {
-  animation: ambSteam 2.8s ease-out infinite;
+  animation: ambSteam 2.8s steps(7) infinite;
+}
+.c-code.on line {
+  animation: ambCode 2.4s steps(8) infinite;
 }
 [data-s] line:nth-child(2) {
   animation-delay: -0.8s !important;
@@ -467,9 +475,23 @@
     transform: translateY(-4px);
   }
 }
-/* dragging the map pauses scene animations so panning stays smooth */
-.campus.grabbing .campus-stage * {
+/* performance
+   - dragging the map, an off-screen campus or a background tab pause the scene animations
+   - items outside the view (class "off", set by cull() in Campus.tsx) do not animate at all
+   - zoomed out (no .lod-near), details too small to see stand still: steam, chart bars, neon flicker, plants, code */
+.campus.grabbing .campus-stage *,
+.campus.asleep * {
   animation-play-state: paused !important;
+}
+.campus-scene > svg.off * {
+  animation: none !important;
+}
+.campus:not(.lod-near) :is(.yhq-bar, .yhq-neon, .yhq-glow, .c-sway, .c-code line, .yhq-led3) {
+  animation: none;
+}
+.campus:not(.lod-near) :is(.yhq-steam, .c-steam) {
+  animation: none;
+  opacity: 0;
 }
 
 /* Pırıl, the robot vacuum mascot */
@@ -478,9 +500,9 @@
   width: 26px;
   height: 18px;
   pointer-events: none;
-  transition:
-    left 0.9s linear,
-    top 0.9s linear;
+  left: 0;
+  top: 0;
+  transition: transform 0.9s linear;
 }
 .mascot svg {
   display: block;
@@ -655,9 +677,11 @@
   border: 0;
   background: none;
   cursor: pointer;
+  /* positioned with transform (set inline) so walking is a compositor-only transition, no layout per frame */
+  left: 0;
+  top: 0;
   transition:
-    left 0.9s linear,
-    top 0.9s linear,
+    transform 0.9s linear,
     opacity 0.3s;
 }
 .campus-preview .sprite {
@@ -710,6 +734,157 @@
 }
 .dots i:nth-child(3) {
   animation-delay: 0.3s;
+}
+/* Yaver's task planes */
+.plane-trails {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2940;
+  pointer-events: none;
+}
+.plane-trails path {
+  fill: none;
+  stroke: #b3a6ff;
+  stroke-width: 1.6;
+  stroke-dasharray: 5 7;
+  opacity: 0;
+  animation: planeTrail 2s ease-out forwards;
+}
+.plane {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2950;
+  pointer-events: none;
+  offset-rotate: auto;
+  offset-anchor: 50% 50%;
+  offset-distance: 0%;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
+  animation: planeFly 2s cubic-bezier(0.35, 0, 0.45, 1) forwards;
+}
+.plane svg {
+  display: block;
+}
+@keyframes planeFly {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+@keyframes planeTrail {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.photo-mode .plane-trails {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .plane,
+  .plane-trails {
+    display: none;
+  }
+}
+
+/* speech bubbles over characters (arrivals, ideas) */
+.sprite-bubble {
+  position: absolute;
+  left: 20px;
+  bottom: 34px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 22px;
+  border-radius: 11px 11px 11px 3px;
+  background: #f4f6ff;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  font-size: 13px;
+  line-height: 1;
+  transform-origin: 0 100%;
+  animation: bubblePop 4.2s ease-out both;
+}
+.photo-mode .sprite-bubble {
+  display: grid;
+}
+@keyframes bubblePop {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  8%,
+  85% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-6px) scale(0.9);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sprite-bubble {
+    opacity: 1;
+  }
+}
+/* highlight after "Kampüste gör" / a card pick: spotlight ring + bouncing arrow for ~5 s */
+.sprite-spot {
+  position: absolute;
+  left: -16px;
+  bottom: -11px;
+  width: 60px;
+  height: 26px;
+  border-radius: 50%;
+  border: 3px solid;
+  box-shadow: 0 0 18px currentColor;
+  animation: flashRing 0.9s ease-in-out infinite;
+}
+.sprite-arrow {
+  position: absolute;
+  left: 50%;
+  bottom: 70px;
+  transform: translateX(-50%);
+  font-size: 18px;
+  line-height: 1;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.8);
+  animation: flashArrow 0.8s ease-in-out infinite;
+}
+@keyframes flashRing {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+@keyframes flashArrow {
+  0%,
+  100% {
+    transform: translate(-50%, 0);
+  }
+  50% {
+    transform: translate(-50%, -7px);
+  }
 }
 .sprite-ring {
   position: absolute;

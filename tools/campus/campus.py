@@ -625,7 +625,7 @@ def research_lab(x1, y1, x2, y2, left_door=True):
     wx, wy = x2 - 1.2, y1 + 3.5
     with Item(wx, wy + 1.0, bias=-2) as it:
         it.add(plane_x(wx, wy, wy + 2.2, 20, 74, "#eef0f6", ' stroke="#9aa1b8" stroke-width="2"'))
-        for r, txt in enumerate(["∇L = ∂L/∂θ", "softmax(QKᵀ/√d)V", "WER ↓ 23.4%", "lr = 3e-4"]):
+        for r, txt in enumerate(["∇L = ∂L/∂θ", "softmax(QKᵀ/√d)V", "Deney notları", "lr = 3e-4"]):
             X, Y = P(wx, wy + 2.0, 64 - r * 11)
             it.add(f'<text transform="matrix(1,-0.5,0,1,{X:.1f},{Y:.1f})" font-family="Inter, sans-serif" font-size="7" fill="{["#2a3a6a", "#b24a3a", "#2f8a4a", "#2a3a6a"][r]}">{txt}</text>')
         for xx in (wy + 0.2, wy + 2.0):

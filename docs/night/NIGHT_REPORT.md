@@ -3,30 +3,30 @@
 Dal: `night/2026-12-01` · Kuyruktaki 12 görevin hepsi yapıldı, atlanan görev yok.
 
 - Her görev ayrı commit olarak gitti. Kontroller her commit'ten önce geçti: typecheck, lint, format:check, build, kampüse dokunulduysa test:routes (`unreachable 0 · through-furniture 0 · blocked entries 0`).
-- Ben `main`'e push ya da merge yapmadım. Gece `main`'e giren başvuru değişikliğini (`d172c8c`) PR çakışmasın diye bu dala merge ettim (`72f5b99`). Merge temiz geçti ve kontroller yeşil.
+- Ben `main`'e push ya da merge yapmadım. Gece `main`'e giren başvuru değişikliği (`d172c8c`) ile PR çakışmasın diye dal, ekran görüntüleri geçmişten çıkarılırken güncel `main`'in üstüne yeniden kuruldu; merge commit'i yok, kontroller yeşil.
 
 > **Not:** 1–8. görevler, 00:24'te senin açıp merge ettiğin **PR #2** ile zaten `main`'de (head `fc7b794`, merge `d2d3e19`). "Deploy site" yeşil bitti, yani bu görevler canlıda. Bu gecenin PR'ı (#3) yalnızca kalan 9–12. görevleri ve bu raporu içeriyor.
 
 ## Özet tablo
 
-| #   | Görev                            | Commit    | Ekran görüntüsü                                                                                                   |
-| --- | -------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------- |
-| —   | Ekran görüntüsü aracı            | `d03115f` | —                                                                                                                 |
-| 1   | Gerçek zamanlı gün döngüsü       | `ff1c21f` | [1440](01-gun-dongusu-1440.png) · [390](01-gun-dongusu-390.png)                                                   |
-| 2   | Ortam canlılığı                  | `57699b1` | [1440](02-ortam-canliligi-1440.png) · [390](02-ortam-canliligi-390.png)                                           |
-| 3   | Oda kartları                     | `a3a84a9` | [1440](03-oda-kartlari-1440.png) · [390](03-oda-kartlari-390.png)                                                 |
-| 4   | Fotoğraf modu                    | `dd999ca` | [1440](04-fotograf-modu-1440.png) · [390](04-fotograf-modu-390.png)                                               |
-| 5   | Kaydırmalı anlatım               | `82e8abd` | [1440](05-kaydirmali-anlatim-1440.png) · [390](05-kaydirmali-anlatim-390.png)                                     |
-| 6   | Haftalık ritim                   | `25c223a` | [1440](06-haftalik-ritim-1440.png) · [390](06-haftalik-ritim-390.png)                                             |
-| 7   | Aralık teması                    | `03fc870` | [1440](07-aralik-temasi-1440.png) · [390](07-aralik-temasi-390.png)                                               |
-| 8   | Klavye ile kampüs                | `fc7b794` | [1440](08-klavye-1440.png) · [390](08-klavye-390.png)                                                             |
-| 9   | Ekip sayfası cilası              | `8173ab6` | [1440](09-ekip-sayfasi-1440.png) · [390](09-ekip-sayfasi-390.png) · vurgu: [1440](09-ekip-sayfasi-vurgu-1440.png) |
-| 10  | Performans turu                  | `bf67369` | [1440](10-performans-1440.png) · [390](10-performans-390.png)                                                     |
-| 11  | SEO ve paylaşım                  | `ef6f412` | [1440](11-seo-404-1440.png) · [390](11-seo-404-390.png) · [og-image](../../public/og-image.png)                   |
-| 12a | Serbest: konuşma baloncukları    | `4ce29b1` | [1440](12a-baloncuklar-1440.png) · [390](12a-baloncuklar-390.png)                                                 |
-| 12b | Serbest: Yaver'in görev uçakları | `222ad2a` | [1440](12b-gorev-ucaklari-1440.png) · [390](12b-gorev-ucaklari-390.png)                                           |
+| #   | Görev                            | Commit    |
+| --- | -------------------------------- | --------- |
+| —   | Ekran görüntüsü aracı            | `d03115f` |
+| 1   | Gerçek zamanlı gün döngüsü       | `ff1c21f` |
+| 2   | Ortam canlılığı                  | `57699b1` |
+| 3   | Oda kartları                     | `a3a84a9` |
+| 4   | Fotoğraf modu                    | `dd999ca` |
+| 5   | Kaydırmalı anlatım               | `82e8abd` |
+| 6   | Haftalık ritim                   | `25c223a` |
+| 7   | Aralık teması                    | `03fc870` |
+| 8   | Klavye ile kampüs                | `fc7b794` |
+| 9   | Ekip sayfası cilası              | `ccb118c` |
+| 10  | Performans turu                  | `228224a` |
+| 11  | SEO ve paylaşım                  | `27d8abb` |
+| 12a | Serbest: konuşma baloncukları    | `bffe0fe` |
+| 12b | Serbest: Yaver'in görev uçakları | `eaca3fa` |
 
-Ekran görüntüleri her görev için iki boyutta alındı: `NN-ad-1440.png` (1440x900) ve `NN-ad-390.png` (390x844). Hepsini yeniden üretmek için `tools/screens/shoot.mjs` yeterli. `?at=` ile saat, `?weather=` ile hava sabitlenebilir.
+Ekran görüntüleri her görev için iki boyutta alındı (1440x900 ve 390x844). Depoyu şişirmesin diye repoya konmadı; 1440 boyutundakiler PR #3'ün yorumunda. Hepsini yeniden üretmek için `tools/screens/shoot.mjs` yeterli. `?at=` ile saat, `?weather=` ile hava sabitlenebilir.
 
 ## Görevler
 
@@ -241,19 +241,18 @@ Bu ikisini seçtim. İkisi de simülasyonun zaten ürettiği veriyi görünür k
 - **Hareket azaltma tercihi:** açıkken animasyonlar, sinematik tur, yağmur damlası hareketi ve uçaklar kapalı.
 - **Erişilebilirlik:** yeni düğmeler klavyeyle kullanılabiliyor ve `aria-label` taşıyor. Rozetler ve çipler koyu zemin üstünde açık renk.
 
-## Sabah senin karar vermen gerekenler
+## Sabah kararları
 
-1. **Haftalık ritim çelişkisi:** NEXA LAB sayfasındaki "Haftalık ritim" bölümü (`src/content/site.ts` → `RHYTHM`) hâlâ "Pazartesi · Görev dağıtımı" diyor. Kampüs ve yeni başvuru metni (`program.ts`) ise Cuma ödevlendirme, Pazar sunum diyor. Metne dokunmadım; `RHYTHM` güncellensin mi?
-2. **Paylaşım adresleri:** og:url, og:image ve canonical `https://nexa-lab-ai.github.io/nexa-campus/`'a sabit. Özel alan adına geçersen `index.html`'deki bu satırların güncellenmesi gerekecek.
-3. **"Prototip & MVP" eşlemesi:** kaydırmalı anlatımda bu hizmeti Araştırma lab'e bağladım. Başka bir oda mı olsun?
-4. **Ekran görüntüleri depoda:** `docs/night/*.png` toplam yaklaşık 11 MB. PR incelendikten sonra silinsin mi, depoda mı kalsın?
-5. **Tahtadaki rakam:** Araştırma lab beyaz tahtasında eskiden beri "WER ↓ 23.4%" yazıyor; bu gece eklemedim, ama doğrulanmamış bir rakam gibi duruyor. Kalsın mı?
-6. **Davranış değişiklikleri:**
-   - Bilinmeyen bir `#/...` artık ana sayfa yerine 404 gösteriyor.
-   - Kamera elle yerleştirildikten sonra pencere boyutu değişince tüm görünüme dönmüyor.
-     İkisi de istenen davranış mı?
-7. **Hava ve maskot ayarı:** yağmur saatlerin yaklaşık altıda birinde, Aralık–Ocak'ta kar yağıyor. Sıklık uygun mu? Maskotun adı Pırıl olarak kalsın mı?
-8. **Depo kökündeki zip:** `nexa-basvuru-yollari.zip` depo kökünde, izlenmeyen bir dosya olarak duruyor; gece boyunca hiçbir commit'e girmedi. Silinsin mi?
+Kararlar verildi ve bu PR'da uygulandı:
+
+1. **Haftalık ritim:** NEXA LAB sayfasındaki "Haftalık ritim" artık ayrı bir kopya değil; `RHYTHM`, `src/content/program.ts` içindeki `PROGRAM.week`'ten geliyor (Cuma ödevlendirme, Cuma – Pazar feedback, Pazar sunum, Pazar – Cuma çalışma). Eski "Pazartesi · Görev dağıtımı" metni kalmadı.
+2. **Tahtadaki rakam:** Araştırma lab beyaz tahtasındaki "WER ↓ 23.4%" kaldırıldı, yerine "Deney notları" yazıyor.
+3. **Ekran görüntüleri:** depodan ve bu dalın geçmişinden çıkarıldı; önemli olanlar PR #3'ün yorumunda. PR #2 ile `main`'e girmiş olan 01–08 görselleri bu PR ile çalışma ağacından siliniyor; `main`'in geçmişinde kalıyorlar, çünkü `main` yeniden yazılmadı.
+4. **Depo kökündeki zip:** `nexa-basvuru-yollari.zip` silindi (hiçbir commit'e girmemişti).
+
+Olduğu gibi kalanlar: bilinmeyen `#/...` için 404, kamera elle yerleştirildikten sonra yeniden boyutlandırmada tüm görünüme dönmemesi, yağmur sıklığı (saatlerin yaklaşık altıda biri, Aralık–Ocak'ta kar), maskot adı Pırıl ve "Prototip & MVP → Araştırma lab" eşlemesi.
+
+Hatırlatma: og:url, og:image ve canonical `https://nexa-lab-ai.github.io/nexa-campus/`'a sabit. Özel alan adına geçilirse `index.html`'deki bu satırlar güncellenmeli.
 
 ## Araçlar
 

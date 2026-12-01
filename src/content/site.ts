@@ -53,8 +53,16 @@ export const PRODUCTS: { name: string; text?: string; url?: string; color: strin
   { name: 'FindTheBest', color: '#9d8cff' }
 ];
 
-// Haftalık ritim tek kaynaktan gelir: başvuru sayfasındaki program takvimi (PROGRAM.week).
-export const RHYTHM = PROGRAM.week;
+// Haftalık ritim: program takvimi tek kaynaktan (PROGRAM.week) + kampüsün nasıl güncellendiği.
+// Son kart programın parçası değil, bu yüzden başvuru sayfasındaki takvimde görünmez.
+export const RHYTHM = [
+  ...PROGRAM.week,
+  {
+    day: 'Her commit',
+    title: 'Kampüs güncellenir',
+    text: "Ekip sayfası ve ajan notları team.json'dan gelir; commit'le, site yenilenir."
+  }
+];
 
 // Kampüste örnek görev akışları (rota görselleştirmesi). Gerçek görev değil, nasıl aktığını gösterir.
 export const MISSIONS = [

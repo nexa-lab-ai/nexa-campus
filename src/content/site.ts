@@ -1,4 +1,6 @@
 // NEXA sayfasının içeriği. Metinleri buradan düzenle.
+import { PROGRAM } from './program';
+
 export const CONTACT = {
   github: 'https://github.com/nexa-lab-ai',
   email: 'nexacommunity0@gmail.com' // işbirliği ve sponsorluk
@@ -51,24 +53,8 @@ export const PRODUCTS: { name: string; text?: string; url?: string; color: strin
   { name: 'FindTheBest', color: '#9d8cff' }
 ];
 
-export const RHYTHM = [
-  {
-    day: 'Pazartesi',
-    title: 'Görev dağıtımı',
-    text: 'Haftanın işleri repodaki haftalık klasöre düşer; Yaver herkesin masasına dağıtır.'
-  },
-  {
-    day: 'Hafta içi',
-    title: 'Üretim',
-    text: 'Ekip ve ajanlar kendi odalarında çalışır; takıldığında toplantı odaları açık.'
-  },
-  { day: 'Haftalık toplantı', title: 'Sunum', text: 'Herkes o hafta yaptığı projeyi ekibe sunar, geri bildirim alır.' },
-  {
-    day: 'Her commit',
-    title: 'Kampüs güncellenir',
-    text: "Ekip sayfası ve ajan notları team.json'dan gelir; commit'le, site yenilenir."
-  }
-];
+// Haftalık ritim tek kaynaktan gelir: başvuru sayfasındaki program takvimi (PROGRAM.week).
+export const RHYTHM = PROGRAM.week;
 
 // Kampüste örnek görev akışları (rota görselleştirmesi). Gerçek görev değil, nasıl aktığını gösterir.
 export const MISSIONS = [

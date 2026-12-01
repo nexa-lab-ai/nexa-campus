@@ -1,5 +1,7 @@
 # NEXA Campus
 
+**Site: [nexacampus.tech](https://nexacampus.tech/)** · Ekip: [nexacampus.tech/#/ekip](https://nexacampus.tech/#/ekip) · Kampüs: [nexacampus.tech/#/lab](https://nexacampus.tech/#/lab)
+
 NEXA'nın web sitesi ve içine gömülü canlı ofis. İki sekme var:
 
 - **NEXA** — şirket: ne yaptığımız, süreç, ürünler, sponsorluk. Sağdaki pencerede kampüs canlı döner.
@@ -7,13 +9,18 @@ NEXA'nın web sitesi ve içine gömülü canlı ofis. İki sekme var:
 
 Site statik; API ya da sunucu yok. İçerik repodaki dosyalardan gelir, **commit = güncelleme**.
 
+| NEXA                                       | NEXA LAB · canlı kampüs                               | Ekip                                   |
+| ------------------------------------------ | ----------------------------------------------------- | -------------------------------------- |
+| ![NEXA ana sayfası](docs/readme/nexa.jpg)  | ![NEXA LAB izometrik kampüs](docs/readme/lab.jpg)     | ![Ekip sayfası](docs/readme/ekip.jpg)  |
+| İşine özel uygulama, otomasyon ve AI ajanı | Ekip ve ajanlar aynı ofiste; gerçek zamanlı gün akışı | Kurucu, ekip, stajyerler ve fellow'lar |
+
 ## Çalıştırma
 
 Gereksinimler: Node 22+ (`.nvmrc`), kampüsü yeniden üretmek için Python 3.
 
 ```bash
 npm ci
-npm run dev          # http://localhost:5173/nexa-campus/
+npm run dev          # http://localhost:5173/
 ```
 
 | Komut                 | Ne yapar                                                          |
@@ -29,7 +36,8 @@ npm run dev          # http://localhost:5173/nexa-campus/
 
 PR'larda `.github/workflows/ci.yml` typecheck → lint → build → test:routes çalıştırır.
 `main`'e push'lanınca `.github/workflows/deploy.yml` siteyi GitHub Pages'e yayınlar
-(Settings → Pages → Source: **GitHub Actions**). Özel alan adı kullanacaksan `BASE=/ npm run build`.
+(Settings → Pages → Source: **GitHub Actions**). Site [nexacampus.tech](https://nexacampus.tech/) alan adının kökünden
+yayınlanır (`public/CNAME`); bir alt yoldan yayınlamak gerekirse `BASE=/alt-yol/ npm run build`.
 
 Katkı akışı, commit formatı ve kampüs değişiklik adımları için: [CONTRIBUTING.md](CONTRIBUTING.md).
 

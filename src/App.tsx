@@ -5,14 +5,17 @@ import LabPage from './pages/LabPage';
 import TeamPage from './pages/TeamPage';
 import ApplyPage from './pages/ApplyPage';
 import ContactPage from './pages/ContactPage';
+import AssessmentPage from './pages/AssessmentPage';
 import FormModal from './components/FormModal';
 import FormLink from './components/FormLink';
 import { CONTACT } from './content/site';
 
-type Tab = 'nexa' | 'lab' | 'ekip' | 'basvur' | 'iletisim' | 'yok';
+type Tab = 'nexa' | 'lab' | 'ekip' | 'basvur' | 'iletisim' | 'test' | 'yok';
 const tabFromHash = (): Tab => {
-  const seg = location.hash.startsWith('#/') ? location.hash.slice(2).split(/[/?]/)[0] : '';
+  const [seg, sub] = location.hash.startsWith('#/') ? location.hash.slice(2).split(/[/?]/) : [''];
   if (!seg) return 'nexa';
+  // #/test/fellow and #/test/stajyer: the assessment, linked only from the e-mail sent to applicants.
+  if (seg === 'test') return sub === 'fellow' || sub === 'stajyer' ? 'test' : 'yok';
   return seg === 'lab' || seg === 'ekip' || seg === 'basvur' || seg === 'iletisim' ? seg : 'yok';
 };
 
@@ -38,10 +41,20 @@ export default function App() {
             ? 'NEXA · Başvuru'
             : tab === 'iletisim'
               ? 'NEXA · İletişim'
-              : tab === 'yok'
-                ? 'NEXA · Sayfa bulunamadı'
-                : 'NEXA · Özel uygulama ve otomasyon';
+              : tab === 'test'
+                ? 'NEXA · Değerlendirme'
+                : tab === 'yok'
+                  ? 'NEXA · Sayfa bulunamadı'
+                  : 'NEXA · Özel uygulama ve otomasyon';
   }, [tab]);
+
+  // The test runs without the site's menu and footer: nothing to wander off to, no links to it anywhere.
+  if (tab === 'test')
+    return (
+      <div className="site tab-test">
+        <AssessmentPage key={hash} track={hash.startsWith('#/test/stajyer') ? 'stajyer' : 'fellow'} />
+      </div>
+    );
 
   return (
     <div className={'site tab-' + tab}>

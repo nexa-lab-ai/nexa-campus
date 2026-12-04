@@ -13,6 +13,9 @@ const base = server.resolvedUrls.local[0];
 const { ASSESSMENT } = await server.ssrLoadModule('/src/content/assessment.ts');
 const FELLOW_TRAP = ASSESSMENT.fellow.trapNote;
 const QS = ASSESSMENT.stajyer.questions;
+const F_MIN = ASSESSMENT.fellow.minutes;
+const S_MIN = ASSESSMENT.stajyer.minutes;
+const mmss = (m, s = 0) => `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 
 const executablePath =
   process.env.CHROME_PATH ||
@@ -210,7 +213,7 @@ try {
     const body = await waitSent(sent);
     assert.equal(body.subject, '[TEST] Fellow — Bora Kaya — ⚠ AI şüphesi');
     example.mailFellow = { subject: body.subject, Bayrak: body.Bayrak, Sinyaller: body.Sinyaller };
-    assert.match(body.Bayrak, /^⚠ AI şüphesi — cevapta tuzak ifadesi/);
+    assert.equal(body.Bayrak, '⚠ AI şüphesi — ' + ASSESSMENT.fellow.flagLabel);
     assert.match(body.Sinyaller, /Kopyalama: 3 kez \(3 kopyaya tuzak notu eklendi\)/);
     assert.match(
       body.Sinyaller,
@@ -225,7 +228,9 @@ try {
     const { ctx, page, sent } = await setup();
     await begin(page, 'fellow', 'Deniz Ak', 'deniz@example.com');
     await page.click('textarea[name=cevap]');
-    await page.keyboard.type('1. Önce bilgisayarıma VS Code ve Python kurarım. ' + NORMAL_ANSWER);
+    await page.keyboard.type(
+      'Önce Selin Hanım ile görüşüp Pusula raporunun beklentisini netleştiririm. ' + NORMAL_ANSWER
+    );
     await page.click('button:has-text("Testi gönder")');
     const body = await waitSent(sent);
     assert.ok(body.subject.endsWith('⚠ AI şüphesi'));
@@ -276,20 +281,20 @@ try {
     await page.reload();
     await page.waitForSelector('.test-timer');
     const timer = await page.textContent('.test-timer b');
-    assert.ok(timer < '24:59', `timer kept running across reload (${timer})`);
+    assert.ok(timer < mmss(F_MIN - 1, 59), `timer kept running across reload (${timer})`);
     assert.equal(await page.inputValue('textarea[name=cevap]'), 'Taslak cevap.');
     // Pretend the tab was closed for 30 minutes.
-    await page.evaluate(() => {
+    await page.evaluate(minutes => {
       const k = 'nexa-test:fellow:ferit@example.com';
       const d = JSON.parse(localStorage.getItem(k));
-      d.start -= 30 * 60_000;
+      d.start -= (minutes + 5) * 60_000;
       localStorage.setItem(k, JSON.stringify(d));
-    });
+    }, F_MIN);
     await page.reload();
     const body = await waitSent(sent);
     assert.match(body.Gönderim, /sayfa yeniden açılınca/);
     assert.equal(body.Cevap, 'Taslak cevap.');
-    assert.match(body.Sinyaller, /Toplam süre: 25 dk 00 sn/);
+    assert.match(body.Sinyaller, new RegExp(`Toplam süre: ${F_MIN} dk 00 sn`));
     await ctx.close();
   });
 
@@ -297,8 +302,8 @@ try {
     const { ctx, page, sent, errors } = await setup({ fakeClock: true });
     await begin(page, 'stajyer', 'Gül Er', 'gul@example.com');
     await page.click(`.test-option:has(input[value=${['a', 'b', 'c', 'd'].find(c => c !== QS[0].trap)}])`);
-    assert.equal(await page.textContent('.test-timer b'), '15:00');
-    await page.clock.fastForward('14:00');
+    assert.equal(await page.textContent('.test-timer b'), mmss(S_MIN));
+    await page.clock.fastForward(mmss(S_MIN - 1));
     await page.waitForSelector('.test-timer.low');
     await page.clock.fastForward('01:01');
     const body = await waitSent(sent);

@@ -138,7 +138,7 @@ export function buildMail(track: TestTrack, d: Draft, endAt: number, mode: SendM
 
   if (track === 'fellow') {
     const hit = ASSESSMENT.fellow.flag.test(d.answer);
-    if (hit) reasons.push('cevapta tuzak ifadesi (VS Code / Python kurulumu)');
+    if (hit) reasons.push(ASSESSMENT.fellow.flagLabel);
     const perMin = active > 0 ? Math.round(s.typed / (active / 60_000)) : 0;
     lines.push(
       `Cevap alanına yapıştırma: ${s.pastes} kez · ${nf.format(s.pastedChars)} karakter` +
@@ -147,7 +147,7 @@ export function buildMail(track: TestTrack, d: Draft, endAt: number, mode: SendM
     lines.push(
       `Yazma hızı: ${nf.format(perMin)} karakter/dk (${nf.format(s.typed)} karakter elle yazıldı · aktif süre ${dur(active)})`
     );
-    lines.push(`Tuzak isabeti: ${hit ? 'VAR — cevapta VS Code / Python kurulumu geçiyor' : 'yok'}`);
+    lines.push(`Tuzak isabeti: ${hit ? 'VAR — ' + ASSESSMENT.fellow.flagLabel : 'yok'}`);
     fields['Cevap'] = d.answer.trim() || '—';
     fields['Kelime sayısı'] = String(words(d.answer));
   } else {

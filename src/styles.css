@@ -1973,29 +1973,14 @@ section {
   white-space: pre; /* keeps the leading space, so a copy reads "…sentence. [note]" */
   clip-path: inset(50%);
 }
-.test-steps {
+.test-questions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  flex-direction: column;
+  gap: 18px;
 }
-.test-steps button {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: #0a0f22;
-  color: var(--muted);
-  font: 700 13px var(--mono);
-  cursor: pointer;
-}
-.test-steps button.done {
-  color: var(--mint);
-  border-color: rgba(124, 242, 208, 0.45);
-}
-.test-steps button.on {
-  border-color: var(--mint);
-  box-shadow: 0 0 0 1px var(--mint) inset;
-  color: var(--ink);
+.test-questions .test-q + .test-q {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
 }
 .test-q {
   position: relative;
@@ -2062,11 +2047,6 @@ section {
 .test-option:has(input:focus-visible) {
   outline: 2px solid var(--mint);
   outline-offset: 3px;
-}
-.test-nav {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
 }
 @media (max-width: 640px) {
   .test-timer .muted {

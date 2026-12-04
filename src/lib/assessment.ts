@@ -10,7 +10,10 @@ export type Signals = {
   aways: number;
   awayMs: number;
   typed: number;
-  qMs: number[];
+  /** Stajyer: when each question was first answered, in ms since the start (null = never). */
+  qAt: (number | null)[];
+  /** Stajyer: how many times an answer was changed after the first pick. */
+  changes: number;
 };
 
 export type SendMode = 'manual' | 'timeout' | 'late';
@@ -22,7 +25,6 @@ export type Draft = {
   start: number;
   answer: string;
   choices: (Choice | null)[];
-  q: number;
   signals: Signals;
   endAt?: number;
   mode?: SendMode;
@@ -40,7 +42,8 @@ export const newSignals = (track: TestTrack): Signals => ({
   aways: 0,
   awayMs: 0,
   typed: 0,
-  qMs: Array(questionCount(track)).fill(0)
+  qAt: Array(questionCount(track)).fill(null),
+  changes: 0
 });
 
 export const newDraft = (track: TestTrack, name: string, email: string): Draft => ({
@@ -49,7 +52,6 @@ export const newDraft = (track: TestTrack, name: string, email: string): Draft =
   start: Date.now(),
   answer: '',
   choices: Array(questionCount(track)).fill(null),
-  q: 0,
   signals: newSignals(track)
 });
 
@@ -76,7 +78,11 @@ function write(k: string, v: unknown) {
 
 export const normEmail = (s: string) => s.trim().toLowerCase();
 export const isSent = (track: TestTrack, email: string) => Boolean(read<number>(key(track, email) + ':sent'));
-export const loadDraft = (track: TestTrack, email: string) => read<Draft>(key(track, email));
+/** Fills in fields a draft saved by an older version of the page may lack. */
+export function loadDraft(track: TestTrack, email: string): Draft | null {
+  const d = read<Draft>(key(track, email));
+  return d && { ...d, signals: { ...newSignals(track), ...d.signals } };
+}
 export const saveDraft = (track: TestTrack, d: Draft) => {
   write(key(track, d.email), d);
   write(currentKey(track), d.email);
@@ -153,7 +159,8 @@ export function buildMail(track: TestTrack, d: Draft, endAt: number, mode: SendM
   } else {
     const qs = ASSESSMENT.stajyer.questions;
     const hits = qs.map((q, i) => (d.choices[i] === q.trap ? i : -1)).filter(i => i >= 0);
-    if (hits.length) reasons.push(`tuzak şık seçildi (${hits.map(i => 'S' + (i + 1)).join(', ')})`);
+    if (hits.length >= ASSESSMENT.stajyer.flagAt)
+      reasons.push(`${hits.length} soruda tuzak şık seçildi (${hits.map(i => 'S' + (i + 1)).join(', ')})`);
     const answered = d.choices.filter(Boolean).length;
     fields['Cevaplar'] = qs
       .map((q, i) => {
@@ -163,10 +170,14 @@ export function buildMail(track: TestTrack, d: Draft, endAt: number, mode: SendM
       .join('\n');
     fields['Cevaplanan'] = `${answered} / ${qs.length}`;
     lines.push(
-      `Tuzak isabetleri: ${hits.length} / ${qs.length}` +
+      `Tuzak isabetleri: ${hits.length} / ${qs.length} (bayrak eşiği ${ASSESSMENT.stajyer.flagAt})` +
         (hits.length ? ' — ' + hits.map(i => `S${i + 1} (${letter(qs[i].trap)})`).join(', ') : '')
     );
-    lines.push('Soru başına süre: ' + qs.map((_, i) => `S${i + 1} ${dur(s.qMs[i] || 0)}`).join(' · '));
+    lines.push(
+      'Cevaplama anı (başlangıçtan): ' +
+        qs.map((_, i) => `S${i + 1} ${s.qAt[i] == null ? '—' : dur(s.qAt[i]!)}`).join(' · ')
+    );
+    lines.push(`Cevap değiştirme: ${s.changes} kez`);
   }
 
   const flagged = reasons.length > 0;

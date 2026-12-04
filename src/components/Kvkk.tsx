@@ -2,7 +2,13 @@ import { useState } from 'react';
 import { CONTACT } from '../content/site';
 
 /** Required consent checkbox with a short, expandable privacy notice (KVKK aydınlatma metni). */
-export default function Kvkk({ purpose }: { purpose: string }) {
+export default function Kvkk({
+  purpose,
+  data = 'bu formda verdiğin ad soyad, iletişim bilgileri ve mesajın'
+}: {
+  purpose: string;
+  data?: string;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <div className="kvkk">
@@ -22,7 +28,7 @@ export default function Kvkk({ purpose }: { purpose: string }) {
             <b>Veri sorumlusu:</b> NEXA ({CONTACT.email}).
           </p>
           <p>
-            <b>İşlenen veriler:</b> bu formda verdiğin ad soyad, iletişim bilgileri ve mesajın.
+            <b>İşlenen veriler:</b> {data}.
           </p>
           <p>
             <b>Amaç:</b> {purpose}. Başka bir amaçla kullanılmaz, üçüncü kişilerle paylaşılmaz.

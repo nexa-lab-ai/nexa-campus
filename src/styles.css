@@ -1884,3 +1884,201 @@ section {
 .taahhut-text b {
   color: var(--ink);
 }
+
+/* Değerlendirme testi (#/test/fellow, #/test/stajyer) */
+.test-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+}
+.test-timer {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(6, 8, 15, 0.9);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.test-timer .wrap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0;
+}
+.test-timer b {
+  font: 700 24px var(--mono);
+  color: var(--mint);
+  font-variant-numeric: tabular-nums;
+}
+.test-timer.low b {
+  color: #ff9aa8;
+}
+.test-timer .muted {
+  margin-left: auto;
+  font-size: 13px;
+}
+.test {
+  padding-top: 28px;
+}
+.test .track-points {
+  font-size: 15px;
+}
+.test-case {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: #0a0f22;
+  color: #cfd4ee;
+}
+.test-case h2 {
+  font-size: 20px;
+  color: var(--ink);
+}
+.test-question {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.test-question .muted {
+  font-size: 14px;
+}
+.test-form textarea {
+  min-height: 280px;
+}
+.test-count {
+  font: 600 13px var(--mono);
+  color: var(--muted);
+}
+.test-count.ok {
+  color: var(--mint);
+}
+.test-status {
+  color: var(--mint);
+  font-weight: 600;
+}
+/* Kopyalama tuzağı: seçilebilir ve kopyalanır, ama ekranda hiç görünmez. */
+.ref-note {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  white-space: pre; /* keeps the leading space, so a copy reads "…sentence. [note]" */
+  clip-path: inset(50%);
+}
+.test-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.test-steps button {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #0a0f22;
+  color: var(--muted);
+  font: 700 13px var(--mono);
+  cursor: pointer;
+}
+.test-steps button.done {
+  color: var(--mint);
+  border-color: rgba(124, 242, 208, 0.45);
+}
+.test-steps button.on {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 1px var(--mint) inset;
+  color: var(--ink);
+}
+.test-q {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.test-q-text {
+  font: 500 18px/1.55 var(--sans);
+  color: var(--ink);
+}
+.test-code {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #080c1c;
+  font: 500 14px/1.6 var(--mono);
+  color: #cfd4ee;
+  overflow-x: auto;
+}
+.test-options {
+  display: grid;
+  gap: 8px;
+}
+.test-option {
+  position: relative;
+  flex-direction: row !important;
+  align-items: flex-start;
+  gap: 12px !important;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #0a0f22;
+  cursor: pointer;
+  font: 400 15px/1.5 var(--sans) !important;
+  color: var(--ink) !important;
+}
+.test-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.test-option .mono {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-weight: 700;
+}
+.test-option.on {
+  border-color: var(--mint);
+  background: rgba(124, 242, 208, 0.08);
+}
+.test-option.on .mono {
+  background: var(--mint);
+  border-color: var(--mint);
+  color: #04161a;
+}
+.test-option:has(input:focus-visible) {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+.test-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+@media (max-width: 640px) {
+  .test-timer .muted {
+    display: none;
+  }
+  .test-timer .wrap {
+    justify-content: space-between;
+  }
+  .test-case {
+    padding: 16px;
+  }
+  .test-q-text {
+    font-size: 16px;
+  }
+}

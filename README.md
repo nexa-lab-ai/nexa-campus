@@ -9,9 +9,9 @@ NEXA'nın web sitesi ve içine gömülü canlı ofis. İki sekme var:
 
 Site statik; API ya da sunucu yok. İçerik repodaki dosyalardan gelir, **commit = güncelleme**.
 
-| NEXA                                           | NEXA LAB · canlı kampüs                                   | Ekip                                   |
-| ---------------------------------------------- | ------------------------------------------------------------ | -------------------------------------- |
-| ![NEXA ana sayfası](docs/readme/nexa.jpg)     | ![NEXA LAB izometrik kampüs](docs/readme/lab.jpg)           | ![Ekip sayfası](docs/readme/ekip.jpg) |
+| NEXA                                       | NEXA LAB · canlı kampüs                               | Ekip                                   |
+| ------------------------------------------ | ----------------------------------------------------- | -------------------------------------- |
+| ![NEXA ana sayfası](docs/readme/nexa.jpg)  | ![NEXA LAB izometrik kampüs](docs/readme/lab.jpg)     | ![Ekip sayfası](docs/readme/ekip.jpg)  |
 | İşine özel uygulama, otomasyon ve AI ajanı | Ekip ve ajanlar aynı ofiste; gerçek zamanlı gün akışı | Kurucu, ekip, stajyerler ve fellow'lar |
 
 ## Lisans

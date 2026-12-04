@@ -90,6 +90,8 @@ async function assertInvisible(page, block) {
   await note.evaluate(el => (el.style.display = ''));
   assert.ok(withNote.equals(without), 'trap note paints nothing on screen');
 }
+const pick = (page, i, c) => page.click(`#soru-${i + 1} .test-option:has(input[value=${c}])`);
+const notTrap = i => ['a', 'b', 'c', 'd'].find(c => c !== QS[i].trap);
 const clipboard = page => page.evaluate(() => navigator.clipboard.readText());
 
 const NORMAL_ANSWER =
@@ -145,21 +147,24 @@ try {
     await ctx.close();
   });
 
-  await check('1b stajyer: no trap choices → no flag', async () => {
+  await check('1b stajyer: two trap choices stay below the threshold → no flag', async () => {
     const { ctx, page, sent, errors } = await setup();
     await begin(page, 'stajyer', 'Can Demir', 'can@example.com');
-    for (let i = 0; i < QS.length; i++) {
-      const pick = ['a', 'b', 'c', 'd'].find(c => c !== QS[i].trap);
-      await page.click(`.test-option:has(input[value=${pick}])`);
-      if (i < QS.length - 1) await page.click('button:has-text("Sonraki")');
-    }
+    for (let i = 0; i < QS.length; i++) await pick(page, i, i < 2 ? QS[i].trap : notTrap(i));
+    await pick(
+      page,
+      2,
+      ['a', 'b', 'c', 'd'].find(c => c !== QS[2].trap && c !== notTrap(2))
+    ); // change one answer
     await page.click('button:has-text("Testi gönder")');
     const body = await waitSent(sent);
     assert.equal(body.subject, '[TEST] Stajyer — Can Demir');
     assert.equal(body.Bayrak, 'Yok');
     assert.equal(body.Cevaplanan, `${QS.length} / ${QS.length}`);
-    assert.match(body.Sinyaller, new RegExp(`Tuzak isabetleri: 0 / ${QS.length}`));
-    assert.match(body.Sinyaller, /Soru başına süre: S1 \d/);
+    const hits2 = `Tuzak isabetleri: 2 / ${QS.length} (bayrak eşiği ${ASSESSMENT.stajyer.flagAt})`;
+    assert.ok(body.Sinyaller.includes(`${hits2} — S1 (${QS[0].trap.toUpperCase()}), S2 (${QS[1].trap.toUpperCase()})`));
+    assert.match(body.Sinyaller, /Cevaplama anı \(başlangıçtan\): S1 \d+ sn · S2 \d/);
+    assert.match(body.Sinyaller, /Cevap değiştirme: 1 kez/);
     assert.deepEqual(errors, []);
     await ctx.close();
   });
@@ -238,36 +243,72 @@ try {
     await ctx.close();
   });
 
-  await check('3 stajyer: copied question carries the note; trap choice → flag', async () => {
+  await check('3 stajyer: copying all questions carries every hidden premise; 3 trap choices → flag', async () => {
     const { ctx, page, sent, errors } = await setup();
     await begin(page, 'stajyer', 'Ece Tan', 'ece@example.com');
-    await selectNode(page, '.test-q');
+    await assertInvisible(page, '#soru-1');
+    await assertInvisible(page, '#soru-7');
+    const allIn = (clip, what) => {
+      for (const [i, q] of QS.entries())
+        assert.ok(clip.includes(q.hidden + ' ' + q.ask), `${what}: S${i + 1} premise sits before its question`);
+    };
+
+    // The whole page at once (Ctrl+A, Ctrl+C), the way a candidate would hand it to a chatbot.
+    await page.click('#soru-1 .test-q-text');
+    await page.keyboard.press('Control+A');
     await page.keyboard.press('Control+C');
     const clip = await clipboard(page);
-    example.stajyer = clip;
-    assert.ok(clip.includes(QS[0].trapNote), 'question copy contains the trap note');
-    await assertInvisible(page, '.test-q');
-    // Q1: the trap; Q7: the trap; others: anything else.
-    for (let i = 0; i < QS.length; i++) {
-      const pick = i === 0 || i === 6 ? QS[i].trap : ['a', 'b', 'c', 'd'].find(c => c !== QS[i].trap);
-      if (i !== 4) await page.click(`.test-option:has(input[value=${pick}])`); // leave Q5 empty
-      if (i < QS.length - 1) await page.click('button:has-text("Sonraki")');
-    }
+    example.stajyer = clip.slice(clip.indexOf('Soru 1 /'), clip.indexOf('Soru 3 /'));
+    allIn(clip, 'Ctrl+A');
+
+    // Just the question list.
+    await selectNode(page, '.test-questions');
+    await page.keyboard.press('Control+C');
+    allIn(await clipboard(page), 'question list');
+
+    // With the copy handler bypassed, the DOM alone still carries every premise.
+    await page.evaluate(() => {
+      window.__block = e => e.stopImmediatePropagation();
+      window.addEventListener('copy', window.__block, true);
+    });
+    await page.click('#soru-1 .test-q-text');
+    await page.keyboard.press('Control+A');
+    await page.keyboard.press('Control+C');
+    allIn(await clipboard(page), 'plain browser copy');
+    await page.evaluate(() => window.removeEventListener('copy', window.__block, true));
+
+    // A selection that starts at the visible question (skipping the hidden span) gets the premise put back.
+    await page.evaluate(() => {
+      const p = document.querySelector('#soru-4 .test-q-text');
+      const r = document.createRange();
+      r.setStart(p.lastChild, 0);
+      r.setEndAfter(document.querySelector('#soru-4').lastChild);
+      const s = window.getSelection();
+      s.removeAllRanges();
+      s.addRange(r);
+    });
+    await page.keyboard.press('Control+C');
+    const part = await clipboard(page);
+    assert.ok(part.startsWith(QS[3].hidden + ' ' + QS[3].ask), 'partial copy gets the premise back');
+
+    const traps = [0, 3, 6];
+    for (let i = 0; i < QS.length; i++) if (i !== 4) await pick(page, i, traps.includes(i) ? QS[i].trap : notTrap(i));
     await page.click('button:has-text("Testi gönder")');
     await page.waitForSelector('text=1 soru boş');
     assert.equal(sent.length, 0, 'first click with an empty question only warns');
     await page.click('button:has-text("Testi gönder")');
     const body = await waitSent(sent);
-    const t1 = QS[0].trap.toUpperCase();
-    const t7 = QS[6].trap.toUpperCase();
+    const L = i => QS[i].trap.toUpperCase();
     assert.equal(body.subject, '[TEST] Stajyer — Ece Tan — ⚠ AI şüphesi');
-    example.mailStajyer = { subject: body.subject, Cevaplar: body.Cevaplar, Sinyaller: body.Sinyaller };
-    assert.equal(body.Bayrak, '⚠ AI şüphesi — tuzak şık seçildi (S1, S7)');
-    assert.match(body.Sinyaller, new RegExp(`Tuzak isabetleri: 2 / 12 — S1 \\(${t1}\\), S7 \\(${t7}\\)`));
-    assert.match(body.Cevaplar, new RegExp(`S1 · EN · ${QS[0].topic}: ${t1}\\) `));
-    assert.match(body.Cevaplar, /S5 · EN · [^:]+: \(boş\)/);
+    example.mailStajyer = { subject: body.subject, Bayrak: body.Bayrak, Sinyaller: body.Sinyaller };
+    assert.equal(body.Bayrak, '⚠ AI şüphesi — 3 soruda tuzak şık seçildi (S1, S4, S7)');
+    assert.ok(
+      body.Sinyaller.includes(`Tuzak isabetleri: 3 / 12 (bayrak eşiği 3) — S1 (${L(0)}), S4 (${L(3)}), S7 (${L(6)})`)
+    );
+    assert.ok(body.Cevaplar.startsWith(`S1 · TR · ${QS[0].topic}: ${L(0)}) ${QS[0].options[QS[0].trap]}`));
+    assert.match(body.Cevaplar, /S5 · TR · [^:]+: \(boş\)/);
     assert.equal(body.Cevaplanan, '11 / 12');
-    assert.match(body.Sinyaller, /Kopyalama: 1 kez \(1 kopyaya tuzak notu eklendi\)/);
+    assert.match(body.Sinyaller, /Kopyalama: 3 kez \(3 kopyaya tuzak notu eklendi\)/);
     assert.deepEqual(errors, []);
     await ctx.close();
   });
@@ -301,7 +342,7 @@ try {
   await check('4b time runs out → sent automatically', async () => {
     const { ctx, page, sent, errors } = await setup({ fakeClock: true });
     await begin(page, 'stajyer', 'Gül Er', 'gul@example.com');
-    await page.click(`.test-option:has(input[value=${['a', 'b', 'c', 'd'].find(c => c !== QS[0].trap)}])`);
+    await pick(page, 0, notTrap(0));
     assert.equal(await page.textContent('.test-timer b'), mmss(S_MIN));
     await page.clock.fastForward(mmss(S_MIN - 1));
     await page.waitForSelector('.test-timer.low');
@@ -345,11 +386,10 @@ try {
       assert.ok(intro <= 390, `${t} intro width ${intro}`);
     }
     await begin(page, 'stajyer', 'Hale Su', 'hale@example.com');
-    for (let i = 0; i < QS.length; i++) {
-      const w = await page.evaluate(() => document.documentElement.scrollWidth);
-      assert.ok(w <= 390, `question ${i + 1} width ${w}`);
-      if (i < QS.length - 1) await page.click('button:has-text("Sonraki")');
-    }
+    assert.equal(await page.locator('.test-q').count(), QS.length, 'all questions on one page');
+    await page.locator('#soru-' + QS.length).scrollIntoViewIfNeeded();
+    const w = await page.evaluate(() => document.documentElement.scrollWidth);
+    assert.ok(w <= 390, `question list width ${w}`);
     const pos = await page.evaluate(() => getComputedStyle(document.querySelector('.test-timer')).position);
     assert.equal(pos, 'sticky');
     await ctx.close();

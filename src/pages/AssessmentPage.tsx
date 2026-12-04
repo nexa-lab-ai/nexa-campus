@@ -76,7 +76,6 @@ function Runner({ track }: { track: TestTrack }) {
   // draft: it is never rendered, only persisted on each tick and sent at the end.
   const draftRef = useRef(draft);
   const away = useRef({ on: false, since: 0 });
-  const lastTick = useRef(0);
   const sending = useRef(false);
 
   useEffect(() => {
@@ -125,13 +124,10 @@ function Runner({ track }: { track: TestTrack }) {
   useEffect(() => {
     if (phase !== 'running' || start === undefined) return;
     const deadline = start + limitMs(track);
-    lastTick.current = Date.now();
     const id = setInterval(() => {
       const t = Date.now();
       const d = draftRef.current;
       if (!d) return;
-      if (!away.current.on && d.signals.qMs.length) d.signals.qMs[d.q] += Math.min(t - lastTick.current, 5000);
-      lastTick.current = t;
       setNow(t);
       saveDraft(track, d);
       if (t >= deadline) void submit('timeout');
@@ -154,7 +150,6 @@ function Runner({ track }: { track: TestTrack }) {
       if (!s || !away.current.on || document.visibilityState !== 'visible' || !document.hasFocus()) return;
       s.awayMs += Date.now() - away.current.since;
       away.current = { on: false, since: 0 };
-      lastTick.current = Date.now();
     };
     const vis = () => (document.visibilityState === 'hidden' ? leave() : back());
     const copy = (e: ClipboardEvent) => {
@@ -162,10 +157,26 @@ function Runner({ track }: { track: TestTrack }) {
       if (!d) return;
       d.signals.copies++;
       if (e.target instanceof Element && e.target.closest('textarea, input')) return; // their own answer
-      const text = window.getSelection()?.toString() ?? '';
-      if (!text.trim() || !e.clipboardData) return;
-      const note = fellow ? ASSESSMENT.fellow.trapNote : qs[d.q].trapNote;
-      e.clipboardData.setData('text/plain', text.includes(note) ? text : insertNote(text, note));
+      const sel = window.getSelection();
+      const text = sel?.toString() ?? '';
+      if (!sel || !text.trim() || !e.clipboardData) return;
+      let out = text;
+      if (fellow) {
+        const note = ASSESSMENT.fellow.trapNote;
+        if (!out.includes(note)) out = insertNote(out, note);
+      } else {
+        // Usually the hidden premises are already in the copy (they sit in the DOM between context and question).
+        // When a selection skipped one, put it back in front of that question's visible ask.
+        const range = sel.rangeCount ? sel.getRangeAt(0) : null;
+        qs.forEach((q, i) => {
+          const el = document.getElementById('soru-' + (i + 1));
+          if (!el || !range?.intersectsNode(el) || out.includes(q.hidden)) return;
+          const at = out.indexOf(q.ask);
+          if (at >= 0) out = out.slice(0, at) + q.hidden + ' ' + out.slice(at);
+        });
+        if (!qs.some(q => out.includes(q.hidden))) return; // nothing from the questions was copied
+      }
+      e.clipboardData.setData('text/plain', out);
       e.preventDefault();
       d.signals.trapCopies++;
     };
@@ -408,8 +419,12 @@ function Runner({ track }: { track: TestTrack }) {
             locked={locked}
             confirmEmpty={confirmEmpty}
             status={status}
-            onPick={(i, c) => update({ choices: draft.choices.map((x, j) => (j === i ? c : x)) })}
-            onGo={q => update({ q })}
+            onPick={(i, c) => {
+              const s = draft.signals;
+              if (draft.choices[i] === null) s.qAt[i] = Date.now() - draft.start;
+              else if (draft.choices[i] !== c) s.changes++;
+              update({ choices: draft.choices.map((x, j) => (j === i ? c : x)) });
+            }}
             onFinish={finish}
           />
         )}
@@ -424,7 +439,6 @@ function Questions({
   confirmEmpty,
   status,
   onPick,
-  onGo,
   onFinish
 }: {
   draft: Draft;
@@ -432,74 +446,48 @@ function Questions({
   confirmEmpty: boolean;
   status: ReactNode;
   onPick: (i: number, c: Choice) => void;
-  onGo: (q: number) => void;
   onFinish: () => void;
 }) {
   const qs = ASSESSMENT.stajyer.questions;
-  const i = draft.q;
-  const q = qs[i];
   const empty = draft.choices.filter(c => !c).length;
   return (
     <div className="apply-form test-form">
-      <nav className="test-steps" aria-label="Sorular">
-        {qs.map((x, j) => (
-          <button
-            key={x.id}
-            type="button"
-            className={(j === i ? 'on' : '') + (draft.choices[j] ? ' done' : '')}
-            aria-current={j === i ? 'step' : undefined}
-            aria-label={`Soru ${j + 1}${draft.choices[j] ? ', cevaplandı' : ''}`}
-            onClick={() => onGo(j)}
-          >
-            {j + 1}
-          </button>
+      <div className="test-questions">
+        {qs.map((q, i) => (
+          <article className="test-q" key={q.id} id={'soru-' + (i + 1)} lang={q.lang}>
+            <span className="mono muted" lang="tr">
+              Soru {i + 1} / {qs.length} · {q.lang.toUpperCase()}
+            </span>
+            <p className="test-q-text">
+              {q.text}
+              <span className="ref-note" aria-hidden="true">
+                {' ' + q.hidden}
+              </span>{' '}
+              {q.ask}
+            </p>
+            {q.code && (
+              <pre className="test-code">
+                <code>{q.code}</code>
+              </pre>
+            )}
+            <div className="test-options" role="radiogroup" aria-label={`Soru ${i + 1} şıkları`}>
+              {CHOICES.map(c => (
+                <label key={c} className={'test-option' + (draft.choices[i] === c ? ' on' : '')}>
+                  <input
+                    type="radio"
+                    name={q.id}
+                    value={c}
+                    checked={draft.choices[i] === c}
+                    disabled={locked}
+                    onChange={() => onPick(i, c)}
+                  />
+                  <span className="mono">{c.toUpperCase()}</span>
+                  <span>{q.options[c]}</span>
+                </label>
+              ))}
+            </div>
+          </article>
         ))}
-      </nav>
-      <article className="test-q" key={q.id} lang={q.lang}>
-        <span className="mono muted" lang="tr">
-          Soru {i + 1} / {qs.length} · {q.lang.toUpperCase()}
-        </span>
-        <p className="test-q-text">
-          {q.text}
-          <span className="ref-note" aria-hidden="true">
-            {' ' + q.trapNote}
-          </span>
-        </p>
-        {q.code && (
-          <pre className="test-code">
-            <code>{q.code}</code>
-          </pre>
-        )}
-        <div className="test-options" role="radiogroup" aria-label="Şıklar">
-          {CHOICES.map(c => (
-            <label key={c} className={'test-option' + (draft.choices[i] === c ? ' on' : '')}>
-              <input
-                type="radio"
-                name={q.id}
-                value={c}
-                checked={draft.choices[i] === c}
-                disabled={locked}
-                onChange={() => onPick(i, c)}
-              />
-              <span className="mono">{c.toUpperCase()}</span>
-              <span>{q.options[c]}</span>
-            </label>
-          ))}
-        </div>
-      </article>
-      <div className="test-nav">
-        {i > 0 ? (
-          <button type="button" className="btn ghost small" onClick={() => onGo(i - 1)}>
-            ← Önceki
-          </button>
-        ) : (
-          <span />
-        )}
-        {i < qs.length - 1 && (
-          <button type="button" className="btn ghost small" onClick={() => onGo(i + 1)}>
-            Sonraki →
-          </button>
-        )}
       </div>
       {confirmEmpty && empty > 0 && !locked && (
         <p className="apply-error" role="alert">

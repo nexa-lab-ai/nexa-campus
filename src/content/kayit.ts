@@ -1,56 +1,53 @@
-// Kabul alan adayların dolduracağı katılım formu: #/kayit/fellow ve #/kayit/stajyer.
-// Test sayfaları gibi sitede link verilmez; bağlantı yalnızca kabul e-postasında paylaşılır.
-// Dönem bitince `active: false` yap: sayfalar "Bu form kapandı." gösterir.
-// Taahhütname başvuru formunda onaylandı; burada yalnızca katılım ve çalışma düzeni alınır.
+// Sitedeki Arşiv bölümü (#/arsiv): kayıt, başvuru ve sınav tek yerde.
+// Kayıt formu (#/arsiv/kayit) kabul alanların doldurduğu tek formdur: kişisel bilgi + katılım + Taahhütname + KVKK.
+// Eski bağlantılar (#/arsiv/bilgi, #/kayit/fellow, #/kayit/stajyer) da bu forma açılır.
+// Dönem bitince `active: false` yap: kayıt bölümü "Bu form kapandı." gösterir.
 
-export type KayitTrack = 'fellow' | 'stajyer';
+export type Role = 'fellow-1' | 'fellow-2' | 'stajyer';
 
 export const KAYIT = {
   active: true,
   term: 'NEXA Lab 2. Ekip Alımı',
   deadline: '9 Aralık 2026 Çarşamba 23.59',
-  meetings: [
-    { day: 'Cuma 20.00', title: 'Ödevlendirme', text: 'Görevler, hedefler, saat tahmini.' },
-    { day: 'Pzt · Çar', title: 'Ara teslimler', text: 'İşin bir kısmı haftanın ortasında push edilir.' },
-    { day: 'Cuma 18.00', title: 'Teslim', text: 'Form + repo + README. Form yoksa teslim yok.' },
-    { day: 'Pazar 19.00', title: 'Demo ve sunum', text: 'Mentor ve akran geri bildirimi.' }
-  ],
-  rules: [
-    'Testleri ve ödevleri zamanında vermemek programdan çıkarılma sebebidir.',
-    'Zorlanıyorsan erken söyle: ekipte en pahalı hata sessizliktir.',
-    'Başvuruda onayladığın Gizlilik ve Çalışma Taahhütnamesi geçerlidir.'
-  ],
-  fellow: {
-    title: 'NEXA Lab Fellowship',
-    kicker: 'Fellowship · katılım formu',
-    groups: [
-      {
-        id: 'grup-1',
-        name: 'Grup 1',
-        hours: '10–16 saat / hafta',
-        text: 'Daha az ödev. Fazladan 1 ay ek çalışma süresi, sonra staja geçiş.'
-      },
-      {
-        id: 'grup-2',
-        name: 'Grup 2',
-        hours: '12–18 saat / hafta',
-        text: 'Daha çok ödev, daha hızlı ilerleme. 2 ayın sonunda staja geçiş.'
-      }
-    ],
-    groupNote: 'Bazı haftalar yoğunluğa göre task hacmi değişebilir.'
-  },
+  roles: [
+    {
+      id: 'fellow-1',
+      title: 'Fellow 1',
+      tag: '10–16 saat / hafta',
+      text: 'Daha az ödev. Fazladan 1 ay ek çalışma süresi, sonra staja geçiş.',
+      color: '#9d8cff'
+    },
+    {
+      id: 'fellow-2',
+      title: 'Fellow 2',
+      tag: '12–18 saat / hafta',
+      text: 'Daha çok ödev, daha hızlı ilerleme. 2 ayın sonunda staja geçiş.',
+      color: '#9d8cff'
+    },
+    {
+      id: 'stajyer',
+      title: 'Stajyer',
+      tag: 'Sektör projeleri',
+      text: 'İlk 1–2 ay gelişim dönemi, sonra proje sahipliği.',
+      color: '#38d9c0'
+    }
+  ] as { id: Role; title: string; tag: string; text: string; color: string }[],
+  fellowNote:
+    'Fellow kabul aldıysan ekibini sen seçersin (1 ya da 2): daha çok çalışana daha çok ödev. Bazı haftalar yoğunluğa göre task hacmi değişebilir.',
   stajyer: {
-    title: 'NEXA Stajyer',
-    kicker: 'Staj · katılım formu',
     hours: ['10 saatten az', '10–20 saat', '20–30 saat', '30 saatten fazla'],
     process:
       'İlk 1–2 ay gelişim dönemidir ve maaş yoktur. Sonrasında proje sana verilir; kazanç, sahibi olduğun projenin getirisinden gelir.'
   },
+  rules: [
+    'Testleri ve ödevleri zamanında vermemek programdan çıkarılma sebebidir.',
+    'Zorlanıyorsan erken söyle: ekipte en pahalı hata sessizliktir.'
+  ],
   areas: ['Frontend', 'Backend', 'Mobil', 'AI & veri', 'Otomasyon', 'Tasarım / UI', 'Araştırma', 'İçerik & video'],
-  attend: ['Evet, her hafta katılabilirim', 'Çoğu hafta katılabilirim', 'Bu saatler bana uymuyor']
+  attend: ['Evet, her hafta katılabilirim', 'Çoğu hafta katılabilirim', 'Bu saatler bana uymuyor'],
+  classes: ['Hazırlık', '1. sınıf', '2. sınıf', '3. sınıf', '4. sınıf', 'Yüksek lisans', 'Mezun']
 };
 
-// Sitedeki Arşiv bölümü (#/arsiv): kabul alanların formları ve değerlendirme testleri tek yerde.
 export type ArsivSection = 'kayit' | 'basvuru' | 'sinav';
 
 export const ARSIV = {
@@ -59,7 +56,7 @@ export const ARSIV = {
     {
       id: 'kayit',
       title: 'Kayıt',
-      text: 'Kabul aldıysan: kişisel bilgi formu ve katılım formu.',
+      text: 'Kabul aldıysan: tek form. Bilgilerin, rolün, KVKK ve Taahhütname.',
       color: 'var(--mint)'
     },
     {
@@ -89,29 +86,6 @@ export const ARSIV = {
       color: 'var(--teal)'
     }
   ],
-  steps: [
-    {
-      no: '01',
-      title: 'Kişisel bilgi formu',
-      text: 'İletişim, okul ve bölüm bilgilerin; kısa tanıtımın. KVKK ve Taahhütname onayı burada.',
-      href: '#/arsiv/bilgi',
-      color: 'var(--mint)'
-    },
-    {
-      no: '02',
-      title: 'Fellow katılım formu',
-      text: 'Çalışma grubunu seç (Grup 1 · 10–16 saat, Grup 2 · 12–18 saat).',
-      href: '#/kayit/fellow',
-      color: 'var(--violet)'
-    },
-    {
-      no: '02',
-      title: 'Stajyer katılım formu',
-      text: 'Alanların, haftalık saatin ve başlangıç tarihin.',
-      href: '#/kayit/stajyer',
-      color: 'var(--teal)'
-    }
-  ],
   tests: [
     { title: 'Fellow değerlendirme testi', text: '7 dakika · tek vaka, yazılı · Türkçe', href: '#/test/fellow' },
     {
@@ -119,6 +93,5 @@ export const ARSIV = {
       text: '7 dakika · 12 çoktan seçmeli · Türkçe ve İngilizce',
       href: '#/test/stajyer'
     }
-  ],
-  classes: ['Hazırlık', '1. sınıf', '2. sınıf', '3. sınıf', '4. sınıf', 'Yüksek lisans', 'Mezun']
+  ]
 };

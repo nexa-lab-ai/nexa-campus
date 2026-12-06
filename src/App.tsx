@@ -6,20 +6,19 @@ import TeamPage from './pages/TeamPage';
 import ApplyPage from './pages/ApplyPage';
 import ContactPage from './pages/ContactPage';
 import AssessmentPage from './pages/AssessmentPage';
-import KayitPage from './pages/KayitPage';
 import ArsivPage from './pages/ArsivPage';
 import FormModal from './components/FormModal';
 import FormLink from './components/FormLink';
 import { CONTACT } from './content/site';
 
-type Tab = 'nexa' | 'lab' | 'ekip' | 'basvur' | 'iletisim' | 'test' | 'kayit' | 'arsiv' | 'yok';
+type Tab = 'nexa' | 'lab' | 'ekip' | 'basvur' | 'iletisim' | 'test' | 'arsiv' | 'yok';
 const tabFromHash = (): Tab => {
   const [seg, sub] = location.hash.startsWith('#/') ? location.hash.slice(2).split(/[/?]/) : [''];
   if (!seg) return 'nexa';
   // #/test/fellow and #/test/stajyer: the assessment, linked only from the e-mail sent to applicants.
   if (seg === 'test') return sub === 'fellow' || sub === 'stajyer' ? 'test' : 'yok';
-  // #/kayit/fellow and #/kayit/stajyer: the joining form, linked only from the acceptance e-mail.
-  if (seg === 'kayit') return sub === 'fellow' || sub === 'stajyer' ? 'kayit' : 'yok';
+  // #/kayit/fellow and #/kayit/stajyer (old acceptance e-mail links) open the kayıt form in Arşiv.
+  if (seg === 'kayit') return 'arsiv';
   return seg === 'lab' || seg === 'ekip' || seg === 'basvur' || seg === 'iletisim' || seg === 'arsiv' ? seg : 'yok';
 };
 
@@ -49,11 +48,9 @@ export default function App() {
                 ? 'NEXA · Değerlendirme'
                 : tab === 'arsiv'
                   ? 'NEXA · Arşiv'
-                  : tab === 'kayit'
-                    ? 'NEXA · Katılım formu'
-                    : tab === 'yok'
-                      ? 'NEXA · Sayfa bulunamadı'
-                      : 'NEXA · Özel uygulama ve otomasyon';
+                  : tab === 'yok'
+                    ? 'NEXA · Sayfa bulunamadı'
+                    : 'NEXA · Özel uygulama ve otomasyon';
   }, [tab]);
 
   // The test runs without the site's menu and footer: nothing to wander off to, no links to it anywhere.
@@ -61,13 +58,6 @@ export default function App() {
     return (
       <div className="site tab-test">
         <AssessmentPage key={hash} track={hash.startsWith('#/test/stajyer') ? 'stajyer' : 'fellow'} />
-      </div>
-    );
-
-  if (tab === 'kayit')
-    return (
-      <div className="site tab-test">
-        <KayitPage key={hash} track={hash.startsWith('#/kayit/stajyer') ? 'stajyer' : 'fellow'} />
       </div>
     );
 
@@ -93,14 +83,6 @@ export default function App() {
           >
             <span className="dot" style={{ background: 'var(--gold)' }} />
             EKİP
-          </a>
-          <a
-            href="#/arsiv"
-            className={tab === 'arsiv' ? 'active' : ''}
-            aria-current={tab === 'arsiv' ? 'page' : undefined}
-          >
-            <span className="dot" style={{ background: 'var(--pink)' }} />
-            ARŞİV
           </a>
         </nav>
         <div className="nav-end">

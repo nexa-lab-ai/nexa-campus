@@ -208,7 +208,7 @@ export default function TeamPage() {
             <FormLink kind="contact" preset="isbirligi" className="btn">
               Bize yaz
             </FormLink>
-            <a className="btn ghost" href="#/arsiv">
+            <a className="btn small ghost" href="#/arsiv">
               Arşiv · kayıt, başvuru, sınav
             </a>
             {mail && (

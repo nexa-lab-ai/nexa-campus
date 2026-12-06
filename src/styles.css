@@ -2155,14 +2155,16 @@ section {
     grid-template-columns: 1fr;
   }
 }
-@media (max-width: 440px) {
-  .tabs {
-    gap: 2px;
-  }
-  .tabs a {
-    gap: 5px;
-    padding: 7px 8px;
-    font-size: 11px;
-    letter-spacing: 0.06em;
+.programs.roles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.roles-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  .programs.roles {
+    grid-template-columns: 1fr;
   }
 }

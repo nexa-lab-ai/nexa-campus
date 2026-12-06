@@ -51,8 +51,44 @@ export const KAYIT = {
 };
 
 // Sitedeki Arşiv bölümü (#/arsiv): kabul alanların formları ve değerlendirme testleri tek yerde.
+export type ArsivSection = 'kayit' | 'basvuru' | 'sinav';
+
 export const ARSIV = {
   title: 'Arşiv',
+  choices: [
+    {
+      id: 'kayit',
+      title: 'Kayıt',
+      text: 'Kabul aldıysan: kişisel bilgi formu ve katılım formu.',
+      color: 'var(--mint)'
+    },
+    {
+      id: 'basvuru',
+      title: 'Başvuru',
+      text: 'NEXA Lab Fellowship ya da NEXA Stajyer başvurusu.',
+      color: 'var(--violet)'
+    },
+    {
+      id: 'sinav',
+      title: 'Sınav',
+      text: 'Fellow ve Stajyer değerlendirme testleri.',
+      color: 'var(--gold)'
+    }
+  ] as { id: ArsivSection; title: string; text: string; color: string }[],
+  apply: [
+    {
+      title: 'Fellowship başvurusu',
+      text: 'Alana yeni girenler için hazırlık dönemi. CV istemiyoruz.',
+      href: '#/basvur/fellow',
+      color: 'var(--violet)'
+    },
+    {
+      title: 'Stajyer başvurusu',
+      text: 'Gerçek ürün deneyimi olanlar için. CV linki zorunlu.',
+      href: '#/basvur/stajyer',
+      color: 'var(--teal)'
+    }
+  ],
   steps: [
     {
       no: '01',

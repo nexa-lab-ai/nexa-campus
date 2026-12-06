@@ -2,19 +2,26 @@ import { useEffect, useState, type FormEvent } from 'react';
 import Kvkk from '../components/Kvkk';
 import Taahhutname from '../components/Taahhutname';
 import { CONTACT } from '../content/site';
-import { ARSIV, KAYIT } from '../content/kayit';
+import { ARSIV, KAYIT, type ArsivSection } from '../content/kayit';
 import { TRACKS, type Track } from '../content/program';
 import { TAAHHUT } from '../content/taahhutname';
 import { FORMS_READY, cooldownActive, sendForm } from '../lib/forms';
 
 type Status = 'idle' | 'sending' | 'done' | 'error';
 
+/** #/arsiv shows the chooser; #/arsiv/kayit, /basvuru and /sinav open a section (#/arsiv/bilgi = kayıt, at the form). */
+function sectionFromHash(): ArsivSection | null {
+  const sub = location.hash.split(/[/?]/)[2] || '';
+  if (sub === 'bilgi') return 'kayit';
+  return sub === 'kayit' || sub === 'basvuru' || sub === 'sinav' ? sub : null;
+}
+
 export default function ArsivPage() {
-  // #/arsiv/bilgi opens the page at the form.
+  const section = sectionFromHash();
   useEffect(() => {
-    if (location.hash.startsWith('#/arsiv/bilgi'))
-      setTimeout(() => document.getElementById('bilgi')?.scrollIntoView({ behavior: 'smooth' }), 60);
-  }, []);
+    const id = location.hash.startsWith('#/arsiv/bilgi') ? 'bilgi' : section ? 'arsiv-bolum' : '';
+    if (id) setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 60);
+  }, [section]);
   return (
     <section className="apply wrap arsiv">
       <header className="apply-head">
@@ -22,48 +29,92 @@ export default function ArsivPage() {
           {ARSIV.title} · {KAYIT.term}
         </span>
         <h1>
-          Formlar ve testler,
+          Ne yapmak
           <br />
-          <span className="grad">tek yerde.</span>
+          <span className="grad">istiyorsun?</span>
         </h1>
-        <p className="lead">
-          Kabul aldıysan önce kişisel bilgi formunu, sonra programının katılım formunu doldur. Son gün:{' '}
-          <b>{KAYIT.deadline}</b>.
-        </p>
+        <p className="lead">Kayıt, başvuru ya da sınav: birini seç, ilgili formlar açılsın.</p>
       </header>
 
-      <p className="form-sub">Kabul alanlar için</p>
-      <div className="arsiv-grid">
-        {ARSIV.steps.map(s => (
-          <a key={s.href} className="arsiv-card" href={s.href} style={{ ['--c' as string]: s.color }}>
-            <span className="mono arsiv-no">ADIM {s.no}</span>
-            <b>{s.title}</b>
-            <span>{s.text}</span>
-            <span className="arsiv-go">Aç →</span>
+      <nav className="arsiv-grid arsiv-choices" aria-label="Arşiv bölümleri">
+        {ARSIV.choices.map(c => (
+          <a
+            key={c.id}
+            href={'#/arsiv/' + c.id}
+            className={'arsiv-card choice' + (section === c.id ? ' on' : '')}
+            aria-current={section === c.id ? 'page' : undefined}
+            style={{ ['--c' as string]: c.color }}
+          >
+            <b>{c.title}</b>
+            <span>{c.text}</span>
+            <span className="arsiv-go">{section === c.id ? 'Açık ↓' : 'Seç →'}</span>
           </a>
         ))}
-      </div>
+      </nav>
 
-      <p className="form-sub">Değerlendirme testleri</p>
-      <div className="arsiv-grid two">
-        {ARSIV.tests.map(t => (
-          <a key={t.href} className="arsiv-card" href={t.href} style={{ ['--c' as string]: 'var(--gold)' }}>
-            <span className="mono arsiv-no">TEST</span>
-            <b>{t.title}</b>
-            <span>{t.text}</span>
-            <span className="arsiv-go">Teste git →</span>
-          </a>
-        ))}
-      </div>
-      <p className="muted arsiv-note">
-        Testler süreli ve bir e-posta adresiyle yalnızca bir kez gönderilir. Başla'ya basmadan önce kuralları oku.
-      </p>
+      <div id="arsiv-bolum" className="arsiv-section">
+        {section === 'kayit' && (
+          <>
+            <p className="form-sub">Kayıt · kabul alanlar için</p>
+            <p className="muted arsiv-note">
+              Önce kişisel bilgi formunu, sonra programının katılım formunu doldur. Son gün: <b>{KAYIT.deadline}</b>.
+            </p>
+            <div className="arsiv-grid">
+              {ARSIV.steps.map(s => (
+                <a key={s.href} className="arsiv-card" href={s.href} style={{ ['--c' as string]: s.color }}>
+                  <span className="mono arsiv-no">ADIM {s.no}</span>
+                  <b>{s.title}</b>
+                  <span>{s.text}</span>
+                  <span className="arsiv-go">Aç →</span>
+                </a>
+              ))}
+            </div>
+            <div id="bilgi" className="arsiv-form">
+              <p className="form-sub">Adım 01</p>
+              <h2>Kişisel bilgi formu</h2>
+              <p className="lead">
+                Kendini tanıt; KVKK aydınlatma metnini ve Gizlilik ve Çalışma Taahhütnamesi'ni onayla.
+              </p>
+              <BilgiForm />
+            </div>
+          </>
+        )}
 
-      <div id="bilgi" className="arsiv-form">
-        <p className="form-sub">Adım 01</p>
-        <h2>Kişisel bilgi formu</h2>
-        <p className="lead">Kendini tanıt; KVKK aydınlatma metnini ve Gizlilik ve Çalışma Taahhütnamesi'ni onayla.</p>
-        <BilgiForm />
+        {section === 'basvuru' && (
+          <>
+            <p className="form-sub">Başvuru</p>
+            <div className="arsiv-grid two">
+              {ARSIV.apply.map(a => (
+                <a key={a.href} className="arsiv-card" href={a.href} style={{ ['--c' as string]: a.color }}>
+                  <span className="mono arsiv-no">BAŞVURU</span>
+                  <b>{a.title}</b>
+                  <span>{a.text}</span>
+                  <span className="arsiv-go">Başvur →</span>
+                </a>
+              ))}
+            </div>
+            <p className="muted arsiv-note">Başvurusu uygun bulunanlara değerlendirme testi e-postayla gönderilir.</p>
+          </>
+        )}
+
+        {section === 'sinav' && (
+          <>
+            <p className="form-sub">Sınav · değerlendirme testleri</p>
+            <div className="arsiv-grid two">
+              {ARSIV.tests.map(t => (
+                <a key={t.href} className="arsiv-card" href={t.href} style={{ ['--c' as string]: 'var(--gold)' }}>
+                  <span className="mono arsiv-no">TEST</span>
+                  <b>{t.title}</b>
+                  <span>{t.text}</span>
+                  <span className="arsiv-go">Teste git →</span>
+                </a>
+              ))}
+            </div>
+            <p className="muted arsiv-note">
+              Testler süreli ve bir e-posta adresiyle yalnızca bir kez gönderilir. Başla'ya basmadan önce kuralları oku.
+            </p>
+          </>
+        )}
       </div>
     </section>
   );

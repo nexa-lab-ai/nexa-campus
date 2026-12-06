@@ -156,7 +156,7 @@ export default function App() {
             <a href="#/">NEXA</a>
             <a href="#/lab">NEXA LAB · Kampüs</a>
             <a href="#/ekip">Ekip & Stajyerler</a>
-            <a href="#/arsiv">Arşiv · formlar ve testler</a>
+            <a href="#/arsiv">Arşiv · kayıt, başvuru, sınav</a>
             <FormLink kind="apply">Stajyer & Fellow başvurusu</FormLink>
             <a
               href="#/lab"

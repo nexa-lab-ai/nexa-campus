@@ -158,9 +158,7 @@ function KayitForm() {
         GitHub: get('github'),
         LinkedIn: get('linkedin') || '—',
         'Kendini tanıtıyor': get('tanitim'),
-        'Cuma ve Pazar buluşmaları': get('bulusma'),
         'Kullandığı AI araçları': get('ai') || '—',
-        'Yoğun dönemleri (sınav vb.)': get('yogun') || '—',
         ...(stajyer
           ? {
               'Çalışmak istediği alanlar': areas.join(', '),
@@ -265,18 +263,6 @@ function KayitForm() {
         <input name="ai" maxLength={200} placeholder="ör. Claude, ChatGPT, Cursor, Copilot" />
       </label>
 
-      <p className="form-sub">Çalışma düzeni</p>
-      <div className="grid2">
-        <Select
-          name="bulusma"
-          label="Cuma 20.00 ödevlendirme ve Pazar 19.00 sunum buluşmalarına katılabilir misin? *"
-          options={KAYIT.attend}
-        />
-        <label>
-          Bu dönemde yoğun olacağın tarihler (sınav, proje teslimi vb.)
-          <input name="yogun" maxLength={200} placeholder="ör. 5–16 Ocak finaller" />
-        </label>
-      </div>
       <label>
         Eklemek veya sormak istediğin bir şey
         <textarea name="ek" maxLength={1000} rows={2} />

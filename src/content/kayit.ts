@@ -44,7 +44,6 @@ export const KAYIT = {
     'Zorlanıyorsan erken söyle: ekipte en pahalı hata sessizliktir.'
   ],
   areas: ['Frontend', 'Backend', 'Mobil', 'AI & veri', 'Otomasyon', 'Tasarım / UI', 'Araştırma', 'İçerik & video'],
-  attend: ['Evet, her hafta katılabilirim', 'Çoğu hafta katılabilirim', 'Bu saatler bana uymuyor'],
   classes: ['Hazırlık', '1. sınıf', '2. sınıf', '3. sınıf', '4. sınıf', 'Yüksek lisans', 'Mezun']
 };
 

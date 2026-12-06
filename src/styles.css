@@ -997,6 +997,7 @@ section {
   .tabs a {
     padding: 7px 12px;
     font-size: 12px;
+    white-space: nowrap;
   }
   .logo b {
     display: none;
@@ -2060,5 +2061,88 @@ section {
   }
   .test-q-text {
     font-size: 16px;
+  }
+}
+
+/* Arşiv (#/arsiv): formlar ve testler */
+.arsiv .form-sub {
+  margin: 6px 0 12px;
+}
+.arsiv-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 26px;
+}
+.arsiv-grid.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 10px;
+}
+.arsiv-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: #0a0f22;
+  text-decoration: none;
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
+}
+.arsiv-card:hover,
+.arsiv-card:focus-visible {
+  border-color: var(--c);
+  transform: translateY(-2px);
+}
+.arsiv-card b {
+  font: 600 18px var(--display);
+}
+.arsiv-card span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.arsiv-card .arsiv-no {
+  font: 700 11px var(--mono);
+  letter-spacing: 0.12em;
+  color: var(--c);
+}
+.arsiv-card .arsiv-go {
+  margin-top: auto;
+  padding-top: 6px;
+  color: var(--c);
+  font-weight: 600;
+}
+.arsiv-note {
+  font-size: 14px;
+  margin-bottom: 40px;
+}
+.arsiv-form {
+  scroll-margin-top: 90px;
+}
+.arsiv-form h2 {
+  font: 600 30px var(--display);
+  margin-bottom: 8px;
+}
+.arsiv-form .lead {
+  margin-bottom: 20px;
+}
+@media (max-width: 760px) {
+  .arsiv-grid,
+  .arsiv-grid.two,
+  .arsiv .grid3 {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 440px) {
+  .tabs {
+    gap: 2px;
+  }
+  .tabs a {
+    gap: 5px;
+    padding: 7px 8px;
+    font-size: 11px;
+    letter-spacing: 0.06em;
   }
 }

@@ -44,14 +44,9 @@ export const PROCESS = [
   { title: 'Teslim & bakım', text: 'Yayına alma, eğitim ve sürekli iyileştirme.' }
 ];
 
-// Yayınlanan uygulamalar. Açıklamaları ve bağlantıları ekip doldurur.
-export const PRODUCTS: { name: string; text?: string; url?: string; color: string }[] = [
-  { name: 'Dayframe', text: 'Alışkanlık takibi ve haftalık program bir arada kişisel planlayıcı.', color: '#38d9c0' },
-  { name: 'Spotbox', color: '#4cbcff' },
-  { name: 'DigiDaze', color: '#ff7ec8' },
-  { name: 'Solbound', color: '#ffb547' },
-  { name: 'FindTheBest', color: '#9d8cff' }
-];
+// Yayınlanan uygulamalar. Şimdilik boş: liste boşken ana sayfadaki "Ürünler" bölümü ve sayaç görünmez.
+// Eklemek için: { name: 'Ad', text: 'Kısa açıklama', url: 'https://…', color: '#38d9c0' }
+export const PRODUCTS: { name: string; text?: string; url?: string; color: string }[] = [];
 
 // Haftalık ritim: program takvimi tek kaynaktan (PROGRAM.week) + kampüsün nasıl güncellendiği.
 // Son kart programın parçası değil, bu yüzden başvuru sayfasındaki takvimde görünmez.
@@ -98,7 +93,7 @@ export const MISSIONS = [
     color: '#7ee0ff',
     steps: [
       { id: 'gozde', label: 'Soru' },
-      { id: 'lyra', label: 'Kaynak taraması' },
+      { id: 'neuron', label: 'Kaynak taraması' },
       { id: 'tensor', label: 'Deney tasarımı' },
       { id: 'sigma', label: 'Analiz' },
       { id: 'gozde', label: 'Rapor' }
@@ -109,11 +104,11 @@ export const MISSIONS = [
     title: 'Fellow ilk haftası',
     color: '#aab3d9',
     steps: [
-      { id: 'fellow1', label: 'Katıldı' },
+      { id: 'kutay', label: 'Katıldı' },
       { id: 'docker', label: 'Ortam kurulumu' },
-      { id: 'mehmet', label: 'Mentor eşleşmesi' },
-      { id: 'atlas', label: 'İlk görev' },
-      { id: 'fellow1', label: 'Haftalık sunum' }
+      { id: 'yaver', label: 'Mentor eşleşmesi' },
+      { id: 'tensor', label: 'İlk görev' },
+      { id: 'kutay', label: 'Haftalık sunum' }
     ]
   }
 ];

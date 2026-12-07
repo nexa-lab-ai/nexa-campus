@@ -2168,3 +2168,175 @@ section {
     grid-template-columns: 1fr;
   }
 }
+
+/* group notes (Bursiyer bölümü açıklaması) */
+.group-note {
+  max-width: 720px;
+  margin: -6px 0 16px;
+  font-size: 14px;
+}
+
+/* ---------- Yılbaşı teması (aralık–ocak; src/lib/season.ts) ---------- */
+.snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  overflow: hidden;
+}
+.snowfall i {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: #f4f8ff;
+  box-shadow: 0 0 6px rgba(244, 248, 255, 0.6);
+  animation: nySnow linear infinite;
+}
+.snowfall i.far {
+  filter: blur(0.6px);
+}
+@keyframes nySnow {
+  from {
+    transform: translate3d(0, -2vh, 0);
+  }
+  50% {
+    transform: translate3d(var(--drift), 50vh, 0);
+  }
+  to {
+    transform: translate3d(0, 104vh, 0);
+  }
+}
+@media (max-width: 700px) {
+  .snowfall i:nth-child(2n) {
+    display: none;
+  }
+}
+
+/* string lights under the menu bar */
+.season-newyear .nav::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 8px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 9px 4px, #ff5a6e 2.4px, transparent 3px) 0 0 / 72px 8px repeat-x,
+    radial-gradient(circle at 27px 4px, #ffd166 2.4px, transparent 3px) 0 0 / 72px 8px repeat-x,
+    radial-gradient(circle at 45px 4px, #7cf2d0 2.4px, transparent 3px) 0 0 / 72px 8px repeat-x,
+    radial-gradient(circle at 63px 4px, #6fb6ff 2.4px, transparent 3px) 0 0 / 72px 8px repeat-x;
+  filter: drop-shadow(0 0 4px rgba(255, 209, 102, 0.55));
+  animation: nyLights 1.6s steps(2) infinite;
+}
+@keyframes nyLights {
+  50% {
+    filter: drop-shadow(0 0 1px rgba(255, 209, 102, 0.2)) brightness(0.65);
+  }
+}
+.season-newyear .grad {
+  background: linear-gradient(100deg, #ffd166, #ff6b81 50%, #7cf2d0);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.logo svg {
+  overflow: visible;
+}
+.logo-hat {
+  transform-origin: 34px 10px;
+  animation: nyHat 4s ease-in-out infinite;
+}
+@keyframes nyHat {
+  0%,
+  80%,
+  100% {
+    transform: rotate(0);
+  }
+  88% {
+    transform: rotate(-6deg);
+  }
+  94% {
+    transform: rotate(4deg);
+  }
+}
+
+/* celebration ribbon under the menu */
+.ny-ribbon {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(1180px, calc(100% - 40px));
+  margin: 16px auto 0;
+  padding: 10px 14px 10px 16px;
+  border: 1px solid rgba(255, 107, 129, 0.35);
+  border-radius: 14px;
+  background:
+    linear-gradient(100deg, rgba(224, 80, 80, 0.16), rgba(255, 209, 102, 0.08) 55%, rgba(56, 217, 192, 0.12)),
+    var(--panel);
+  font-size: 14px;
+}
+.ny-ribbon p {
+  flex: 1;
+  color: var(--muted);
+}
+.ny-ribbon b {
+  color: var(--ink);
+}
+.ny-ribbon-icon {
+  font-size: 20px;
+}
+.ny-ribbon-link {
+  white-space: nowrap;
+  font-weight: 600;
+  color: #ffd166;
+  text-decoration: none;
+}
+.ny-ribbon-link:hover {
+  text-decoration: underline;
+}
+.ny-ribbon-close {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.ny-ribbon-close:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.06);
+}
+@media (max-width: 640px) {
+  .ny-ribbon {
+    flex-wrap: wrap;
+  }
+  .ny-ribbon p {
+    flex-basis: calc(100% - 70px);
+  }
+}
+.season-newyear .footer {
+  position: relative;
+}
+.season-newyear .footer::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 10px;
+  pointer-events: none;
+  background: radial-gradient(circle at 10px 0, #eaf2ff 7px, transparent 7.5px) 0 0 / 26px 10px repeat-x;
+  opacity: 0.85;
+}
+.ny-foot {
+  color: #ffd166;
+}
+@media (prefers-reduced-motion: reduce) {
+  .snowfall {
+    display: none;
+  }
+}

@@ -777,6 +777,128 @@ def xmas_tree(cx, cy):
         it.add(o)
     obst(cx - 0.3, cy - 0.3, cx + 0.48, cy + 0.52)
 
+def gifts(cx, cy):
+    """A small pile of wrapped presents (c-xmas)."""
+    with Item(cx + 0.25, cy + 0.2, bias=1) as it:
+        o = '<g class="c-xmas">'
+        for (dx, dy, w, h, top, l, r, rib) in [(0, 0, 0.32, 9, "#e05050", "#b83c3c", "#9e3232", "#ffd166"),
+                                                (0.36, 0.05, 0.26, 7, "#38d9c0", "#2aa792", "#22907e", "#ffffff"),
+                                                (0.12, 0.34, 0.24, 6, "#ffd166", "#d9ad4a", "#c0973c", "#e05050")]:
+            o += box(cx + dx, cy + dy, w, w, h, top, l, r)
+            o += line(P(cx + dx + w / 2, cy + dy, h + 0.2), P(cx + dx + w / 2, cy + dy + w, h + 0.2), rib, 1.4)
+            o += line(P(cx + dx, cy + dy + w / 2, h + 0.2), P(cx + dx + w, cy + dy + w / 2, h + 0.2), rib, 1.4)
+        it.add(o + '</g>')
+    obst(cx, cy, cx + 0.62, cy + 0.58)
+
+def wreath_back(x, h=100):
+    """Door wreath on the back wall (y = 0) with a red bow (c-xmas)."""
+    X, Y = P(x, 0, h)
+    o = f'<g class="c-xmas" transform="matrix(1,0.5,0,1,{X:.1f},{Y:.1f})">'
+    o += '<circle cx="0" cy="0" r="9" fill="none" stroke="#2c8a59" stroke-width="5"></circle>'
+    o += '<circle cx="0" cy="0" r="9" fill="none" stroke="#35996a" stroke-width="2" stroke-dasharray="3 4"></circle>'
+    for k in range(6):
+        a = k * math.pi / 3 + 0.4
+        o += f'<circle cx="{9 * math.cos(a):.1f}" cy="{9 * math.sin(a):.1f}" r="1.5" fill="#e05050"></circle>'
+    o += '<path d="M0 9 l-5 -3 v6 z M0 9 l5 -3 v6 z" fill="#e05050"></path></g>'
+    WALLART.append(o)
+
+def xmas_sign_back(x1, x2, h1, h2, text, color, size=11):
+    """Neon 'new year' sign on the back wall, only in the winter season (c-xmas)."""
+    o = plane_y(x1, x2, 0, h1, h2, "#0c1024", f' stroke="{color}" stroke-width="1.6" class="yhq-neon"')
+    X, Y = P(x1 + 0.25, 0, (h1 + h2) / 2 - size * 0.38)
+    o += f'<text transform="matrix(1,0.5,0,1,{X:.1f},{Y:.1f})" font-family="Space Grotesk, Inter, sans-serif" font-size="{size}" font-weight="700" fill="{color}" textLength="{(x2 - x1 - 0.5) * 32:.1f}" lengthAdjust="spacingAndGlyphs" class="yhq-neon">{text}</text>'
+    WALLART.append('<g class="c-xmas">' + o + '</g>')
+
+def garland(points):
+    """String lights draped between wall points (c-xmas); bulbs blink in three phases."""
+    d, bulbs = "", ""
+    for i, (a, b) in enumerate(zip(points, points[1:])):
+        mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 6
+        d += (f"M{a[0]:.1f} {a[1]:.1f} " if i == 0 else "") + f"Q{mx:.1f} {my:.1f} {b[0]:.1f} {b[1]:.1f} "
+        col = ["#e05050", "#ffd166", "#4cbcff", "#86e886"][i % 4]
+        bulbs += f'<circle class="c-tl c-tl{i % 3}" cx="{mx:.1f}" cy="{my - 2.6:.1f}" r="1.9" fill="{col}"></circle>'
+    WALLART.append(f'<g class="c-xmas"><path d="{d}" stroke="#2c6b45" stroke-width="1.6" fill="none"></path>{bulbs}</g>')
+
+def cat_corner(x1, y1, x2, y2):
+    """Fireplace room between the bursiyer offices: home of Tarçın, the office cat (bed, cat tree, toys)."""
+    zone = "cozy"
+    floor_zone(x1, y1, x2, y2, "#2e2430", "planks", "#382b3a")
+    rug(x1 + 0.9, y1 + 3.0, 2.8, 2.4, "#4a2630", "#e05050")
+    # fireplace against the left glass, opening toward +x
+    fx, fy, fl = x1 + 0.1, y1 + 3.1, 1.9
+    with Item(fx + 0.35, fy + fl / 2, bias=2) as it:
+        it.add(box(fx, fy, 0.65, fl, 40, "#7a4a3a", "#6a3e30", "#5a3428"))
+        for k in range(4):  # brick lines on the front face
+            it.add(line(P(fx + 0.65, fy, 8 + k * 9), P(fx + 0.65, fy + fl, 8 + k * 9), "#4e2c22", 0.8))
+        it.add(box(fx - 0.05, fy - 0.08, 0.8, fl + 0.16, 4, "#d8c8b0", "#b8a890", "#a09078", z0=40))  # mantle
+        it.add(box(fx + 0.05, fy + 0.5, 0.45, fl - 1.0, 50, "#6a3e30", "#5a3428", "#4e2c22", z0=44))  # chimney
+        it.add(plane_x(fx + 0.66, fy + 0.45, fy + fl - 0.45, 4, 26, "#160c0a"))
+        X, Y = P(fx + 0.66, fy + fl / 2, 4)
+        it.add(f'<ellipse class="c-fireglow" cx="{X:.1f}" cy="{Y+4:.1f}" rx="34" ry="14" fill="#ff9f4a"></ellipse>')
+        for k, (dx, hh, col) in enumerate([(-6, 16, "#ff5a2e"), (0, 22, "#ff9f4a"), (6, 15, "#ff5a2e"), (-2, 11, "#ffd166"), (3, 10, "#ffe7a3")]):
+            it.add(f'<path class="c-flame c-flame{k % 3}" d="M{X+dx-4:.1f} {Y:.1f} Q{X+dx-3:.1f} {Y-hh*0.6:.1f} {X+dx:.1f} {Y-hh:.1f} Q{X+dx+3:.1f} {Y-hh*0.6:.1f} {X+dx+4:.1f} {Y:.1f} Z" fill="{col}"></path>')
+        it.add(line(P(fx + 0.7, fy + 0.55, 2), P(fx + 0.7, fy + fl - 0.55, 2), "#3a2418", 3))  # logs
+        # winter: stockings and a garland on the mantle (c-xmas)
+        o = '<g class="c-xmas">'
+        for k in range(3):
+            X, Y = P(fx + 0.76, fy + 0.4 + k * 0.55, 38)
+            col = ["#e05050", "#38d9c0", "#ffd166"][k]
+            o += f'<path d="M{X-2:.1f} {Y:.1f} h5 v9 q0 3 4 4 q1 3 -3 3 q-6 0 -6 -6 z" fill="{col}"></path><rect x="{X-2.5:.1f}" y="{Y-1:.1f}" width="6" height="3" fill="#ffffff"></rect>'
+        for k in range(8):
+            X, Y = P(fx + 0.75, fy + 0.1 + k * (fl - 0.2) / 7, 44)
+            o += f'<circle cx="{X:.1f}" cy="{Y:.1f}" r="2.4" fill="#2c8a59"></circle><circle class="c-tl c-tl{k % 3}" cx="{X:.1f}" cy="{Y-1:.1f}" r="1" fill="#ffd166"></circle>'
+        it.add(o + '</g>')
+    obst(fx - 0.05, fy - 0.08, fx + 0.75, fy + fl + 0.08)
+    # Tarçın's bed in front of the fire
+    bx, by = fx + 1.35, fy + fl / 2
+    X, Y = P(bx, by, 0)
+    FLOOR.append(f'<ellipse cx="{X:.1f}" cy="{Y:.1f}" rx="17" ry="9" fill="#8a3a4a"></ellipse><ellipse cx="{X:.1f}" cy="{Y-1:.1f}" rx="12" ry="6" fill="#f3d6e0"></ellipse>')
+    spot("cat:bed", (bx, by), None, None, "cat", zone)
+    # yarn ball and a toy mouse
+    X, Y = P(x1 + 3.2, y1 + 6.0, 0)
+    FLOOR.append(f'<circle cx="{X:.1f}" cy="{Y-4:.1f}" r="4" fill="#4cbcff"></circle><path d="M{X-3:.1f} {Y-5:.1f} q3 -2 6 1 M{X-3:.1f} {Y-3:.1f} q3 -2 6 1 M{X:.1f} {Y:.1f} q8 4 14 0" stroke="#2f8ac0" stroke-width="0.8" fill="none"></path>')
+    # cat tree (top-left corner): two posts, three platforms and a little house
+    tx, ty = x1 + 0.2, y1 + 0.45
+    with Item(tx + 0.35, ty + 0.35) as it:
+        for (px, py) in [(tx + 0.15, ty + 0.15), (tx + 0.55, ty + 0.5)]:
+            it.add(line(P(px, py, 0), P(px, py, 66), "#c9a979", 4))
+        it.add(box(tx, ty, 0.7, 0.7, 4, "#d9c8a8", "#b9a888", "#a99878"))
+        it.add(box(tx + 0.05, ty + 0.05, 0.55, 0.55, 18, "#8a6a9a", "#6a4a7a", "#5a3a6a", z0=4))  # house
+        X, Y = P(tx + 0.6, ty + 0.32, 12)
+        it.add(f'<ellipse cx="{X:.1f}" cy="{Y:.1f}" rx="4" ry="5" fill="#2a1a3a"></ellipse>')
+        it.add(box(tx - 0.05, ty - 0.05, 0.8, 0.8, 3, "#d9c8a8", "#b9a888", "#a99878", z0=40))
+        it.add(box(tx + 0.05, ty + 0.05, 0.6, 0.6, 3, "#d9c8a8", "#b9a888", "#a99878", z0=66))
+        X, Y = P(tx + 0.35, ty + 0.35, 69)
+        it.add(f'<ellipse cx="{X:.1f}" cy="{Y:.1f}" rx="9" ry="4.5" fill="#f3d6e0"></ellipse>')
+        X, Y = P(tx + 0.7, ty + 0.5, 34)
+        it.add(line((X, Y - 6), (X, Y + 6), "#f4f1ea", 1) + f'<circle cx="{X:.1f}" cy="{Y+8:.1f}" r="2.2" fill="#ff7eb0"></circle>')
+    obst(tx - 0.05, ty - 0.05, tx + 0.75, ty + 0.75)
+    spot("cat:tree", (tx + 0.35, ty + 0.35), (tx + 0.35, ty + 1.2), {"elev": 69, "back": False}, "cat", zone)
+    # food and water bowls
+    X, Y = P(x1 + 1.3, y1 + 1.6, 0)
+    FLOOR.append(f'<ellipse cx="{X:.1f}" cy="{Y:.1f}" rx="6" ry="3" fill="#e05050"></ellipse><ellipse cx="{X:.1f}" cy="{Y-1:.1f}" rx="4" ry="1.8" fill="#8a5a2b"></ellipse>'
+                 f'<ellipse cx="{X+14:.1f}" cy="{Y+5:.1f}" rx="6" ry="3" fill="#4cbcff"></ellipse><ellipse cx="{X+14:.1f}" cy="{Y+4:.1f}" rx="4" ry="1.8" fill="#bfe6ff"></ellipse>')
+    spot("cat:bowl", (x1 + 1.75, y1 + 2.0), None, None, "cat", zone)
+    # coffee table with cocoa and cookies, warm sofa facing the fire
+    ctx, cty = x1 + 1.0, y1 + 5.7
+    def treats():
+        o = cup_svg(ctx + 0.3, cty + 0.3, 11, "#8a4f2e")
+        X, Y = P(ctx + 0.85, cty + 0.3, 11)
+        o += f'<ellipse cx="{X:.1f}" cy="{Y:.1f}" rx="7" ry="3.5" fill="#f4f1ea"></ellipse>'
+        for k in range(3): o += f'<circle cx="{X-3+k*3:.1f}" cy="{Y-1:.1f}" r="1.8" fill="#c8894a"></circle>'
+        return o
+    chunked(ctx, cty, 1.4, 0.6, 0, lambda a, b: box(a, cty, b - a, 0.6, 11, "#8b7356", "#5e4c39", "#4e3f30"), [(ctx + 0.3, treats)], cw=0.7)
+    obst(ctx, cty, ctx + 1.4, cty + 0.6)
+    sofa_plus(x1 + 0.4, y2 - 1.05, 2.0, "cozy:s", zone, 2, ("#a84a4a", "#963e3e", "#7a3030", "#6a2828"))
+    xmas_tree(x2 - 0.6, y1 + 5.4)
+    gifts(x2 - 0.75, y1 + 6.4)
+    plant(x2 - 0.65, y1 + 0.35, True, 1)
+    floor_lamp(x2 - 0.45, y2 - 0.55)
+    glass_x(x1, y1, y2, "#ff9f6b"); glass_x(x2, y1, y2, "#ff9f6b")
+    glass_y(y1, x1, x2, "#ff9f6b", doors=[(x1 + 2.7, x1 + 3.9)])
+    glass_y(y2, x1, x2, "#ff9f6b", doors=[(x1 + 2.7, x1 + 3.9)])
+    room_sign(x1 + 0.3, x2 - 0.3, y1, "KEDİ KÖŞESİ", "#ff9f6b")
+
 def lounge(x1, y1, x2, y2):
     floor_zone(x1, y1, x2, y2, "#2c2a38", "planks", "#353244")
     rug(x1 + 0.8, y1 + 1.0, x2 - x1 - 1.6, y2 - y1 - 2.0, "#3a3350", "#4d446a")
@@ -1046,17 +1168,19 @@ for aid, nm, role, col in [("scholar", "Scholar", "Akademik", "#4cbcff"), ("chro
                            ("mentor", "Mentor", "Kariyer", "#4fe0c8"), ("venture", "Venture", "Startup", "#ffb547"), ("metrics", "Metrics", "Reklam", "#ff7eb0"),
                            ("creator", "Creator", "İçerik", "#d29bff"), ("buddy", "Buddy", "Sosyal", "#86e886")]:
     ROSTER.append((aid, nm, role, "gorkem", col, "agent", "gorkem", "live"))
-PEOPLE = [("mehmet", "Mehmet Sağdıç", "#ff8a5b"), ("emirhan", "Emirhan Kocaker", "#5be3a0"), ("gozde", "Gözde Kacar", "#ff7ec8")]
-ASSIST = {"mehmet": ("atlas", "Atlas", "Mehmet’in asistanı"), "emirhan": ("nova", "Nova", "Emirhan’ın asistanı"), "gozde": ("lyra", "Lyra", "Gözde’nin asistanı")}
-for pid, nm, col in PEOPLE:
-    ROSTER.append((pid, nm, "Ekip üyesi", pid, col, "human", pid, "commit"))
+# NEXA bursiyerleri: iş birliğiyle kendi alanlarında ürün geliştirilen kişiler; her birinin odası ve asistanı var.
+BURSIYER = [("mehmet", "Mehmet Sağdıç", "#ff8a5b", "Sponsorluk & network"), ("emirhan", "Emirhan Kocaker", "#5be3a0", "E-ticaret")]
+ASSIST = {"mehmet": ("atlas", "Atlas", "Mehmet’in asistanı"), "emirhan": ("nova", "Nova", "Emirhan’ın asistanı")}
+for pid, nm, col, role in BURSIYER:
+    ROSTER.append((pid, nm, "NEXA Bursiyer · " + role, pid, col, "human", pid, "commit"))
     aid, anm, arole = ASSIST[pid]
     ROSTER.append((aid, anm, arole, pid, shade(col, 0.35), "agent", pid, "commit"))
-NEXA = [("kaan", "Kaan", "#38d9c0"), ("kutay", "Kutay", "#4fa8ff"), ("mustafa", "Mustafa", "#ffcf5c"), ("sedat", "Sedat", "#c792ff"), ("tuana", "Tuana", "#ff8fa3")]
+NEXA = [("kaan", "Kaan", "#38d9c0"), ("sedat", "Sedat", "#c792ff")]
 for pid, nm, col in NEXA:
     ROSTER.append((pid, nm, "NEXA stajyer ekibi", "nexa", col, "human", pid, "commit"))
-for k in range(6):
-    ROSTER.append((f"fellow{k+1}", f"Fellow {k+1}", "Yeni katılan", "genel", "#aab3d9", "human", f"fellow{k+1}", "commit"))
+FELLOWS = [("gozde", "Gözde Kacar", "#ff7ec8"), ("tuana", "Tuana", "#ff8fa3"), ("kutay", "Kutay", "#4fa8ff"), ("mustafa", "Mustafa", "#ffcf5c")]
+for pid, nm, col in FELLOWS:
+    ROSTER.append((pid, nm, "NEXA Fellow", "genel", col, "human", pid, "commit"))
 for aid, nm, role, col in [("forge", "Forge", "Backend", "#5b9cff"), ("kernel", "Kernel", "Systems", "#5b9cff"), ("patch", "Patch", "QA", "#5b9cff"),
                            ("socket", "Socket", "Realtime", "#5b9cff"), ("pixel", "Pixel", "UI tasarım", "#ff8fd6"), ("palette", "Palette", "Marka", "#ff8fd6"),
                            ("ledger", "Ledger", "Finans", "#ffcf5c"), ("signal", "Signal", "Topluluk", "#ffcf5c"), ("docker", "Docker", "DevOps", "#38d9c0"),
@@ -1096,7 +1220,7 @@ for i in range(4):
     spot(f"mine:talk{i}", (10.6 + i * 1.45 + 1.18, 0.95), None, None, "talk", "mine")
 cafe(21.4, 0.0, 32.6, 8.6)
 team_room(33.6, 0.2, 44.3, 9.2, "NEXA", "#38d9c0", [
-    (35.4, 2.2, 5, [(p[0], "triple") for p in NEXA], [(None, "dual")] * 5, "nexa")],
+    (35.4, 2.2, 5, [(p[0], "triple") for p in NEXA] + [(None, "dual")] * (5 - len(NEXA)), [(None, "dual")] * 5, "nexa")],
     "nexa", door_left=(0.8, 2.0), door_bottom=(42.6, 43.8))
 rug(35.8, 5.4, 6.2, 3.2, "#1f3a44", "#38d9c0")
 meet_table(36.2, 6.3, 5.0, 1.1, "nexa", 5, "nexa")
@@ -1108,19 +1232,19 @@ with Item(34.0, 6.9, bias=-2) as it:
 obst(33.6, 5.6, 33.8, 8.2)
 wall_sign_right(34.4, 43.0, 124, 138, "NEXA · STAJYER EKİBİ", "#38d9c0", 11)
 team_room(44.3, 0.2, 56.0, 9.2, "FELLOWSHIP", "#aab3d9", [
-    (46.4, 2.2, 5, [("fellow1", "dual"), ("fellow2", "dual"), ("fellow3", "dual"), ("forge", "triple"), ("kernel", "triple")],
-                   [("fellow4", "dual"), ("fellow5", "dual"), ("fellow6", "dual"), ("patch", "dual"), ("socket", "dual")], "fel"),
+    (46.4, 2.2, 5, [("gozde", "dual"), ("tuana", "dual"), (None, "dual"), ("forge", "triple"), ("kernel", "triple")],
+                   [("kutay", "dual"), ("mustafa", "dual"), (None, "dual"), ("patch", "dual"), ("socket", "dual")], "fel"),
     (46.4, 6.1, 5, [("pixel", "dual"), ("palette", "dual"), ("ledger", "dual"), ("signal", "single"), (None, "dual")],
                    [("docker", "triple"), ("sentinel", "triple"), (None, "dual"), (None, "dual"), (None, "dual")], "fel2")],
     "fellow", door_left=None, door_bottom=(44.9, 46.1), nook=(55.2, 5.0))
 wall_sign_right(45.4, 55.0, 124, 138, "FELLOWSHIP · GENEL OFİS", "#aab3d9", 10)
 
 # Band B
-# NEXA Ekip: Görkem's office (top-left) with Mehmet, Gözde, Emirhan right below it, no name signs
+# Bursiyerler: Mehmet and Emirhan in their rooms, the fireplace + cat corner between them, no name signs
 private_room(0.3, 10.0, 5.1, 18.2, "mehmet", "#ff8a5b", ["atlas"])
-private_room(5.5, 10.0, 10.3, 18.2, "gozde", "#ff7ec8", ["lyra"])
+cat_corner(5.5, 10.0, 10.3, 18.2)
 private_room(10.7, 10.0, 15.5, 18.2, "emirhan", "#5be3a0", ["nova"])
-wall_sign_left(17.6, 11.0, 108, 126, "NEXA EKİP", "#ffd166", 12)
+wall_sign_left(17.6, 11.0, 108, 126, "BURSİYERLER", "#ff9f6b", 12)
 meeting_room(17.1, 10.0, 22.1, 18.2, "t2", "#ffb547", "TOPLANTI 2")
 meeting_room(22.5, 10.0, 31.4, 18.2, "board", "#a99cff", "BOARDROOM", per_side=5)
 war_room(31.8, 10.0, 44.0, 18.2)
@@ -1141,6 +1265,21 @@ stand_sign(50.6, 52.8, 28.6, "FOCUS ODASI", "#ff9f6b")
 
 for (x, y, k) in [(9.6, 0.5, 2), (21.0, 0.5, 1), (33.0, 0.5, 2), (9.7, 19.0, 0), (21.1, 19.2, 1), (32.9, 19.2, 0), (0.6, 8.6, 0), (20.9, 9.4, 2), (44.1, 19.0, 1)]:
     plant(x, y, True, k)
+
+# New-year decoration (all c-xmas: shown in December and January only)
+garland([P(0.4 + k * 0.8, 0, 137) for k in range(70)])
+garland([P(0, 0.4 + k * 0.8, 137) for k in range(40)])
+for x in (4.65, 10.0, 15.5, 38.5, 44.2, 50.3):
+    wreath_back(x)
+xmas_sign_back(29.9, 33.9, 104, 124, "MUTLU YILLAR · 2027", "#ff5a6e", 11)
+xmas_tree(31.75, 7.2)    # café corner
+xmas_tree(55.25, 7.9)    # fellowship room
+gifts(30.7, 7.7)
+# Tarçın's favourite spots outside the cat corner
+spot("cat:cafe", (24.6, 7.7), None, None, "cat", "cafe")
+spot("cat:lounge", (31.0, 26.9), None, None, "cat", "lounge")
+spot("cat:play", (15.2, 30.9), None, None, "cat", "play")
+spot("cat:lib", (6.0, 26.0), None, None, "cat", "library")
 
 SEAT_AGENT.update({"echo": "studio:pod0", "caption": "studio:pod1", "reel": "studio:edit0", "frame": "studio:edit1"})
 

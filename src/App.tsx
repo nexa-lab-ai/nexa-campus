@@ -10,6 +10,10 @@ import ArsivPage from './pages/ArsivPage';
 import FormModal from './components/FormModal';
 import FormLink from './components/FormLink';
 import { CONTACT } from './content/site';
+import { NewYearRibbon, Snowfall } from './components/NewYear';
+import { newYear } from './lib/season';
+
+const NY = newYear();
 
 type Tab = 'nexa' | 'lab' | 'ekip' | 'basvur' | 'iletisim' | 'test' | 'arsiv' | 'yok';
 const tabFromHash = (): Tab => {
@@ -39,7 +43,7 @@ export default function App() {
       tab === 'lab'
         ? 'NEXA LAB · Kampüs'
         : tab === 'ekip'
-          ? 'NEXA · Ekip & Stajyerler'
+          ? 'NEXA · Ekip'
           : tab === 'basvur'
             ? 'NEXA · Başvuru'
             : tab === 'iletisim'
@@ -62,7 +66,8 @@ export default function App() {
     );
 
   return (
-    <div className={'site tab-' + tab}>
+    <div className={'site tab-' + tab + (NY.on ? ' season-newyear' : '')}>
+      {NY.on && <Snowfall />}
       <header className="nav">
         <a href="#/" className="nav-brand" aria-label="NEXA ana sayfa">
           <Logo lab={tab === 'lab'} />
@@ -94,6 +99,7 @@ export default function App() {
           </FormLink>
         </div>
       </header>
+      {NY.on && <NewYearRibbon year={NY.year} />}
       <main>
         {tab === 'lab' ? (
           <LabPage key={hash} />
@@ -137,7 +143,7 @@ export default function App() {
             <h4>Bölümler</h4>
             <a href="#/">NEXA</a>
             <a href="#/lab">NEXA LAB · Kampüs</a>
-            <a href="#/ekip">Ekip & Stajyerler</a>
+            <a href="#/ekip">Ekip</a>
             <a href="#/arsiv">Arşiv · kayıt, başvuru, sınav</a>
             <FormLink kind="apply">Stajyer & Fellow başvurusu</FormLink>
             <a
@@ -169,7 +175,9 @@ export default function App() {
           </div>
         </div>
         <div className="wrap footer-base">
-          <span>© {new Date().getFullYear()} NEXA</span>
+          <span>
+            © {new Date().getFullYear()} NEXA{NY.on && <span className="ny-foot"> · Mutlu yıllar, {NY.year}! ❄</span>}
+          </span>
           <span className="mono">Kampüs her commit'te güncellenir</span>
         </div>
       </footer>

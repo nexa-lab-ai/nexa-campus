@@ -1,16 +1,14 @@
 import { useState } from 'react';
 import { CONTACT } from '../content/site';
 import FormLink from '../components/FormLink';
-import { FELLOW_SEATS, PEOPLE, profile, type Person } from '../content/team';
+import { FELLOW_SEATS, PEOPLE, TEAMS, profile, teamOf, type Person } from '../content/team';
 import { NAMES, OWNED, shortName } from '../campus/engine';
 import CharacterSvg from '../campus/Character';
 
 type Filter = 'all' | Person['team'];
 const FILTERS: { id: Filter; label: string; color: string }[] = [
   { id: 'all', label: 'Herkes', color: '#e8ebff' },
-  { id: 'ekip', label: 'NEXA Ekip', color: '#ffd166' },
-  { id: 'stajyer', label: 'NEXA Stajyer', color: '#38d9c0' },
-  { id: 'fellow', label: 'NEXA Fellow', color: '#aab3d9' }
+  ...TEAMS.map(t => ({ id: t.id, label: t.label, color: t.color }))
 ];
 const LINKS: { key: 'linkedin' | 'github' | 'portfolio' | 'email'; label: string; icon: string }[] = [
   {
@@ -62,8 +60,9 @@ function Card({ person }: { person: Person }) {
         <div>
           <h3>{person.name}</h3>
           <span className="profile-role">
-            {p?.role ||
-              (person.team === 'stajyer' ? 'NEXA Stajyer' : person.team === 'fellow' ? 'NEXA Fellow' : 'NEXA Ekip')}
+            {person.team === 'bursiyer'
+              ? teamOf('bursiyer').label + (person.role ? ' · ' + person.role : '')
+              : p?.role || teamOf(person.team).label}
           </span>
           {p?.school && <span className="profile-school">{p.school}</span>}
         </div>
@@ -87,7 +86,7 @@ function Card({ person }: { person: Person }) {
           ))}
         </ul>
       ) : null}
-      {!p && <p className="profile-empty">Profil yakında.</p>}
+      {!p && person.team !== 'bursiyer' && <p className="profile-empty">Profil yakında.</p>}
       <footer>
         <div className="profile-links">
           {links.map(l => {
@@ -131,7 +130,7 @@ function Card({ person }: { person: Person }) {
 export default function TeamPage() {
   const [filter, setFilter] = useState<Filter>('all');
   const list = PEOPLE.filter(p => filter === 'all' || p.team === filter);
-  const groups: Person['team'][] = filter === 'all' ? ['ekip', 'stajyer', 'fellow'] : [filter];
+  const groups: Person['team'][] = filter === 'all' ? TEAMS.map(t => t.id) : [filter];
   const fellows = PEOPLE.filter(p => p.team === 'fellow');
   const openSeats = Math.max(0, FELLOW_SEATS - fellows.length);
   const mail = CONTACT.email;
@@ -139,15 +138,15 @@ export default function TeamPage() {
   return (
     <>
       <section className="team-hero wrap">
-        <span className="kicker">NEXA · Ekip & Stajyerler</span>
+        <span className="kicker">NEXA · Ekip, bursiyerler, fellow'lar ve stajyerler</span>
         <h1>
           NEXA'yı kuran,
           <br />
           <span className="grad">büyüten insanlar.</span>
         </h1>
         <p className="lead">
-          Kurucu ve ekip, NEXA stajyer ekibi ve fellow'lar. Her kartta LinkedIn, GitHub ve portföy bağlantıları; her
-          kişinin kampüste bir masası ve bir karakteri var.
+          Kurucu, birlikte ürün geliştirdiğimiz bursiyerler, fellow'lar ve NEXA stajyer ekibi. Her kartta LinkedIn,
+          GitHub ve portföy bağlantıları; her kişinin kampüste bir masası ve bir karakteri var.
         </p>
         <div className="cta">
           <FormLink kind="apply" className="btn">
@@ -174,12 +173,14 @@ export default function TeamPage() {
       {groups.map(g => {
         const people = list.filter(p => p.team === g);
         if (!people.length && g !== 'fellow') return null;
+        const t = teamOf(g);
         return (
           <section key={g} className="wrap team-group">
             <h2 className="group-title big">
-              <i style={{ background: g === 'ekip' ? '#ffd166' : g === 'stajyer' ? '#38d9c0' : '#aab3d9' }} />
-              {g === 'ekip' ? 'NEXA Ekip' : g === 'stajyer' ? 'NEXA Stajyer' : 'NEXA Fellow'}
+              <i style={{ background: t.color }} />
+              {t.label}
             </h2>
+            {t.note && <p className="muted group-note">{t.note}</p>}
             <div className="profiles">
               {people.map(p => (
                 <Card key={p.id} person={p} />

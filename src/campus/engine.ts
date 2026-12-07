@@ -8,7 +8,8 @@ type Pt = [number, number];
 type Spot = { pt: Pt; app: Pt; sit: { elev: number; back: boolean } | null; kind: string; zone: string };
 type Zone = { name: string; color: string; r: [number, number, number, number]; c: [number, number]; w: number };
 export type Kind = 'human' | 'agent';
-export type Group = 'gorkem' | 'mehmet' | 'emirhan' | 'gozde' | 'nexa' | 'genel';
+/** Campus groups: Görkem and his agents, each bursiyer with their assistant, the stajyer room, the fellowship office. */
+export type Group = 'gorkem' | 'mehmet' | 'emirhan' | 'nexa' | 'genel';
 export type Member = {
   id: string;
   name: string;
@@ -35,6 +36,18 @@ export type Agent = {
 };
 /** Pırıl, the office robot vacuum (the campus mascot): wanders corridors and the café on its own. */
 export type Bot = { x: number; y: number; path: Pt[]; until: number; dir: 1 | -1 };
+/** Tarçın, the office cat: naps by the fireplace, climbs the cat tree, drops by people's desks. */
+export type Cat = {
+  x: number;
+  y: number;
+  path: Pt[];
+  until: number;
+  dir: 1 | -1;
+  spot: string | null;
+  pose: 'walk' | 'sit' | 'sleep';
+  /** whose desk it is walking to */
+  visit?: string | null;
+};
 /** A paper plane Yaver sends to someone's desk: a new task (simulation). */
 export type Plane = { id: string; from: Pt; to: Pt; target: string; at: number; dur: number; landed?: boolean };
 export type FeedItem = { id: string; time: string; who: string; text: string; color: string };
@@ -91,6 +104,7 @@ for (const r of DATA.roster) {
 // Form answers in team.json personalise the campus: character look, colour, favourite break spot, assistant name.
 type TeamEntry = {
   id: string;
+  team?: string;
   name?: string;
   consent?: boolean;
   avatar?: { style?: string; acc?: string; color?: string };
@@ -98,7 +112,9 @@ type TeamEntry = {
   assistant?: string;
   assistantName?: string;
 };
+const TEAM_OF: Record<string, string> = {};
 for (const p of (TEAM as { people: TeamEntry[] }).people) {
+  if (p.team) TEAM_OF[p.id] = p.team;
   if (!NAMES[p.id] || !p.consent) continue;
   if (p.name) NAMES[p.id].name = p.name;
   const a = p.avatar || {};
@@ -108,16 +124,18 @@ for (const p of (TEAM as { people: TeamEntry[] }).people) {
   if (p.hangout && HANGOUT[p.hangout]) FAV[p.id] = HANGOUT[p.hangout];
   if (p.assistant && p.assistantName && NAMES[p.assistant]) NAMES[p.assistant].name = p.assistantName;
 }
-export type Category = 'ekip' | 'stajyer' | 'fellow' | 'asistan';
-/** Site-level grouping used by the filters: NEXA Ekip, Stajyer, Fellow, Asistanlar. */
+export type Category = 'ekip' | 'bursiyer' | 'stajyer' | 'fellow' | 'asistan';
+/** Site-level grouping used by the filters: NEXA Ekip, Bursiyer, Stajyer, Fellow, Asistanlar (team.json decides). */
 export function category(id: string): Category {
   const m = NAMES[id];
   if (m.kind === 'agent') return 'asistan';
-  return m.group === 'nexa' ? 'stajyer' : m.group === 'genel' ? 'fellow' : 'ekip';
+  const t = TEAM_OF[id];
+  if (t === 'ekip' || t === 'bursiyer' || t === 'stajyer' || t === 'fellow') return t;
+  return m.group === 'nexa' ? 'stajyer' : m.group === 'genel' ? 'fellow' : m.group === 'gorkem' ? 'ekip' : 'bursiyer';
 }
 export function shortName(id: string) {
   const m = NAMES[id];
-  return m.kind === 'human' && m.name.includes(' ') && m.group !== 'genel' ? m.name.split(' ')[0] : m.name;
+  return m.kind === 'human' && m.name.includes(' ') ? m.name.split(' ')[0] : m.name;
 }
 
 // ---------- walkable grid + A* (binary heap) ----------
@@ -303,7 +321,7 @@ export function routeFrom(pos: Pt | null, fromKey: string | null, toKey: string)
 // ---------- activities & meetings ----------
 const ACTS: Record<string, { prefix: string[]; label: string; going: string }> = {
   coffee: { prefix: ['coffee:'], label: 'Kafede', going: 'Kafeye gidiyor' },
-  lounge: { prefix: ['lounge:', 'lib:'], label: 'Lounge’da dinleniyor', going: 'Lounge’a gidiyor' },
+  lounge: { prefix: ['lounge:', 'lib:', 'cozy:'], label: 'Lounge’da dinleniyor', going: 'Lounge’a gidiyor' },
   play: { prefix: ['play:arcade', 'play:bean', 'play:fish'], label: 'Oyun alanında', going: 'Oyun alanına gidiyor' },
   gym: { prefix: ['gym:'], label: 'Spor salonunda', going: 'Spor salonuna gidiyor' },
   war: { prefix: ['war:'], label: 'War room’da', going: 'War room’a gidiyor' },
@@ -347,17 +365,17 @@ export const ROOMS: Record<string, { name: string; zone: string; seats: string[]
   },
   fellow: { name: 'Fellowship köşesi', zone: 'Fellowship & genel', seats: ['meet:fellow:0', 'meet:fellow:1'] },
   mehmet: { name: 'Mehmet’in odası', zone: 'Mehmet Sağdıç', seats: ['meet:mehmet:0', 'meet:mehmet:1'] },
-  emirhan: { name: 'Emirhan’ın odası', zone: 'Emirhan Kocaker', seats: ['meet:emirhan:0', 'meet:emirhan:1'] },
-  gozde: { name: 'Gözde’nin odası', zone: 'Gözde Kacar', seats: ['meet:gozde:0', 'meet:gozde:1'] }
+  emirhan: { name: 'Emirhan’ın odası', zone: 'Emirhan Kocaker', seats: ['meet:emirhan:0', 'meet:emirhan:1'] }
 };
 const ofGroup = (g: Group, kind?: Kind) =>
   ORDER.filter(id => NAMES[id].group === g && (!kind || NAMES[id].kind === kind));
+const fellows = () => ofGroup('genel', 'human');
 const EVENTS: { title: string; room: string; ids: () => string[]; color: string; rare?: boolean }[] = [
   {
-    title: 'Liderler toplantısı',
+    title: 'Bursiyer buluşması',
     room: 'board',
-    ids: () => ['gorkem', 'mehmet', 'emirhan', 'gozde', 'yaver'],
-    color: '#ffd166'
+    ids: () => ['gorkem', 'yaver', 'mehmet', 'emirhan', 'atlas', 'nova'],
+    color: '#ff9f6b'
   },
   { title: 'Yaver standup', room: 'standup', ids: () => ofGroup('gorkem'), color: '#ffd166' },
   { title: 'NEXA stajyer toplantısı', room: 'nexa', ids: () => ofGroup('nexa'), color: '#38d9c0' },
@@ -371,7 +389,7 @@ const EVENTS: { title: string; room: string; ids: () => string[]; color: string;
   {
     title: 'Fellowship oryantasyonu',
     room: 't2',
-    ids: () => [...ofGroup('genel', 'human'), 'tensor', 'forge'],
+    ids: () => [...fellows(), 'tensor', 'forge'],
     color: '#aab3d9'
   },
   { title: 'Genel ofis sync', room: 'board', ids: () => ofGroup('genel', 'agent'), color: '#5b9cff' },
@@ -383,11 +401,13 @@ const EVENTS: { title: string; room: string; ids: () => string[]; color: string;
   },
   { title: 'Mehmet · Atlas brifingi', room: 'mehmet', ids: () => ['mehmet', 'atlas'], color: '#ff8a5b' },
   { title: 'Emirhan · Nova brifingi', room: 'emirhan', ids: () => ['emirhan', 'nova'], color: '#5be3a0' },
-  { title: 'Gözde · Lyra brifingi', room: 'gozde', ids: () => ['gozde', 'lyra'], color: '#ff7ec8' },
   {
     title: 'Fellow mentorluğu',
     room: 'fellow',
-    ids: () => ['fellow' + (1 + Math.floor(Math.random() * 6)), 'docker'],
+    ids: () => {
+      const f = fellows();
+      return [f[Math.floor(Math.random() * f.length)], 'docker'];
+    },
     color: '#aab3d9'
   }
 ];
@@ -401,7 +421,7 @@ export const DAY_EVENTS: Record<number, DayEvent> = {
     day: 'Cuma',
     room: 'board',
     color: '#ffd166',
-    ids: () => ['gorkem', 'yaver', 'mehmet', 'emirhan', 'gozde', ...ofGroup('nexa', 'human')]
+    ids: () => ['gorkem', 'yaver', ...ofGroup('nexa', 'human'), ...fellows()]
   },
   0: {
     title: 'Sunum günü',
@@ -409,7 +429,7 @@ export const DAY_EVENTS: Record<number, DayEvent> = {
     day: 'Pazar',
     room: 'board',
     color: '#ff7ec8',
-    ids: () => ['gorkem', 'mehmet', 'emirhan', 'gozde', ...ofGroup('nexa', 'human'), ...ofGroup('genel', 'human')]
+    ids: () => ['gorkem', 'mehmet', 'emirhan', ...ofGroup('nexa', 'human'), ...fellows()]
   }
 };
 export const dayEvent = (t: number): DayEvent | null => DAY_EVENTS[istanbul(t).weekday] || null;
@@ -484,9 +504,21 @@ function arrivalEmoji(a: Agent): string | null {
 const BOT_SPOTS = () =>
   Object.keys(SPOTS).filter(k => k.startsWith('walk:') || k.startsWith('coffee:counter') || k.startsWith('gym:mat'));
 
+const CAT_SPOTS = () => Object.keys(SPOTS).filter(k => k.startsWith('cat:'));
+const CAT_SAYS: Record<string, string> = {
+  'cat:bed': 'şöminenin önünde kıvrılıp uyudu.',
+  'cat:tree': 'kedi ağacının tepesine çıktı.',
+  'cat:bowl': 'mama kabının başında.',
+  'cat:cafe': 'kafede kendine bir köşe buldu.',
+  'cat:lounge': 'yılbaşı ağacının altındaki hediyeleri kokluyor.',
+  'cat:play': 'akvaryumdaki balıkları izliyor.',
+  'cat:lib': 'kütüphanede sessizce dolaşıyor.'
+};
+
 export class CampusEngine {
   agents: Agent[];
   bot: Bot;
+  cat: Cat;
   /** id -> emoji and until when it shows (purely visual, simulation only) */
   bubbles: Record<string, { e: string; until: number }> = {};
   planes: Plane[] = [];
@@ -508,12 +540,11 @@ export class CampusEngine {
       ledger: 'war:stand0',
       sigma: 'lab:rack2',
       socket: 'gym:tread1',
-      fellow2: 'lounge:s01',
+      gozde: 'cozy:s0',
       pixel: 'lounge:s02',
       nova: 'coffee:counter2',
       patch: 'play:bean1',
-      fellow3: 'walk:2',
-      fellow5: 'lib:chair0',
+      tuana: 'walk:2',
       sedat: 'gym:tread0'
     };
     this.agents = ORDER.map(id => {
@@ -534,6 +565,16 @@ export class CampusEngine {
     ];
     const bp = SPOTS['walk:5'].pt;
     this.bot = { x: bp[0], y: bp[1], path: [], until: now + 4000, dir: 1 };
+    const cp = SPOTS['cat:bed'].pt;
+    this.cat = {
+      x: cp[0],
+      y: cp[1],
+      path: [],
+      until: now + rand(12000, 30000),
+      dir: 1,
+      spot: 'cat:bed',
+      pose: 'sleep'
+    };
     this.nextGroup = now + 7000;
     this.nextPlane = now + 9000;
     this.nextPair = now + 6000;
@@ -719,6 +760,7 @@ export class CampusEngine {
     }
     this.agents = agents;
     this.moveBot(now);
+    this.moveCat(now);
     // now and then an idea pops up at a desk; expired bubbles go away
     for (const a of agents)
       if (!a.path.length && a.act === 'work' && !this.bubbles[a.id] && Math.random() < 0.004)
@@ -767,6 +809,57 @@ export class CampusEngine {
     const keys = BOT_SPOTS(),
       path = routeFrom([b.x, b.y], null, keys[Math.floor(Math.random() * keys.length)]);
     this.bot = path ? { ...b, path, until: now + rand(6000, 16000) } : { ...b, until: now + 5000 };
+  }
+
+  /** Tarçın wanders between its spots (bed, cat tree, bowl, café …) and now and then sits by someone's desk. */
+  private moveCat(now: number) {
+    const c = this.cat;
+    if (c.path.length) {
+      const [x, y] = c.path[0],
+        path = c.path.slice(1);
+      const dir = x - y < c.x - c.y ? -1 : x - y > c.x - c.y ? 1 : c.dir;
+      if (path.length) {
+        this.cat = { ...c, x, y, path, dir };
+        return;
+      }
+      const sleep = c.spot === 'cat:bed' || (c.spot === 'cat:tree' && Math.random() < 0.5);
+      this.cat = { ...c, x, y, path, dir, pose: sleep ? 'sleep' : 'sit' };
+      this.bubbles.tarcin = { e: sleep ? '💤' : '🐾', until: now + 4200 };
+      if (c.visit) this.bubbles[c.visit] = { e: '😺', until: now + 4200 };
+      if (c.spot && CAT_SAYS[c.spot] && Math.random() < 0.35) this.log('Tarçın', CAT_SAYS[c.spot], '#ff9f4a', now);
+      return;
+    }
+    if (c.until > now) return;
+    let path: Pt[] | null,
+      spot: string | null = null;
+    const atDesk = this.agents.filter(
+      a => NAMES[a.id].kind === 'human' && !a.path.length && a.act === 'work' && a.spot === HOME[a.id]
+    );
+    if (atDesk.length && Math.random() < 0.3) {
+      // visit someone: stop at the approach point next to their chair, not on it
+      const t = atDesk[Math.floor(Math.random() * atDesk.length)];
+      path = routeFrom([c.x, c.y], null, t.spot);
+      const s = SPOTS[t.spot];
+      if (path && Math.hypot(s.pt[0] - s.app[0], s.pt[1] - s.app[1]) > 0.01) path.pop();
+      if (path) {
+        this.cat = { ...c, path, spot: null, visit: t.id, pose: 'walk', until: now + rand(18000, 40000) };
+        this.log('Tarçın', 'bir masaya uğruyor → ' + shortName(t.id), '#ff9f4a', now);
+        return;
+      }
+    } else {
+      const keys = CAT_SPOTS().filter(k => k !== c.spot),
+        r = Math.random();
+      spot = r < 0.35 ? 'cat:bed' : r < 0.7 ? keys[Math.floor(Math.random() * keys.length)] : null;
+      if (spot === c.spot) spot = 'cat:tree';
+      if (spot) path = routeFrom([c.x, c.y], null, spot);
+      else {
+        const w = Object.keys(SPOTS).filter(k => k.startsWith('walk:'));
+        path = routeFrom([c.x, c.y], null, w[Math.floor(Math.random() * w.length)]);
+      }
+    }
+    this.cat = path
+      ? { ...c, path, spot, visit: null, pose: 'walk', until: now + rand(18000, 45000) }
+      : { ...c, until: now + 6000 };
   }
 
   statusOf(a: Agent) {

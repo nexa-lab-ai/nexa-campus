@@ -519,6 +519,114 @@
   color: #7cf2d0;
 }
 
+/* Tarçın, the office cat */
+.office-cat {
+  position: absolute;
+  width: 28px;
+  height: 26px;
+  pointer-events: none;
+  left: 0;
+  top: 0;
+  transition: transform 0.9s linear;
+}
+.office-cat svg {
+  display: block;
+  overflow: visible;
+}
+.office-cat .sprite-bubble {
+  left: 16px;
+  bottom: 24px;
+}
+.office-cat .cat-tag {
+  bottom: 28px;
+  border-color: #ff9f4a;
+  color: #ff9f4a;
+}
+.office-cat .cat-walk {
+  animation: yhqBob 0.3s ease-in-out infinite;
+}
+.office-cat .cat-leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: catLeg 0.36s ease-in-out infinite alternate;
+}
+.office-cat .cat-leg.b {
+  animation-direction: alternate-reverse;
+}
+.office-cat .cat-tail {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+  animation: catTail 2.4s ease-in-out infinite alternate;
+}
+.office-cat .cat-z {
+  animation: catZ 2.4s ease-in-out infinite;
+}
+@keyframes catLeg {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+@keyframes catTail {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+@keyframes catZ {
+  0% {
+    opacity: 0;
+    transform: translate(0, 2px);
+  }
+  40%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(3px, -5px);
+  }
+}
+
+/* fireplace in the cat corner */
+.c-fireglow {
+  opacity: 0.35;
+  animation: fireGlow 2.2s ease-in-out infinite alternate;
+}
+.c-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flame 0.7s ease-in-out infinite alternate;
+}
+.c-flame1 {
+  animation-duration: 0.55s;
+  animation-delay: -0.2s;
+}
+.c-flame2 {
+  animation-duration: 0.85s;
+  animation-delay: -0.4s;
+}
+@keyframes flame {
+  from {
+    transform: scale(0.88, 0.82);
+  }
+  to {
+    transform: scale(1.06, 1.12);
+  }
+}
+@keyframes fireGlow {
+  from {
+    opacity: 0.22;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
+
 /* room card + outline of the open room */
 .campus-roomline {
   position: absolute;

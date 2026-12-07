@@ -179,6 +179,100 @@ function Mascot({ engine, tag }: { engine: CampusEngine; tag: boolean }) {
   );
 }
 
+/** Tarçın, the office cat: an orange tabby; walks, sits, naps (and wears a Santa hat in winter). */
+function OfficeCat({ engine, tag, winter }: { engine: CampusEngine; tag: boolean; winter: boolean }) {
+  const c = engine.cat,
+    p = iso(c.x, c.y);
+  const sit = c.pose !== 'walk' && c.spot ? SPOTS[c.spot]?.sit : null;
+  const lift = sit ? sit.elev : 0;
+  const bubble = engine.bubbles.tarcin?.e;
+  const body = '#f0a04b',
+    dark = '#c8742a',
+    belly = '#fde7c8';
+  return (
+    <div
+      className={'office-cat pose-' + c.pose}
+      style={{
+        transform: `translate(${Math.round(p.X - 14)}px,${Math.round(p.Y - 24 - lift)}px)`,
+        zIndex: engine.zIndex(c, !!sit)
+      }}
+      aria-hidden="true"
+    >
+      {bubble && (
+        <span className="sprite-bubble" key={bubble + c.until}>
+          {bubble}
+        </span>
+      )}
+      {tag && <span className="sprite-tag mascot-tag cat-tag">Tarçın</span>}
+      <svg width="28" height="26" viewBox="0 0 28 26">
+        <ellipse cx="14" cy="23.5" rx={c.pose === 'sleep' ? 11 : 9} ry="2.6" fill="#000" opacity="0.3" />
+        <g transform={c.dir < 0 ? 'matrix(-1 0 0 1 28 0)' : undefined}>
+          {c.pose === 'sleep' ? (
+            <g>
+              <ellipse cx="14" cy="18.5" rx="10" ry="5.2" fill={body} />
+              <path d="M6 20 q-3 -4 2 -6" stroke={dark} strokeWidth="2.4" fill="none" strokeLinecap="round" />
+              <path d="M9 15 q2 -1.6 4 0 M14 14.4 q2 -1.4 4 0.4" stroke={dark} strokeWidth="1.1" fill="none" />
+              <circle cx="20" cy="17" r="4.4" fill={body} />
+              <path d="M17.2 13.8 l0.6 -3 2.2 2.2 z M21 13.2 l1.6 -2.6 1 3 z" fill={dark} />
+              <path d="M18.4 17.2 q1 0.8 2 0 M21 17.2 q1 0.8 2 0" stroke="#3a2418" strokeWidth="0.8" fill="none" />
+              {winter && <path d="M17 13.6 l6.4 -0.8 -4 -5.2 z" fill="#e05050" />}
+              {winter && <circle cx="19.2" cy="7.8" r="1.2" fill="#fff" />}
+              <text className="cat-z" x="24" y="9" fontSize="6" fill="#e8ebff">
+                z
+              </text>
+            </g>
+          ) : c.pose === 'sit' ? (
+            <g>
+              <path
+                d="M8 22 q-5 -1 -3 -7"
+                stroke={dark}
+                strokeWidth="2.4"
+                fill="none"
+                strokeLinecap="round"
+                className="cat-tail"
+              />
+              <ellipse cx="13" cy="17.5" rx="6" ry="6" fill={body} />
+              <ellipse cx="14.5" cy="19" rx="2.6" ry="3.6" fill={belly} />
+              <circle cx="15" cy="9.5" r="4.8" fill={body} />
+              <path d="M11.4 7 l0.4 -4 3 2.6 z M15.6 5.6 l3 -2.6 0.4 4 z" fill={body} />
+              <path d="M12.4 6 l0.2 -1.6 1.2 1 z M16.6 4.8 l1.2 -1 0.2 1.6 z" fill="#ff9fb0" />
+              <circle cx="13.4" cy="9.4" r="0.8" fill="#1d2a1a" />
+              <circle cx="16.8" cy="9.4" r="0.8" fill="#1d2a1a" />
+              <path d="M14.6 11 l0.5 0.5 0.5 -0.5" stroke="#3a2418" strokeWidth="0.6" fill="none" />
+              <path d="M9 14 q2 -1 3 0.6 M9.4 17 q2 -1 3 0.6" stroke={dark} strokeWidth="1" fill="none" />
+              {winter && <path d="M10.8 6.2 l8.6 -1.4 -5.6 -5 z" fill="#e05050" />}
+              {winter && <rect x="10.4" y="5" width="9.4" height="2" rx="1" fill="#fff" transform="rotate(-9 15 6)" />}
+            </g>
+          ) : (
+            <g className="cat-walk">
+              <path
+                d="M5 13 q-4 -2 -3 -8"
+                stroke={dark}
+                strokeWidth="2.4"
+                fill="none"
+                strokeLinecap="round"
+                className="cat-tail"
+              />
+              <rect className="cat-leg a" x="7" y="16" width="2.2" height="6" rx="1" fill={dark} />
+              <rect className="cat-leg b" x="17.6" y="16" width="2.2" height="6" rx="1" fill={dark} />
+              <ellipse cx="13" cy="15" rx="8.6" ry="4.6" fill={body} />
+              <rect className="cat-leg b" x="9.6" y="16" width="2.2" height="6.4" rx="1" fill={body} />
+              <rect className="cat-leg a" x="19.6" y="16" width="2.2" height="6.4" rx="1" fill={body} />
+              <path d="M10 11.4 v3 M13 11 v3.2 M16 11.4 v3" stroke={dark} strokeWidth="1.2" />
+              <circle cx="21.6" cy="10.6" r="4.4" fill={body} />
+              <path d="M18.6 8 l0.2 -3.8 2.8 2.2 z M22.4 6.6 l2.8 -2.2 0.4 3.8 z" fill={body} />
+              <circle cx="23.2" cy="10.2" r="0.8" fill="#1d2a1a" />
+              <path d="M25.6 11.8 l0.6 0.4" stroke="#3a2418" strokeWidth="0.7" />
+              {winter && <path d="M18 7.4 l8.4 -1.2 -5.4 -5 z" fill="#e05050" />}
+              {winter && <circle cx="21" cy="1.4" r="1.2" fill="#fff" />}
+            </g>
+          )}
+        </g>
+      </svg>
+    </div>
+  );
+}
+
 /** Yaver's task planes: an arc from Yaver to the desk, flown with offset-path (one element per plane). */
 function Planes({ engine }: { engine: CampusEngine }) {
   const arcs = engine.planes.map(p => {
@@ -843,12 +937,13 @@ export default function Campus({
                   kbFocus === a.id ||
                   names ||
                   (bigZoom && inFilter(a.id)) ||
-                  (NAMES[a.id].kind === 'human' && NAMES[a.id].group !== 'genel' && inFilter(a.id)) ||
+                  (NAMES[a.id].kind === 'human' && inFilter(a.id)) ||
                   (filter !== 'all' && inFilter(a.id))
                 }
               />
             ))}
           {html && <Mascot engine={engine} tag={names || bigZoom} />}
+          {html && <OfficeCat engine={engine} tag={names || bigZoom} winter={winter} />}
           {html && engine.planes.length > 0 && <Planes engine={engine} />}
           {route && routePts.length > 1 && (
             <svg className="campus-route" width={SW} height={SH} aria-hidden="true">

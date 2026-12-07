@@ -1,15 +1,13 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { MISSIONS, RHYTHM } from '../content/site';
 import FormLink from '../components/FormLink';
-import { FELLOW_SEATS, PEOPLE, profile } from '../content/team';
+import { FELLOW_SEATS, PEOPLE, TEAMS, profile } from '../content/team';
 import { NAMES, ORDER, OWNED, shortName, type Category } from '../campus/engine';
 
 const Campus = lazy(() => import('../campus/Campus'));
 const FILTERS: { id: Category | 'all'; label: string; color: string }[] = [
   { id: 'all', label: 'Tüm ofis', color: '#e8ebff' },
-  { id: 'ekip', label: 'NEXA Ekip', color: '#ffd166' },
-  { id: 'stajyer', label: 'NEXA Stajyer', color: '#38d9c0' },
-  { id: 'fellow', label: 'NEXA Fellow', color: '#aab3d9' },
+  ...TEAMS.map(t => ({ id: t.id, label: t.label, color: t.color })),
   { id: 'asistan', label: 'NEXA Asistanlar', color: '#9d8cff' }
 ];
 
@@ -91,13 +89,11 @@ export default function LabPage() {
     setSelected(id);
     document.getElementById('kampus')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
-  const leads = PEOPLE.filter(p => p.team === 'ekip')
-    .map(p => p.id)
-    .filter(id => NAMES[id]);
-  const interns = PEOPLE.filter(p => p.team === 'stajyer')
-    .map(p => p.id)
-    .filter(id => NAMES[id]);
-  const fellows = ORDER.filter(id => NAMES[id].group === 'genel' && NAMES[id].kind === 'human');
+  const members = (team: string) =>
+    PEOPLE.filter(p => p.team === team)
+      .map(p => p.id)
+      .filter(id => NAMES[id]);
+  const fellows = members('fellow');
   const agentsCount = ORDER.filter(id => NAMES[id].kind === 'agent').length;
 
   return (
@@ -301,27 +297,27 @@ export default function LabPage() {
           <h2>Kampüsün sakinleri.</h2>
           <p className="muted">
             Bir karta tıkla, kampüste o kişiye gidelim. LinkedIn, GitHub ve portföyler için{' '}
-            <a href="#/ekip">Ekip & Stajyerler sayfası →</a>
+            <a href="#/ekip">Ekip sayfası →</a>
           </p>
         </header>
-        <h3 className="group-title">
-          <i style={{ background: '#ffd166' }} />
-          NEXA Ekip
-        </h3>
-        <div className="people">
-          {leads.map(id => (
-            <Person key={id} id={id} onPick={show} />
-          ))}
-        </div>
-        <h3 className="group-title">
-          <i style={{ background: '#38d9c0' }} />
-          NEXA Stajyer
-        </h3>
-        <div className="people interns">
-          {interns.map(id => (
-            <Person key={id} id={id} onPick={show} />
-          ))}
-        </div>
+        {TEAMS.map(t => {
+          const ids = members(t.id);
+          if (!ids.length) return null;
+          return (
+            <div key={t.id}>
+              <h3 className="group-title">
+                <i style={{ background: t.color }} />
+                {t.label}
+              </h3>
+              {t.note && <p className="muted group-note">{t.note}</p>}
+              <div className={t.id === 'ekip' ? 'people' : 'people interns'}>
+                {ids.map(id => (
+                  <Person key={id} id={id} onPick={show} />
+                ))}
+              </div>
+            </div>
+          );
+        })}
       </section>
 
       <section className="band">
@@ -360,7 +356,7 @@ export default function LabPage() {
             {Array.from({ length: FELLOW_SEATS }).map((_, i) => (
               <button key={i} type="button" className="seat" onClick={() => show(fellows[i] || fellows[0])}>
                 <span className="mono">Masa {i + 1}</span>
-                <b>{fellows[i] ? 'Fellow ' + (i + 1) : 'Boş'}</b>
+                <b>{fellows[i] ? shortName(fellows[i]) : 'Boş'}</b>
               </button>
             ))}
           </div>

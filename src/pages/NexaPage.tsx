@@ -84,10 +84,12 @@ export default function NexaPage() {
         </a>
       </div>
       <dl className="facts">
-        <div>
-          <dt>{PRODUCTS.length}</dt>
-          <dd>yayında uygulama</dd>
-        </div>
+        {PRODUCTS.length > 0 && (
+          <div>
+            <dt>{PRODUCTS.length}</dt>
+            <dd>yayında uygulama</dd>
+          </div>
+        )}
         <div>
           <dt>{humans}</dt>
           <dd>kişi kampüste</dd>
@@ -166,24 +168,26 @@ export default function NexaPage() {
         </ol>
       </section>
 
-      <section className="wrap">
-        <header className="section-head">
-          <span className="kicker">Ürünler</span>
-          <h2>NEXA çatısı altında yayına aldıklarımız.</h2>
-        </header>
-        <div className="products">
-          {PRODUCTS.map(p => (
-            <article key={p.name} className="product" style={{ ['--c' as string]: p.color }}>
-              <div className="product-mark">{p.name.charAt(0)}</div>
-              <div>
-                <h3>{p.name}</h3>
-                {p.text && <p>{p.text}</p>}
-                <span className="pill">Yayında</span>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+      {PRODUCTS.length > 0 && (
+        <section className="wrap">
+          <header className="section-head">
+            <span className="kicker">Ürünler</span>
+            <h2>NEXA çatısı altında yayına aldıklarımız.</h2>
+          </header>
+          <div className="products">
+            {PRODUCTS.map(p => (
+              <article key={p.name} className="product" style={{ ['--c' as string]: p.color }}>
+                <div className="product-mark">{p.name.charAt(0)}</div>
+                <div>
+                  <h3>{p.name}</h3>
+                  {p.text && <p>{p.text}</p>}
+                  <span className="pill">Yayında</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="wrap">
         <div className="split-card">
@@ -191,9 +195,9 @@ export default function NexaPage() {
             <span className="kicker">NEXA LAB</span>
             <h2>Arkasında bir ekip ve bir kampüs var.</h2>
             <p>
-              NEXA LAB, işlerimizin üretildiği yer: kurucu, ekip, NEXA stajyer ekibi, fellow'lar ve onlarla birlikte
-              çalışan ajanlar. Her şeyi canlı bir izometrik ofiste görebilirsin — kim nerede, hangi toplantı sürüyor,
-              bir iş ekipte nasıl akıyor.
+              NEXA LAB, işlerimizin üretildiği yer: kurucu, bursiyerler, fellow'lar, NEXA stajyer ekibi ve onlarla
+              birlikte çalışan ajanlar. Her şeyi canlı bir izometrik ofiste görebilirsin — kim nerede, hangi toplantı
+              sürüyor, bir iş ekipte nasıl akıyor.
             </p>
             <div className="cta" style={{ marginTop: 0 }}>
               <a className="btn" href="#/lab">

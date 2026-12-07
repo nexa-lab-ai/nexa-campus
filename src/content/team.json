@@ -28,8 +28,8 @@
     {
       "id": "mehmet",
       "name": "Mehmet Sağdıç",
-      "team": "ekip",
-      "role": "",
+      "team": "bursiyer",
+      "role": "Sponsorluk & network",
       "school": "",
       "bio": "",
       "focus": "",
@@ -54,8 +54,8 @@
     {
       "id": "emirhan",
       "name": "Emirhan Kocaker",
-      "team": "ekip",
-      "role": "",
+      "team": "bursiyer",
+      "role": "E-ticaret",
       "school": "",
       "bio": "",
       "focus": "",
@@ -80,7 +80,7 @@
     {
       "id": "gozde",
       "name": "Gözde Kacar",
-      "team": "ekip",
+      "team": "fellow",
       "role": "",
       "school": "Muğla Sıtkı Koçman Üniversitesi · Bilgisayar Mühendisliği · 2. sınıf",
       "bio": "",
@@ -99,17 +99,87 @@
         "color": "#B57EDC"
       },
       "hangout": "",
-      "consent": true,
-      "assistant": "lyra",
-      "assistantName": ""
+      "consent": true
+    },
+    {
+      "id": "tuana",
+      "name": "Tuana Metdar",
+      "team": "fellow",
+      "role": "",
+      "school": "Samsun Üniversitesi · Yazılım Mühendisliği · 3. sınıf",
+      "bio": "TEKNOFEST takımı Kozmos Havacılık’ta haberleşme sistemleri ve yer istasyonu arayüzlerinden sorumluydu; Solvera Yazılım’da staj yaptı. Demiryolu mekanik arıza tespit sistemiyle UDHAM Ar-Ge Teşvik Ödülü aldı. Gerçek zamanlı mesajlaşma uygulaması (ASP.NET Core, SignalR, React) ve algoritma görselleştiricisi gibi projeler geliştiriyor.",
+      "focus": "",
+      "skills": ["React", "TypeScript", "C#", "Python", "Node.js", "PostgreSQL", "Figma", "ROS"],
+      "links": {
+        "linkedin": "https://linkedin.com/in/tuana-metdar",
+        "github": "https://github.com/tuana0410",
+        "portfolio": "https://tuana0410.github.io",
+        "email": "tmetdar@gmail.com"
+      },
+      "photo": "",
+      "avatar": {
+        "style": "long",
+        "acc": "phones",
+        "color": "#9d8cff"
+      },
+      "hangout": "",
+      "consent": true
+    },
+    {
+      "id": "kutay",
+      "name": "Kutay Necdet Şen",
+      "team": "fellow",
+      "role": "",
+      "school": "İstanbul Beykent Üniversitesi · Bilgisayar Mühendisliği",
+      "bio": "Full-stack web ve mobil uygulama geliştiriyor. YOLO, OCR ve NER modellerini birleştiren görsel tabanlı ürün tanıma ve akıllı perakende simülasyon sistemini ve Flux-door web platformunun yönetim panelini geliştirdi. Atez Yazılım Teknolojileri’nde Node.js, LoopBack 4, TypeScript ve PostgreSQL ile REST API stajı yaptı.",
+      "focus": "",
+      "skills": ["Python", "JavaScript", "TypeScript", "Node.js", "PostgreSQL", "Docker"],
+      "links": {
+        "linkedin": "",
+        "github": "https://github.com/007Kutay",
+        "portfolio": "",
+        "email": ""
+      },
+      "photo": "",
+      "avatar": {
+        "style": "",
+        "acc": "",
+        "color": ""
+      },
+      "hangout": "",
+      "consent": true
+    },
+    {
+      "id": "mustafa",
+      "name": "Mustafa Emre Ölmez",
+      "team": "fellow",
+      "role": "",
+      "school": "Yeditepe Üniversitesi · Elektrik Elektronik · 4. sınıf",
+      "bio": "Elektrik-elektronik okuyor, boş vakitlerini yazılıma ayırıyor: Java, Python, Git/GitHub ve Linux terminali öğrendi, birkaç kişisel proje çıkardı. Hedefi ekip içinde proje geliştirerek yazılımda ilk işini almak.",
+      "focus": "",
+      "skills": ["Java", "Python", "Git/GitHub", "Linux"],
+      "links": {
+        "linkedin": "https://linkedin.com/in/mustafa-emre-olmez/",
+        "github": "https://github.com/Akranium",
+        "portfolio": "https://github.com/Akranium/akranium.github.io",
+        "email": "akranium@proton.me"
+      },
+      "photo": "",
+      "avatar": {
+        "style": "short",
+        "acc": "phones",
+        "color": "#ff8a5b"
+      },
+      "hangout": "",
+      "consent": true
     },
     {
       "id": "kaan",
-      "name": "Kaan",
+      "name": "Kaan Yunus Akgöz",
       "team": "stajyer",
       "role": "",
       "school": "Kadir Has Üniversitesi · Bilgisayar Mühendisliği · 1. sınıf",
-      "bio": "",
+      "bio": "Yazılımı yapay zekâ kodlama araçlarıyla (Claude Code, Codex, Gemini) geliştiriyor: işi tanımlayıp küçük adımlara bölüyor, sonucu gerçek kullanımda test edip ölçerek doğruluyor. Projeleri arasında işi birden çok yapay zekâya dağıtan masaüstü görev ajanı Mixen, yapay zekâ araçları için ortak hafıza Ortak Beyin ve kişisel üniversite paneli My Uni var.",
       "focus": "",
       "skills": ["Yapay zekâ araçları", "Prompt tasarımı", "İş akışı otomasyonu", "Git/GitHub", "Araştırma ve analiz"],
       "links": {
@@ -128,62 +198,14 @@
       "consent": true
     },
     {
-      "id": "kutay",
-      "name": "Kutay",
-      "team": "stajyer",
-      "role": "",
-      "school": "",
-      "bio": "",
-      "focus": "",
-      "skills": [],
-      "links": {
-        "linkedin": "",
-        "github": "",
-        "portfolio": "",
-        "email": ""
-      },
-      "photo": "",
-      "avatar": {
-        "style": "",
-        "acc": "",
-        "color": ""
-      },
-      "hangout": "",
-      "consent": false
-    },
-    {
-      "id": "mustafa",
-      "name": "Mustafa",
-      "team": "stajyer",
-      "role": "",
-      "school": "Yeditepe Üniversitesi · Elektrik Elektronik · 4. sınıf",
-      "bio": "",
-      "focus": "",
-      "skills": ["Java", "Python"],
-      "links": {
-        "linkedin": "https://linkedin.com/in/mustafa-emre-olmez/",
-        "github": "https://github.com/Akranium",
-        "portfolio": "https://github.com/Akranium/akranium.github.io",
-        "email": "akranium@proton.me"
-      },
-      "photo": "",
-      "avatar": {
-        "style": "short",
-        "acc": "phones",
-        "color": "#ff8a5b"
-      },
-      "hangout": "",
-      "consent": true
-    },
-    {
       "id": "sedat",
-      "name": "Sedat",
+      "name": "Sedat Çoban",
       "team": "stajyer",
       "role": "",
       "school": "Hasan Kalyoncu Üniversitesi · Bilgisayar Mühendisliği · 2. sınıf",
-      "bio": "",
+      "bio": "Python ve C++ ile başladı, şu an C# ve .NET üzerinde çalışıyor. React, TypeScript ve Vite ile bir Pomodoro web uygulaması geliştirdi. Siber güvenliğe yöneliyor; CTF etkinlikleri ve uygulamalı çalışmalarla bu alanda ilerliyor.",
       "focus": "",
-      "skills": ["Python", "C++", "C#", "Linux"],
+      "skills": ["Python", "C++", "C#", ".NET", "Siber güvenlik (CTF)", "Linux"],
       "links": {
         "linkedin": "https://www.linkedin.com/in/sedat-%C3%A7oban-508b74386/",
         "github": "https://github.com/foqunty",
@@ -195,30 +217,6 @@
         "style": "long",
         "acc": "phones",
         "color": "#5be3a0"
-      },
-      "hangout": "",
-      "consent": true
-    },
-    {
-      "id": "tuana",
-      "name": "Tuana",
-      "team": "stajyer",
-      "role": "",
-      "school": "Samsun Üniversitesi · Yazılım Mühendisliği · 3. sınıf",
-      "bio": "",
-      "focus": "",
-      "skills": ["React", "TypeScript", "Node.js", "Python", "Figma", "SQL"],
-      "links": {
-        "linkedin": "https://linkedin.com/in/tuana-metdar",
-        "github": "https://github.com/tuana0410",
-        "portfolio": "https://tuana0410.github.io",
-        "email": "tmetdar@gmail.com"
-      },
-      "photo": "",
-      "avatar": {
-        "style": "long",
-        "acc": "phones",
-        "color": "#9d8cff"
       },
       "hangout": "",
       "consent": true
@@ -236,8 +234,11 @@
     "metrics": ["Reklam CSV ve ekran görüntüsü analizi."],
     "creator": ["İçerik fikirleri ve taslaklar — otomatik paylaşım yok."],
     "buddy": ["Arkadaşlar, doğum günleri, ortak planlar."],
-    "atlas": ["Mehmet Sağdıç'ın kişisel asistanı."],
-    "nova": ["Emirhan Kocaker'ın kişisel asistanı."],
-    "lyra": ["Gözde Kacar'ın kişisel asistanı."]
+    "atlas": ["Mehmet Sağdıç'ın kişisel asistanı: sponsorluk ve network işleri."],
+    "nova": ["Emirhan Kocaker'ın kişisel asistanı: e-ticaret işleri."],
+    "mehmet": [
+      "NEXA bursiyeri · sponsorluk ve network tarafında çalışıyor. Bu alanda ürünler iş birliğiyle birlikte geliştiriliyor."
+    ],
+    "emirhan": ["NEXA bursiyeri · e-ticaretle uğraşıyor. Bu alanda ürünler iş birliğiyle birlikte geliştiriliyor."]
   }
 }

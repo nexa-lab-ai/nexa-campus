@@ -28,7 +28,7 @@
     {
       "id": "mehmet",
       "name": "Mehmet Sağdıç",
-      "team": "bursiyer",
+      "team": "partner",
       "role": "Sponsorluk & network",
       "school": "",
       "bio": "",
@@ -54,7 +54,7 @@
     {
       "id": "emirhan",
       "name": "Emirhan Kocaker",
-      "team": "bursiyer",
+      "team": "partner",
       "role": "E-ticaret",
       "school": "",
       "bio": "",
@@ -76,6 +76,30 @@
       "consent": false,
       "assistant": "nova",
       "assistantName": ""
+    },
+    {
+      "id": "talha",
+      "name": "Talha İşler",
+      "team": "partner",
+      "role": "Marketing ve Yatırımcı",
+      "school": "",
+      "bio": "",
+      "focus": "",
+      "skills": [],
+      "links": {
+        "linkedin": "",
+        "github": "",
+        "portfolio": "",
+        "email": ""
+      },
+      "photo": "",
+      "avatar": {
+        "style": "",
+        "acc": "",
+        "color": ""
+      },
+      "hangout": "",
+      "consent": false
     },
     {
       "id": "gozde",
@@ -237,8 +261,12 @@
     "atlas": ["Mehmet Sağdıç'ın kişisel asistanı: sponsorluk ve network işleri."],
     "nova": ["Emirhan Kocaker'ın kişisel asistanı: e-ticaret işleri."],
     "mehmet": [
-      "NEXA bursiyeri · sponsorluk ve network tarafında çalışıyor. Bu alanda ürünler iş birliğiyle birlikte geliştiriliyor."
+      "NEXA Partner · sponsorluk ve network tarafında çalışıyor. Bu alanda ürünler iş birliğiyle birlikte geliştiriliyor."
     ],
-    "emirhan": ["NEXA bursiyeri · e-ticaretle uğraşıyor. Bu alanda ürünler iş birliğiyle birlikte geliştiriliyor."]
+    "emirhan": ["NEXA Partner · e-ticaretle uğraşıyor. Bu alanda ürünler iş birliğiyle birlikte geliştiriliyor."],
+    "talha": ["NEXA Partner · marketing ve yatırımcı tarafında."],
+    "partner1": ["Şu anda kişi bilgisi anonimdir."],
+    "partner2": ["Şu anda kişi bilgisi anonimdir."],
+    "partner3": ["Şu anda kişi bilgisi anonimdir."]
   }
 }

@@ -248,24 +248,43 @@ def walls():
             [P(x1, 0, 120), P(x1 + 0.7, 0, 120), P(x1, 0, 104)], [P(x2, 0, 120), P(x2 - 0.7, 0, 120), P(x2, 0, 104)]))
         WALLART.append('<g class="c-xmas">' + poly(ps, "#f4f8ff") + frost + '</g>')
 
+# Sign text keeps its own proportions: the plate shrinks to the text (plus padding) and the text is centred.
+# Width is estimated per glyph and pinned with textLength + lengthAdjust="spacing", so only the letter
+# spacing absorbs font differences; glyphs are squeezed only when the text would not fit the span.
+NARROW, WIDE = set("I·'.:,!-|İ1"), set("MW")
+def text_w(text, size):
+    em = sum(0.3 if ch == " " else 0.34 if ch in NARROW else 0.9 if ch in WIDE else 0.66 for ch in text)
+    return (em * size + 0.12 * size * (len(text) - 1)) / 32  # in tiles
+def sign_fit(a, b, text, size, pad=0.3):
+    """(plate_a, plate_b, text_start, text_tiles, adjust) for a sign on the span a..b (a < b)."""
+    span, tw = b - a, text_w(text, size)
+    adjust = "spacing"
+    if tw > span - 2 * pad: tw, adjust = span - 2 * pad, "spacingAndGlyphs"
+    c, half = (a + b) / 2, min(span, tw + 2 * pad) / 2
+    return c - half, c + half, c - tw / 2, tw, adjust
+def sign_text(X, Y, k, size, color, tw, adjust, text):
+    return (f'<text transform="matrix(1,{k},0,1,{X:.1f},{Y:.1f})" font-family="Space Grotesk, Inter, sans-serif" font-size="{size}" '
+            f'font-weight="700" fill="{color}" textLength="{tw * 32:.1f}" lengthAdjust="{adjust}" class="yhq-neon">{text}</text>')
+def back_sign(x1, x2, h1, h2, text, color, size):
+    pa, pb, t0, tw, adj = sign_fit(x1, x2, text, size)
+    X, Y = P(t0, 0, (h1 + h2) / 2 - size * 0.38)
+    return plane_y(pa, pb, 0, h1, h2, "#0c1024", f' stroke="{color}" stroke-width="1.6" class="yhq-neon"') + sign_text(X, Y, 0.5, size, color, tw, adj, text)
 def wall_sign_right(x1, x2, h1, h2, text, color, size=11):
-    WALLART.append(plane_y(x1, x2, 0, h1, h2, "#0c1024", f' stroke="{color}" stroke-width="1.6" class="yhq-neon"'))
-    X, Y = P(x1 + 0.25, 0, (h1 + h2) / 2 - size * 0.38)
-    tl = (x2 - x1 - 0.5) * 32
-    WALLART.append(f'<text transform="matrix(1,0.5,0,1,{X:.1f},{Y:.1f})" font-family="Space Grotesk, Inter, sans-serif" font-size="{size}" font-weight="700" fill="{color}" textLength="{tl:.1f}" lengthAdjust="spacingAndGlyphs" class="yhq-neon">{text}</text>')
+    WALLART.append(back_sign(x1, x2, h1, h2, text, color, size))
 def wall_sign_left(y1, y2, h1, h2, text, color, size=11):  # y1 front, y2 back
-    WALLART.append(plane_x(0, y1, y2, h1, h2, "#0c1024", f' stroke="{color}" stroke-width="1.6" class="yhq-neon"'))
-    X, Y = P(0, y1 - 0.25, (h1 + h2) / 2 - size * 0.38)
-    tl = (y1 - y2 - 0.5) * 32
-    WALLART.append(f'<text transform="matrix(1,-0.5,0,1,{X:.1f},{Y:.1f})" font-family="Space Grotesk, Inter, sans-serif" font-size="{size}" font-weight="700" fill="{color}" textLength="{tl:.1f}" lengthAdjust="spacingAndGlyphs" class="yhq-neon">{text}</text>')
+    pa, pb, t0, tw, adj = sign_fit(y2, y1, text, size)  # along -y: text starts at the front end
+    WALLART.append(plane_x(0, pb, pa, h1, h2, "#0c1024", f' stroke="{color}" stroke-width="1.6" class="yhq-neon"'))
+    X, Y = P(0, t0 + tw, (h1 + h2) / 2 - size * 0.38)
+    WALLART.append(sign_text(X, Y, -0.5, size, color, tw, adj, text))
 def stand_sign(x1, x2, y, text, color, h1=34, h2=48, size=9):
+    pa, pb, t0, tw, adj = sign_fit(x1, x2, text, size, pad=0.2)
     with Item((x1 + x2) / 2, y, bias=-2) as it:
-        for xx in (x1 + 0.15, x2 - 0.15):
+        for xx in (pa + 0.15, pb - 0.15):
             it.add(line(P(xx, y, 0), P(xx, y, h1), "#4a5070", 2))
-        it.add(plane_y(x1, x2, y, h1, h2, "#0c1024", f' stroke="{color}" stroke-width="1.4" class="yhq-neon"'))
-        X, Y = P(x1 + 0.2, y, (h1 + h2) / 2 - size * 0.38)
-        it.add(f'<text transform="matrix(1,0.5,0,1,{X:.1f},{Y:.1f})" font-family="Space Grotesk, Inter, sans-serif" font-size="{size}" font-weight="700" fill="{color}" textLength="{(x2-x1-0.4)*32:.1f}" lengthAdjust="spacingAndGlyphs" class="yhq-neon">{text}</text>')
-    obst(x1 + 0.1, y - 0.05, x2 - 0.1, y + 0.05)
+        it.add(plane_y(pa, pb, y, h1, h2, "#0c1024", f' stroke="{color}" stroke-width="1.4" class="yhq-neon"'))
+        X, Y = P(t0, y, (h1 + h2) / 2 - size * 0.38)
+        it.add(sign_text(X, Y, 0.5, size, color, tw, adj, text))
+    obst(pa + 0.1, y - 0.05, pb - 0.1, y + 0.05)
 
 GLASS = ' fill="#c9d2ff" fill-opacity="0.07" stroke="#9aa6dd" stroke-opacity="0.5" stroke-width="1"'
 def glass_x(x, y1, y2, color, h=64, doors=()):  # wall along y at fixed x, segments of 1 tile
@@ -319,10 +338,7 @@ def wreath_back(x, h=100):
 
 def xmas_sign_back(x1, x2, h1, h2, text, color, size=11):
     """Neon 'new year' sign on the back wall, only in the winter season (c-xmas)."""
-    o = plane_y(x1, x2, 0, h1, h2, "#0c1024", f' stroke="{color}" stroke-width="1.6" class="yhq-neon"')
-    X, Y = P(x1 + 0.25, 0, (h1 + h2) / 2 - size * 0.38)
-    o += f'<text transform="matrix(1,0.5,0,1,{X:.1f},{Y:.1f})" font-family="Space Grotesk, Inter, sans-serif" font-size="{size}" font-weight="700" fill="{color}" textLength="{(x2 - x1 - 0.5) * 32:.1f}" lengthAdjust="spacingAndGlyphs" class="yhq-neon">{text}</text>'
-    WALLART.append('<g class="c-xmas">' + o + '</g>')
+    WALLART.append('<g class="c-xmas">' + back_sign(x1, x2, h1, h2, text, color, size) + '</g>')
 
 def garland(points):
     """String lights draped between wall points (c-xmas); bulbs blink in three phases."""
@@ -336,10 +352,11 @@ def garland(points):
 
 
 def room_sign(x1, x2, y, text, color, h1=68, h2=82, size=9):
+    pa, pb, t0, tw, adj = sign_fit(x1, x2, text, size, pad=0.25)
     with Item((x1 + x2) / 2, y, bias=3) as it:
-        it.add(plane_y(x1, x2, y + 0.06, h1, h2, "#0c1024", f' stroke="{color}" stroke-width="1.4" class="yhq-neon"'))
-        X, Y = P(x1 + 0.15, y + 0.06, (h1 + h2) / 2 - size * 0.38)
-        it.add(f'<text transform="matrix(1,0.5,0,1,{X:.1f},{Y:.1f})" font-family="Space Grotesk, Inter, sans-serif" font-size="{size}" font-weight="700" fill="{color}" textLength="{(x2-x1-0.3)*32:.1f}" lengthAdjust="spacingAndGlyphs" class="yhq-neon">{text}</text>')
+        it.add(plane_y(pa, pb, y + 0.06, h1, h2, "#0c1024", f' stroke="{color}" stroke-width="1.4" class="yhq-neon"'))
+        X, Y = P(t0, y + 0.06, (h1 + h2) / 2 - size * 0.38)
+        it.add(sign_text(X, Y, 0.5, size, color, tw, adj, text))
 
 
 # ================================================================ v2 office: drawn from tools/campus/layout.py
@@ -362,13 +379,17 @@ for aid, nm, role, col in [("scholar", "Scholar", "Akademik", "#4cbcff"), ("chro
                            ("mentor", "Mentor", "Kariyer", "#4fe0c8"), ("venture", "Venture", "Startup", "#ffb547"), ("metrics", "Metrics", "Reklam", "#ff7eb0"),
                            ("creator", "Creator", "İçerik", "#d29bff"), ("buddy", "Buddy", "Sosyal", "#86e886")]:
     ROSTER.append((aid, nm, role, "gorkem", col, "agent", "gorkem", "live"))
-# NEXA bursiyerleri: iş birliğiyle kendi alanlarında ürün geliştirilen kişiler; her birinin odası ve asistanı var.
-BURSIYER = [("mehmet", "Mehmet Sağdıç", "#ff8a5b", "Sponsorluk & network"), ("emirhan", "Emirhan Kocaker", "#5be3a0", "E-ticaret")]
+# NEXA Partner'lar: iş birliğiyle kendi alanlarında ürün geliştirilen kişiler; her birinin özel odası var.
+# Partner 1-3'ün kimliği henüz paylaşılmadı: sitede yalnızca "Partner N" olarak görünürler.
+PARTNERS = [("mehmet", "Mehmet Sağdıç", "#ff8a5b", "Sponsorluk & network"), ("emirhan", "Emirhan Kocaker", "#5be3a0", "E-ticaret"),
+            ("talha", "Talha İşler", "#ffb35c", "Marketing ve Yatırımcı"), ("partner1", "Partner 1", "#e5a67c", ""),
+            ("partner2", "Partner 2", "#d99ab8", ""), ("partner3", "Partner 3", "#9fb2e0", "")]
 ASSIST = {"mehmet": ("atlas", "Atlas", "Mehmet’in asistanı"), "emirhan": ("nova", "Nova", "Emirhan’ın asistanı")}
-for pid, nm, col, role in BURSIYER:
-    ROSTER.append((pid, nm, "NEXA Bursiyer · " + role, pid, col, "human", pid, "commit"))
-    aid, anm, arole = ASSIST[pid]
-    ROSTER.append((aid, anm, arole, pid, shade(col, 0.35), "agent", pid, "commit"))
+for pid, nm, col, role in PARTNERS:
+    ROSTER.append((pid, nm, "NEXA Partner" + (" · " + role if role else ""), pid, col, "human", pid, "commit"))
+    if pid in ASSIST:
+        aid, anm, arole = ASSIST[pid]
+        ROSTER.append((aid, anm, arole, pid, shade(col, 0.35), "agent", pid, "commit"))
 NEXA = [("kaan", "Kaan", "#38d9c0"), ("sedat", "Sedat", "#c792ff")]
 for pid, nm, col in NEXA:
     ROSTER.append((pid, nm, "NEXA stajyer ekibi", "nexa", col, "human", pid, "commit"))
@@ -383,9 +404,6 @@ for aid, nm, role, col in [("forge", "Forge", "Backend", "#5b9cff"), ("kernel", 
                            ("gradient", "Gradient", "Eğitim", "#7ee0ff"), ("sigma", "Sigma", "İstatistik", "#7ee0ff"), ("quark", "Quark", "Görüntü", "#7ee0ff"),
                            ("neuron", "Neuron", "NLP / VSR", "#7ee0ff")]:
     ROSTER.append((aid, nm, role, "genel", col, "agent", "ofis", "commit"))
-# Dört isimsiz ajan: bursiyer kanadındaki anonim odalarda çalışır (isimleri sonra verilecek).
-for i, aid in enumerate(L.ANON_AGENTS):
-    ROSTER.append((aid, f"Anonim ajan {i + 1}", "Özel oda ajanı", "genel", "#e5a67c", "agent", aid, "commit"))
 for r in ROSTER: ACC[r[0]] = r[4]
 
 # ---------------------------------------------------------------- floors, corridors, walls

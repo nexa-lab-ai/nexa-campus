@@ -13,6 +13,7 @@ import {
   SPOTS,
   SW,
   ZONES,
+  PARTNER_ZONES,
   category,
   DAY_EVENTS,
   iso,
@@ -1131,22 +1132,24 @@ export default function Campus({
         {full && (
           <div className="campus-zones campus-scroll">
             <span className="eyebrow">Bölgeye git</span>
-            {ZONES.map((z, i) => (
-              <button
-                type="button"
-                key={z.name}
-                aria-label={`${z.name} — odaya git, oda kartını aç`}
-                aria-current={room === i ? 'true' : undefined}
-                onClick={e => {
-                  centerOn(z.c[0], z.c[1], Math.max(0.9, Math.min(1.3, vsize().w / (z.w + 160))));
-                  openRoom(i, e.detail === 0);
-                }}
-              >
-                <i style={{ background: z.color }} />
-                <span>{z.name}</span>
-                <small>{engine.agents.filter(a => zoneOf(a.x, a.y) === i).length || ''}</small>
-              </button>
-            ))}
+            {ZONES.map((z, i) =>
+              PARTNER_ZONES.has(z.name) ? null : (
+                <button
+                  type="button"
+                  key={z.name}
+                  aria-label={`${z.name} — odaya git, oda kartını aç`}
+                  aria-current={room === i ? 'true' : undefined}
+                  onClick={e => {
+                    centerOn(z.c[0], z.c[1], Math.max(0.9, Math.min(1.3, vsize().w / (z.w + 160))));
+                    openRoom(i, e.detail === 0);
+                  }}
+                >
+                  <i style={{ background: z.color }} />
+                  <span>{z.name}</span>
+                  <small>{engine.agents.filter(a => zoneOf(a.x, a.y) === i).length || ''}</small>
+                </button>
+              )
+            )}
           </div>
         )}
 

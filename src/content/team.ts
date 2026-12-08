@@ -1,15 +1,15 @@
 import TEAM from './team.json';
 import { NAMES } from '../campus/engine';
 
-export type Team = 'ekip' | 'bursiyer' | 'fellow' | 'stajyer';
+export type Team = 'ekip' | 'partner' | 'fellow' | 'stajyer';
 /** Site-wide team labels and colours, in display order (team page, lab page, campus filters). */
 export const TEAMS: { id: Team; label: string; color: string; note?: string }[] = [
   { id: 'ekip', label: 'NEXA Ekip', color: '#ffd166' },
   {
-    id: 'bursiyer',
-    label: 'NEXA Bursiyer',
+    id: 'partner',
+    label: 'NEXA Partner',
     color: '#ff9f6b',
-    note: 'Ekip, stajyer ya da fellow değil: NEXA’nın bursiyerleri. Kendi alanlarında, onlarla iş birliği içinde ürün geliştiriyoruz.'
+    note: 'Ekip, stajyer ya da fellow değil: NEXA’nın partnerleri. Kendi alanlarında, onlarla iş birliği içinde ürün geliştiriyoruz.'
   },
   { id: 'fellow', label: 'NEXA Fellow', color: '#aab3d9' },
   { id: 'stajyer', label: 'NEXA Stajyer', color: '#38d9c0' }

@@ -60,8 +60,8 @@ function Card({ person }: { person: Person }) {
         <div>
           <h3>{person.name}</h3>
           <span className="profile-role">
-            {person.team === 'bursiyer'
-              ? teamOf('bursiyer').label + (person.role ? ' · ' + person.role : '')
+            {person.team === 'partner'
+              ? teamOf('partner').label + (person.role ? ' · ' + person.role : '')
               : p?.role || teamOf(person.team).label}
           </span>
           {p?.school && <span className="profile-school">{p.school}</span>}
@@ -86,7 +86,7 @@ function Card({ person }: { person: Person }) {
           ))}
         </ul>
       ) : null}
-      {!p && person.team !== 'bursiyer' && <p className="profile-empty">Profil yakında.</p>}
+      {!p && person.team !== 'partner' && <p className="profile-empty">Profil yakında.</p>}
       <footer>
         <div className="profile-links">
           {links.map(l => {
@@ -138,14 +138,14 @@ export default function TeamPage() {
   return (
     <>
       <section className="team-hero wrap">
-        <span className="kicker">NEXA · Ekip, bursiyerler, fellow'lar ve stajyerler</span>
+        <span className="kicker">NEXA · Ekip, partnerler, fellow'lar ve stajyerler</span>
         <h1>
           NEXA'yı kuran,
           <br />
           <span className="grad">büyüten insanlar.</span>
         </h1>
         <p className="lead">
-          Kurucu, birlikte ürün geliştirdiğimiz bursiyerler, fellow'lar ve NEXA stajyer ekibi. Her kartta LinkedIn,
+          Kurucu, birlikte ürün geliştirdiğimiz NEXA Partner'lar, fellow'lar ve NEXA stajyer ekibi. Her kartta LinkedIn,
           GitHub ve portföy bağlantıları; her kişinin kampüste bir masası ve bir karakteri var.
         </p>
         <div className="cta">

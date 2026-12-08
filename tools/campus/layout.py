@@ -3,7 +3,7 @@
 #  - [Ajan 6/7/8] -> Scholar, Chrono, Coach; Signal = topluluk
 #  - kesik kalan ortak ajanlar eklendi: Docker, Sentinel (war room), içerik ajanları (stüdyo), araştırma ajanları (lab)
 #  - War room ikiye bölündü: arkada war room, önde İçerik stüdyosu
-#  - Anonim odalarda dört isimsiz ajan oturur; asistan masaları boş kalır
+#  - Partner kanadı: Mehmet, Emirhan, Talha ve kimliği henüz paylaşılmamış Partner 1-3; asistan masası yalnızca Atlas ve Nova için dolu
 # Koordinatlar karo cinsinden; başlangıç arka-sol köşe; x sağ-aşağı, y sol-aşağı. Eşyalarda x/y ayak izinin MERKEZİ,
 # w/d dünya eksenlerinde genişlik/derinlik, h piksel. facing: oturanın / eşya ön yüzünün baktığı yön (+y, -y, +x, -x).
 import math
@@ -82,11 +82,11 @@ room("fellowship", "Fellowship & genel", (32, 14, 50, 27), "#b48cff",
      [door("top", 34.6, 36.1), door("top", 44.0, 45.5), door("left", 20.0, 21.5), door("bottom", 39.0, 40.5)])
 room("warroom", "War room", (50, 14, 62, 21), "#ff6b6b", [door("right", 16.0, 17.6)])
 room("studyo", "İçerik stüdyosu", (50, 21, 62, 27), "#ff5a8a", [door("bottom", 55.2, 56.8), door("right", 23.4, 25.0)])
-# Ön sıra y 29..44: bursiyer kanadı (2x3 oda), oyun, spor, lab
+# Ön sıra y 29..44: NEXA Partner kanadı (2x3 oda), oyun, spor, lab
 BX = [(0, 9), (9, 18), (18, 27)]
 PRIVATE = [("mehmet", "Mehmet Sağdıç", "atlas"), ("emirhan", "Emirhan Kocaker", "nova"),
-           ("anonim1", "Anonim oda 1", None), ("anonim2", "Anonim oda 2", None),
-           ("anonim3", "Anonim oda 3", None), ("anonim4", "Anonim oda 4", None)]
+           ("talha", "Talha İşler", None), ("partner1", "Partner 1", None),
+           ("partner2", "Partner 2", None), ("partner3", "Partner 3", None)]
 for i, (pid, zname, _) in enumerate(PRIVATE):
     x0, x1 = BX[i % 3]
     y0, y1 = (29, 35.5) if i < 3 else (37.5, 44)
@@ -300,8 +300,7 @@ for oid, px in zip(["caption", "frame", "reel"], (57.4, 59.2, 61.0)):
     station(oid, "studyo", px, 22.2, "-y", "dual", key=nkey("studio:desk"))
 F("onair", "studyo", 59.2, 26.6, 2.2, 0.2, 40, "-y")
 
-# ============================================================ ÖZEL ODALAR (bursiyerler + anonim ajanlar)
-ANON_AGENTS = ["anonim1", "anonim2", "anonim3", "anonim4"]
+# ============================================================ ÖZEL ODALAR (NEXA Partner'lar; her birinin kendi odası)
 for i, (pid, zname, assistant) in enumerate(PRIVATE):
     x0, _ = BX[i % 3]
     y0 = 29 if i < 3 else 37.5
@@ -370,23 +369,23 @@ for oid, px in zip(["tensor", "gradient", "sigma", "quark", "neuron"], (55.6, 57
 F("plant", "lab", 54.6, 43.4, 0.6, 0.6, 46)
 
 # ============================================================ TABELALAR
-sign("NEXA", "back", 1.0, 6.0, "#e8b64c", z=(114, 140), size=13)
-sign("YAVER", "back", 8.0, 12.0, "#f0c75e")
-sign("TARÇIN'IN EVİ", "back", 14.6, 19.4, "#ff9a62", z=(116, 136))
-sign("CAFE · BAR", "back", 22.6, 27.4, "#e0b07a", size=13)
-sign("SICAK ÇİKOLATA", "back", 29.0, 32.8, "#ff8a5c", seasonal=True, z=(84, 104), size=9)
-sign("LOUNGE", "back", 34.6, 39.4, "#c78bd6", hide_seasonal=True)
-sign("MUTLU YILLAR · 2027", "back", 33.6, 40.6, "#ff4d6d", seasonal=True, z=(116, 140))
-sign("LOUNGE", "glass", 35.8, 40.6, "#c78bd6", seasonal=True, edge_y=12, z=(68, 86), size=9)
-sign("BOARDROOM", "back", 42.6, 50.4, "#6aa7ff")
-sign("KÜTÜPHANE", "back", 53.6, 62.4, "#8fbf8a")
-sign("NEXA EKİP", "left", 25.5, 15.5, "#f2a65a", z=(108, 128), size=12)
-sign("BURSİYERLER", "left", 43.0, 30.0, "#ff8fb1", z=(108, 128), size=12)
+sign("NEXA", "back", 1.0, 6.0, "#e8b64c", z=(114, 140), size=19)
+sign("YAVER", "back", 8.0, 12.0, "#f0c75e", size=16)
+sign("TARÇIN'IN EVİ", "back", 14.6, 19.4, "#ff9a62", z=(116, 136), size=13)
+sign("CAFE · BAR", "back", 22.6, 27.4, "#e0b07a", size=15)
+sign("SICAK ÇİKOLATA", "back", 29.0, 32.8, "#ff8a5c", seasonal=True, z=(84, 104), size=11)
+sign("LOUNGE", "back", 34.6, 39.4, "#c78bd6", hide_seasonal=True, size=16)
+sign("MUTLU YILLAR · 2027", "back", 33.6, 40.6, "#ff4d6d", seasonal=True, z=(116, 140), size=15)
+sign("LOUNGE", "glass", 35.8, 40.6, "#c78bd6", seasonal=True, edge_y=12, z=(68, 86), size=11)
+sign("BOARDROOM", "back", 42.6, 50.4, "#6aa7ff", size=16)
+sign("KÜTÜPHANE", "back", 53.6, 62.4, "#8fbf8a", size=16)
+sign("NEXA EKİP", "left", 25.5, 15.5, "#f2a65a", z=(106, 128), size=15)
+sign("NEXA PARTNER", "left", 43.0, 30.0, "#ff8fb1", z=(106, 128), size=15)
 for txt, col, a, b, ey in [("TOPLANTI", "#5ec8d8", 14.6, 21.4, 14), ("STAJYER", "#7bd389", 22.4, 27.6, 14),
                            ("FELLOWSHIP", "#b48cff", 36.6, 43.6, 14), ("WAR ROOM", "#ff6b6b", 51.0, 56.0, 14),
                            ("STÜDYO", "#ff5a8a", 57.0, 61.0, 21), ("OYUN", "#ffd166", 36.0, 42.0, 29),
                            ("SPOR", "#4ecdc4", 45.0, 50.4, 29), ("AR-GE LAB", "#57a0ff", 54.4, 57.8, 29)]:
-    sign(txt, "glass", a, b, col, edge_y=ey, z=(68, 86), size=9)
+    sign(txt, "glass", a, b, col, edge_y=ey, z=(68, 86), size=11)
 
 # ============================================================ KORİDOR YÜRÜYÜŞ NOKTALARI
 WALK = [(2.0, 13.0), (10.0, 13.0), (18.5, 13.0), (26.0, 13.0), (34.0, 13.0), (42.0, 13.0), (50.0, 13.0), (58.0, 13.0), (63.0, 13.2),

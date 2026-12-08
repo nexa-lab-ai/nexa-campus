@@ -207,7 +207,7 @@ export default function NexaPage() {
             <span className="kicker">NEXA LAB</span>
             <h2>Arkasında bir ekip ve bir kampüs var.</h2>
             <p>
-              NEXA LAB, işlerimizin üretildiği yer: kurucu, bursiyerler, fellow'lar, NEXA stajyer ekibi ve onlarla
+              NEXA LAB, işlerimizin üretildiği yer: kurucu, NEXA Partner'lar, fellow'lar, NEXA stajyer ekibi ve onlarla
               birlikte çalışan ajanlar. Her şeyi canlı bir izometrik ofiste görebilirsin — kim nerede, hangi toplantı
               sürüyor, bir iş ekipte nasıl akıyor.
             </p>

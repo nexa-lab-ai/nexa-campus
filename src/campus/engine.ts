@@ -8,8 +8,8 @@ type Pt = [number, number];
 type Spot = { pt: Pt; app: Pt; sit: { elev: number; back: boolean } | null; kind: string; zone: string };
 type Zone = { name: string; color: string; r: [number, number, number, number]; c: [number, number]; w: number };
 export type Kind = 'human' | 'agent';
-/** Campus groups: Görkem and his agents, each bursiyer with their assistant, the stajyer room, the fellowship office. */
-export type Group = 'gorkem' | 'mehmet' | 'emirhan' | 'nexa' | 'genel';
+/** Campus groups: Görkem and his agents, each NEXA Partner with their assistant, the stajyer room, the fellowship office. */
+export type Group = 'gorkem' | 'mehmet' | 'emirhan' | 'talha' | 'partner1' | 'partner2' | 'partner3' | 'nexa' | 'genel';
 export type Member = {
   id: string;
   name: string;
@@ -142,19 +142,26 @@ for (const p of (TEAM as { people: TeamEntry[] }).people) {
   if (p.hangout && HANGOUT[p.hangout]) FAV[p.id] = HANGOUT[p.hangout];
   if (p.assistant && p.assistantName && NAMES[p.assistant]) NAMES[p.assistant].name = p.assistantName;
 }
-export type Category = 'ekip' | 'bursiyer' | 'stajyer' | 'fellow' | 'asistan';
-/** Site-level grouping used by the filters: NEXA Ekip, Bursiyer, Stajyer, Fellow, Asistanlar (team.json decides). */
+export type Category = 'ekip' | 'partner' | 'stajyer' | 'fellow' | 'asistan';
+/** Site-level grouping used by the filters: NEXA Ekip, Partner, Stajyer, Fellow, Asistanlar (team.json decides). */
 export function category(id: string): Category {
   const m = NAMES[id];
   if (m.kind === 'agent') return 'asistan';
   const t = TEAM_OF[id];
-  if (t === 'ekip' || t === 'bursiyer' || t === 'stajyer' || t === 'fellow') return t;
-  return m.group === 'nexa' ? 'stajyer' : m.group === 'genel' ? 'fellow' : m.group === 'gorkem' ? 'ekip' : 'bursiyer';
+  if (t === 'ekip' || t === 'partner' || t === 'stajyer' || t === 'fellow') return t;
+  return m.group === 'nexa' ? 'stajyer' : m.group === 'genel' ? 'fellow' : m.group === 'gorkem' ? 'ekip' : 'partner';
 }
 export function shortName(id: string) {
   const m = NAMES[id];
-  return m.kind === 'human' && m.name.includes(' ') ? m.name.split(' ')[0] : m.name;
+  // "Partner 1" stays whole: its second word is the number that tells the partners apart
+  return m.kind === 'human' && /^\S+ \D/.test(m.name) ? m.name.split(' ')[0] : m.name;
 }
+/** Partner rooms carry the partner's name; the campus room list leaves them out. */
+export const PARTNER_ZONES = new Set(
+  Object.keys(NAMES)
+    .filter(id => NAMES[id].kind === 'human' && category(id) === 'partner')
+    .map(id => NAMES[id].name)
+);
 
 // ---------- walkable grid + A* (binary heap) ----------
 const CELL = 0.25,
@@ -387,7 +394,8 @@ export const ROOMS: Record<string, { name: string; zone: string; seats: string[]
     ['nexa', 'Stajyer toplantısı', 'NEXA stajyer odası'],
     ['fellow', 'Fellowship köşesi', 'Fellowship & genel'],
     ['mehmet', 'Mehmet’in odası', 'Mehmet Sağdıç'],
-    ['emirhan', 'Emirhan’ın odası', 'Emirhan Kocaker']
+    ['emirhan', 'Emirhan’ın odası', 'Emirhan Kocaker'],
+    ['talha', 'Talha’nın odası', 'Talha İşler']
   ].map(([id, name, zone]) => [id, { name, zone, seats: meetingSeats(id) }])
 );
 const ofGroup = (g: Group, kind?: Kind) =>
@@ -395,9 +403,9 @@ const ofGroup = (g: Group, kind?: Kind) =>
 const fellows = () => ofGroup('genel', 'human');
 const EVENTS: { title: string; room: string; ids: () => string[]; color: string; rare?: boolean }[] = [
   {
-    title: 'Bursiyer buluşması',
+    title: 'NEXA Partner buluşması',
     room: 'board',
-    ids: () => ['gorkem', 'yaver', 'mehmet', 'emirhan', 'atlas', 'nova'],
+    ids: () => ['gorkem', 'yaver', 'mehmet', 'emirhan', 'talha', 'atlas', 'nova'],
     color: '#ff9f6b'
   },
   { title: 'Yaver standup', room: 'standup', ids: () => ofGroup('gorkem'), color: '#ffd166' },
@@ -452,7 +460,7 @@ export const DAY_EVENTS: Record<number, DayEvent> = {
     day: 'Pazar',
     room: 'board',
     color: '#ff7ec8',
-    ids: () => ['gorkem', 'mehmet', 'emirhan', ...ofGroup('nexa', 'human'), ...fellows()]
+    ids: () => ['gorkem', 'mehmet', 'emirhan', 'talha', ...ofGroup('nexa', 'human'), ...fellows()]
   }
 };
 export const dayEvent = (t: number): DayEvent | null => DAY_EVENTS[istanbul(t).weekday] || null;

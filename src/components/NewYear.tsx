@@ -58,8 +58,8 @@ export function NewYearRibbon({ year }: { year: number }) {
         🎄
       </span>
       <p>
-        <b>Mutlu yıllar, {year}!</b> Yeni yıla NEXA LAB'de giriyoruz: kampüste yılbaşı ağaçları, şömine ve ofis kedisi
-        Tarçın var.
+        <b>Mutlu yıllar, {year}!</b> Yeni yıla NEXA LAB'de giriyoruz: kampüste yılbaşı ağaçları, şömine ve ofis kedileri
+        Tarçın, Pamuk ve Fıstık var.
       </p>
       <a href="#/lab" className="ny-ribbon-link">
         Kampüse bak →

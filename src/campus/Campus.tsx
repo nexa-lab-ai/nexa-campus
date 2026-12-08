@@ -1,5 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import {
+  BOTS,
+  CATS,
   CampusEngine,
   MINI,
   NAMES,
@@ -17,6 +19,8 @@ import {
   shortName,
   zoneOf,
   type Agent,
+  type Bot,
+  type Cat,
   type Category
 } from './engine';
 import { notesFor } from '../content/team';
@@ -150,9 +154,9 @@ const Sprite = memo(function Sprite({
   );
 });
 
-function Mascot({ engine, tag }: { engine: CampusEngine; tag: boolean }) {
-  const b = engine.bot,
-    p = iso(b.x, b.y);
+function Mascot({ engine, b, tag }: { engine: CampusEngine; b: Bot; tag: boolean }) {
+  const p = iso(b.x, b.y),
+    info = BOTS.find(o => o.id === b.id)!;
   return (
     <div
       className={'mascot' + (b.path.length ? ' moving' : '')}
@@ -162,7 +166,7 @@ function Mascot({ engine, tag }: { engine: CampusEngine; tag: boolean }) {
       }}
       aria-hidden="true"
     >
-      {tag && <span className="sprite-tag mascot-tag">Pırıl</span>}
+      {tag && <span className="sprite-tag mascot-tag">{info.name}</span>}
       <svg width="26" height="18" viewBox="0 0 26 18">
         <g transform={b.dir < 0 ? 'matrix(-1 0 0 1 26 0)' : undefined}>
           <ellipse cx="13" cy="13" rx="12" ry="4.6" fill="#000" opacity="0.35" />
@@ -172,23 +176,23 @@ function Mascot({ engine, tag }: { engine: CampusEngine; tag: boolean }) {
           <circle cx="16.4" cy="10.6" r="0.95" fill="#0b0f24" />
           <circle cx="19.4" cy="10.2" r="0.95" fill="#0b0f24" />
           <path d="M16.6 12 q1.4 1 2.8 0" stroke="#0b0f24" strokeWidth="0.7" fill="none" strokeLinecap="round" />
-          <circle className="mascot-led" cx="10" cy="8.2" r="1.2" fill="#38d9c0" />
+          <circle className="mascot-led" cx="10" cy="8.2" r="1.2" fill={info.led} />
         </g>
       </svg>
     </div>
   );
 }
 
-/** Tarçın, the office cat: an orange tabby; walks, sits, naps (and wears a Santa hat in winter). */
-function OfficeCat({ engine, tag, winter }: { engine: CampusEngine; tag: boolean; winter: boolean }) {
-  const c = engine.cat,
-    p = iso(c.x, c.y);
+/** An office cat (Tarçın, Pamuk, Fıstık): walks, sits, naps (and wears a Santa hat in winter). */
+function OfficeCat({ engine, c, tag, winter }: { engine: CampusEngine; c: Cat; tag: boolean; winter: boolean }) {
+  const p = iso(c.x, c.y),
+    info = CATS.find(o => o.id === c.id)!;
   const sit = c.pose !== 'walk' && c.spot ? SPOTS[c.spot]?.sit : null;
   const lift = sit ? sit.elev : 0;
-  const bubble = engine.bubbles.tarcin?.e;
-  const body = '#f0a04b',
-    dark = '#c8742a',
-    belly = '#fde7c8';
+  const bubble = engine.bubbles[c.id]?.e;
+  const body = info.color,
+    dark = info.dark,
+    belly = info.belly;
   return (
     <div
       className={'office-cat pose-' + c.pose}
@@ -203,7 +207,7 @@ function OfficeCat({ engine, tag, winter }: { engine: CampusEngine; tag: boolean
           {bubble}
         </span>
       )}
-      {tag && <span className="sprite-tag mascot-tag cat-tag">Tarçın</span>}
+      {tag && <span className="sprite-tag mascot-tag cat-tag">{info.name}</span>}
       <svg width="28" height="26" viewBox="0 0 28 26">
         <ellipse cx="14" cy="23.5" rx={c.pose === 'sleep' ? 11 : 9} ry="2.6" fill="#000" opacity="0.3" />
         <g transform={c.dir < 0 ? 'matrix(-1 0 0 1 28 0)' : undefined}>
@@ -794,7 +798,7 @@ export default function Campus({
   const boardZone = ZONES.findIndex(z => z.name === 'Boardroom');
   // code scrolls on the screens of desks where someone is working right now
   const busySeats = engine.agents
-    .filter(a => !a.path.length && a.act === 'work' && a.spot.startsWith('seat:') && a.spot.includes(':B'))
+    .filter(a => !a.path.length && a.act === 'work' && /^(seat|studio):/.test(a.spot))
     .map(a => a.spot)
     .join('|');
   useEffect(() => {
@@ -942,8 +946,9 @@ export default function Campus({
                 }
               />
             ))}
-          {html && <Mascot engine={engine} tag={names || bigZoom} />}
-          {html && <OfficeCat engine={engine} tag={names || bigZoom} winter={winter} />}
+          {html && engine.bots.map(b => <Mascot key={b.id} engine={engine} b={b} tag={names || bigZoom} />)}
+          {html &&
+            engine.cats.map(c => <OfficeCat key={c.id} engine={engine} c={c} tag={names || bigZoom} winter={winter} />)}
           {html && engine.planes.length > 0 && <Planes engine={engine} />}
           {route && routePts.length > 1 && (
             <svg className="campus-route" width={SW} height={SH} aria-hidden="true">

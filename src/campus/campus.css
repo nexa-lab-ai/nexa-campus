@@ -110,6 +110,24 @@
 .season-winter .c-xmas {
   display: inline;
 }
+/* signs that give way to their winter version (LOUNGE -> MUTLU YILLAR) */
+.season-winter .c-noxmas {
+  display: none;
+}
+/* the golden task line from Görkem's desk to the agents' stand-up circle breathes slowly */
+.c-gold {
+  animation: goldPulse 4s ease-in-out infinite;
+}
+@keyframes goldPulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c-gold {
+    animation: none;
+  }
+}
 .c-tl {
   animation: yhqBlink 1.4s steps(2) infinite;
 }

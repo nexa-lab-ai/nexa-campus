@@ -5,7 +5,19 @@ import { ORDER, NAMES, ZONES } from '../campus/engine';
 import { useMedia } from '../lib/useMedia';
 
 const Campus = lazy(() => import('../campus/Campus'));
-const TOUR = [6, 1, 0, 2, 3, 4, 5, 10, 13, 15];
+const TOUR = [
+  'Görkem · ofis',
+  'Yaver',
+  'Görkem · ajanlar',
+  'Kedi köşesi',
+  'Lounge',
+  'NEXA stajyer odası',
+  'Fellowship & genel',
+  'War room',
+  'Oyun alanı'
+]
+  .map(name => ZONES.findIndex(z => z.name === name))
+  .filter(index => index >= 0);
 const humans = ORDER.filter(id => NAMES[id].kind === 'human').length;
 const agents = ORDER.length - humans;
 // Scroll story: each service flies the campus camera to the room where that kind of work happens.

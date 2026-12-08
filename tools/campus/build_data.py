@@ -21,17 +21,8 @@ def P(x, y):
     return (OX + (x - y) * 32, OY + (x + y) * 16)
 
 
-ZONES = [
-    ("Görkem · ofis", "#ffd166", (0.3, 0.3, 9.2, 7.4)), ("Görkem · ajanlar", "#ffd166", (9.25, 0.2, 20.8, 9.0)),
-    ("Mehmet Sağdıç", "#ff8a5b", (0.3, 10.0, 5.1, 18.2)), ("Kedi köşesi", "#ff9f6b", (5.5, 10.0, 10.3, 18.2)),
-    ("Emirhan Kocaker", "#5be3a0", (10.7, 10.0, 15.5, 18.2)), ("Kafe & bar", "#e0b07a", (21.4, 0.0, 32.6, 8.6)),
-    ("NEXA stajyer odası", "#38d9c0", (33.6, 0.2, 44.3, 9.2)), ("Fellowship & genel", "#aab3d9", (44.3, 0.2, 56.0, 9.2)),
-    ("Toplantı 2", "#ffb547", (17.1, 10.0, 22.1, 18.2)), ("Boardroom", "#a99cff", (22.5, 10.0, 31.4, 18.2)),
-    ("War room", "#4cbcff", (31.8, 10.0, 44.0, 18.2)), ("Araştırma lab", "#4fe0c8", (44.6, 10.0, 56.0, 18.2)),
-    ("Kütüphane", "#d29bff", (0.3, 20.0, 9.2, 31.6)), ("Oyun alanı", "#ffb547", (10.8, 20.0, 20.4, 31.6)),
-    ("Lounge", "#7fd0e0", (22.0, 20.0, 32.6, 31.6)), ("Spor salonu", "#ece35e", (33.8, 20.0, 44.0, 31.6)),
-    ("İçerik stüdyosu", "#ff5a6e", (44.6, 20.0, 56.0, 28.2)), ("Focus odası", "#ff9f6b", (44.6, 28.2, 56.0, 31.6)),
-]
+ZONES = d["zones"]
+w, depth = d["map"]
 zones = []
 for name, col, r in ZONES:
     X, Y = P((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
@@ -46,13 +37,13 @@ def mp(x, y):
     return [round(X * MS, 1), round(Y * MS, 1)]
 
 
-mini = [{"pts": [mp(0, 0), mp(56, 0), mp(56, 32), mp(0, 32)], "color": "#2a3260", "base": True}]
+mini = [{"pts": [mp(0, 0), mp(w, 0), mp(w, depth), mp(0, depth)], "color": "#2a3260", "base": True}]
 for name, col, r in ZONES:
     mini.append({"pts": [mp(r[0], r[1]), mp(r[2], r[1]), mp(r[2], r[3]), mp(r[0], r[3])], "color": col})
 
-data = {"origin": d["origin"], "stage": d["stage"], "map": [56, 32], "mini": {"w": MW, "h": MH, "s": MS, "zones": mini},
+data = {"origin": d["origin"], "stage": d["stage"], "map": d["map"], "mini": {"w": MW, "h": MH, "s": MS, "zones": mini},
         "obst": d["obst"], "big": d["big"], "spots": d["spots"], "roster": d["roster"], "home": d["home"], "look": d["look"], "zones": zones,
-        "windows": d["windows"]}
+        "windows": d["windows"], "pets": d["pets"]}
 
 
 def add_class(tag, cls):
@@ -86,6 +77,6 @@ def transform(html):
 
 scene = transform(d["floor"] + "".join(d["items"]))
 os.makedirs(os.path.join(ROOT, "public", "campus"), exist_ok=True)
-json.dump({"stage": [SW, SH], "html": scene}, open(os.path.join(ROOT, "public", "campus", "scene.json"), "w"), ensure_ascii=False)
-json.dump(data, open(os.path.join(ROOT, "src", "campus", "data.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+json.dump({"stage": [SW, SH], "html": scene}, open(os.path.join(ROOT, "public", "campus", "scene.json"), "w", encoding="utf8"), ensure_ascii=False)
+json.dump(data, open(os.path.join(ROOT, "src", "campus", "data.json"), "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
 print("scene bytes", len(scene), "data bytes", len(json.dumps(data)))

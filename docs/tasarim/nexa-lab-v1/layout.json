@@ -1,0 +1,5994 @@
+{
+  "grid": {
+    "w": 67,
+    "d": 47,
+    "tile": [
+      64,
+      32
+    ]
+  },
+  "rooms": [
+    {
+      "id": "ozel-1",
+      "name": "Özel oda 1",
+      "rect": [
+        0,
+        0,
+        7.75,
+        8
+      ],
+      "color": "#e5a67c",
+      "walls": "glass",
+      "wallHeight": 54,
+      "doors": [
+        {
+          "side": "bottom",
+          "from": 5.25,
+          "to": 7.25
+        }
+      ]
+    },
+    {
+      "id": "ozel-2",
+      "name": "Özel oda 2",
+      "rect": [
+        8,
+        0,
+        15.75,
+        8
+      ],
+      "color": "#e5a67c",
+      "walls": "glass",
+      "wallHeight": 54,
+      "doors": [
+        {
+          "side": "bottom",
+          "from": 13.25,
+          "to": 15.25
+        }
+      ]
+    },
+    {
+      "id": "ozel-3",
+      "name": "Özel oda 3",
+      "rect": [
+        16,
+        0,
+        23.75,
+        8
+      ],
+      "color": "#e5a67c",
+      "walls": "glass",
+      "wallHeight": 54,
+      "doors": [
+        {
+          "side": "bottom",
+          "from": 21.25,
+          "to": 23.25
+        }
+      ]
+    },
+    {
+      "id": "ozel-4",
+      "name": "Özel oda 4",
+      "rect": [
+        24,
+        0,
+        31.75,
+        8
+      ],
+      "color": "#e5a67c",
+      "walls": "glass",
+      "wallHeight": 54,
+      "doors": [
+        {
+          "side": "bottom",
+          "from": 29.25,
+          "to": 31.25
+        }
+      ]
+    },
+    {
+      "id": "ozel-5",
+      "name": "Özel oda 5",
+      "rect": [
+        35,
+        0,
+        42.75,
+        8
+      ],
+      "color": "#e5a67c",
+      "walls": "glass",
+      "wallHeight": 54,
+      "doors": [
+        {
+          "side": "bottom",
+          "from": 40.25,
+          "to": 42.25
+        }
+      ]
+    },
+    {
+      "id": "ozel-6",
+      "name": "Özel oda 6",
+      "rect": [
+        43,
+        0,
+        50.75,
+        8
+      ],
+      "color": "#e5a67c",
+      "walls": "glass",
+      "wallHeight": 54,
+      "doors": [
+        {
+          "side": "bottom",
+          "from": 48.25,
+          "to": 50.25
+        }
+      ]
+    },
+    {
+      "id": "cafe",
+      "name": "Kafe & bar",
+      "rect": [
+        51,
+        0,
+        66,
+        8
+      ],
+      "color": "#faac77",
+      "walls": "glass",
+      "wallHeight": 54,
+      "doors": [
+        {
+          "side": "bottom",
+          "from": 63.5,
+          "to": 65.5
+        }
+      ]
+    },
+    {
+      "id": "gorkem",
+      "name": "Görkem",
+      "rect": [
+        0.0,
+        10.5,
+        7.8,
+        18.5
+      ],
+      "color": "#edc57f",
+      "walls": "glass",
+      "wallHeight": 54,
+      "doors": [
+        {
+          "side": "bottom",
+          "from": 2.8,
+          "to": 4.8
+        },
+        {
+          "side": "right",
+          "from": 15.8,
+          "to": 17.8
+        }
+      ]
+    },
+    {
+      "id": "yaver",
+      "name": "Yaver",
+      "rect": [
+        7.8,
+        10.5,
+        15.6,
+        18.5
+      ],
+      "color": "#edc57f",
+      "walls": "glass",
+      "wallHeight": 54,
+      "doors": [
+        {
+          "side": "bottom",
+          "from": 10.6,
+          "to": 12.6
+        },
+        {
+          "side": "left",
+          "from": 15.8,
+          "to": 17.8
+        }
+      ]
+    },
+    {
+      "id": "uzman",
+      "name": "Uzman ajanlar",
+      "rect": [
+        17.8,
+        10.5,
+        31.8,
+        18.5
+      ],
+      "color": "#a99be1",
+      "walls": "glass",
+      "wallHeight": 54,
+      "doors": [
+        {
+          "side": "bottom",
+          "from": 29.3,
+          "to": 31.3
+        }
+      ]
+    },
+    {
+      "id": "fellow",
+      "name": "Fellowship & genel ofis",
+      "rect": [
+        35,
+        10.5,
+        59,
+        18.5
+      ],
+      "color": "#87bebc",
+      "walls": "glass",
+      "wallHeight": 54,
+      "doors": [
+        {
+          "side": "bottom",
+          "from": 56.5,
+          "to": 58.5
+        }
+      ]
+    },
+    {
+      "id": "staj",
+      "name": "Stajyer odası",
+      "rect": [
+        59.25,
+        10.5,
+        66.75,
+        18.5
+      ],
+      "color": "#68c8ab",
+      "walls": "glass",
+      "wallHeight": 54,
+      "doors": [
+        {
+          "side": "bottom",
+          "from": 64.25,
+          "to": 66.25
+        }
+      ]
+    },
+    {
+      "id": "kedi",
+      "name": "Şömine & Tarçın",
+      "rect": [
+        0,
+        21,
+        8.6,
+        29
+      ],
+      "color": "#eb9a73",
+      "walls": "glass",
+      "wallHeight": 54,
+      "doors": [
+        {
+          "side": "bottom",
+          "from": 6.1,
+          "to": 8.1
+        }
+      ]
+    },
+    {
+      "id": "toplanti",
+      "name": "Toplantı odası",
+      "rect": [
+        9,
+        21,
+        17.8,
+        29
+      ],
+      "color": "#d3ad78",
+      "walls": "glass",
+      "wallHeight": 54,
+      "doors": [
+        {
+          "side": "bottom",
+          "from": 15.3,
+          "to": 17.3
+        }
+      ]
+    },
+    {
+      "id": "board",
+      "name": "Yönetim kurulu",
+      "rect": [
+        18,
+        21,
+        28.8,
+        29
+      ],
+      "color": "#9c9de3",
+      "walls": "glass",
+      "wallHeight": 54,
+      "doors": [
+        {
+          "side": "bottom",
+          "from": 26.3,
+          "to": 28.3
+        }
+      ]
+    },
+    {
+      "id": "war",
+      "name": "Operasyon",
+      "rect": [
+        32,
+        21,
+        40.8,
+        29
+      ],
+      "color": "#72b6c9",
+      "walls": "glass",
+      "wallHeight": 54,
+      "doors": [
+        {
+          "side": "bottom",
+          "from": 38.3,
+          "to": 40.3
+        }
+      ]
+    },
+    {
+      "id": "lab",
+      "name": "Araştırma laboratuvarı",
+      "rect": [
+        41,
+        21,
+        54,
+        29
+      ],
+      "color": "#70bcca",
+      "walls": "glass",
+      "wallHeight": 54,
+      "doors": [
+        {
+          "side": "bottom",
+          "from": 51.5,
+          "to": 53.5
+        }
+      ]
+    },
+    {
+      "id": "studyo",
+      "name": "İçerik stüdyosu",
+      "rect": [
+        54.25,
+        21,
+        66.65,
+        29
+      ],
+      "color": "#c68daf",
+      "walls": "glass",
+      "wallHeight": 54,
+      "doors": [
+        {
+          "side": "bottom",
+          "from": 64.15,
+          "to": 66.15
+        }
+      ]
+    },
+    {
+      "id": "kitap",
+      "name": "Kütüphane",
+      "rect": [
+        0,
+        31.5,
+        11,
+        43.5
+      ],
+      "color": "#be9bce",
+      "walls": "glass",
+      "wallHeight": 54,
+      "doors": [
+        {
+          "side": "bottom",
+          "from": 8.5,
+          "to": 10.5
+        }
+      ]
+    },
+    {
+      "id": "oyun",
+      "name": "Oyun alanı",
+      "rect": [
+        11.3,
+        31.5,
+        27.5,
+        43.5
+      ],
+      "color": "#73bcb4",
+      "walls": "glass",
+      "wallHeight": 54,
+      "doors": [
+        {
+          "side": "bottom",
+          "from": 25.0,
+          "to": 27.0
+        }
+      ]
+    },
+    {
+      "id": "lounge",
+      "name": "Lounge",
+      "rect": [
+        30.8,
+        31.5,
+        42.8,
+        43.5
+      ],
+      "color": "#d49e91",
+      "walls": "glass",
+      "wallHeight": 54,
+      "doors": [
+        {
+          "side": "bottom",
+          "from": 40.3,
+          "to": 42.3
+        }
+      ]
+    },
+    {
+      "id": "spor",
+      "name": "Spor salonu",
+      "rect": [
+        43,
+        31.5,
+        54,
+        43.5
+      ],
+      "color": "#84adce",
+      "walls": "glass",
+      "wallHeight": 54,
+      "doors": [
+        {
+          "side": "bottom",
+          "from": 51.5,
+          "to": 53.5
+        }
+      ]
+    },
+    {
+      "id": "avlu",
+      "name": "Kış bahçesi",
+      "rect": [
+        54.25,
+        31.5,
+        66.65,
+        43.5
+      ],
+      "color": "#93b887",
+      "walls": "glass",
+      "wallHeight": 54,
+      "doors": [
+        {
+          "side": "bottom",
+          "from": 64.15,
+          "to": 66.15
+        }
+      ]
+    }
+  ],
+  "furniture": [
+    {
+      "id": "ozel-1-0",
+      "type": "desk",
+      "room": "ozel-1",
+      "x": 0.55,
+      "y": 0.8,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "mehmet"
+    },
+    {
+      "id": "ozel-1-1",
+      "type": "chair",
+      "room": "ozel-1",
+      "x": 1.04,
+      "y": 1.78,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-1-2",
+      "type": "desk",
+      "room": "ozel-1",
+      "x": 4.55,
+      "y": 0.8,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "atlas"
+    },
+    {
+      "id": "ozel-1-3",
+      "type": "chair",
+      "room": "ozel-1",
+      "x": 5.04,
+      "y": 1.78,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-1-4",
+      "type": "round_table",
+      "room": "ozel-1",
+      "x": 1.2,
+      "y": 4.9,
+      "w": 1.15,
+      "d": 1.1,
+      "h": 24,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-1-5",
+      "type": "chair",
+      "room": "ozel-1",
+      "x": 1.49,
+      "y": 4.12,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-1-6",
+      "type": "chair",
+      "room": "ozel-1",
+      "x": 1.49,
+      "y": 6.22,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-1-7",
+      "type": "sofa",
+      "room": "ozel-1",
+      "x": 4.1,
+      "y": 4.15,
+      "w": 2.5,
+      "d": 1,
+      "h": 19,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-1-8",
+      "type": "bookcase",
+      "room": "ozel-1",
+      "x": 0.45,
+      "y": 0.1,
+      "w": 2.7,
+      "d": 0.45,
+      "h": 42,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-2-9",
+      "type": "desk",
+      "room": "ozel-2",
+      "x": 8.55,
+      "y": 0.8,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "emirhan"
+    },
+    {
+      "id": "ozel-2-10",
+      "type": "chair",
+      "room": "ozel-2",
+      "x": 9.04,
+      "y": 1.78,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-2-11",
+      "type": "desk",
+      "room": "ozel-2",
+      "x": 12.55,
+      "y": 0.8,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "nova"
+    },
+    {
+      "id": "ozel-2-12",
+      "type": "chair",
+      "room": "ozel-2",
+      "x": 13.04,
+      "y": 1.78,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-2-13",
+      "type": "round_table",
+      "room": "ozel-2",
+      "x": 9.2,
+      "y": 4.9,
+      "w": 1.15,
+      "d": 1.1,
+      "h": 24,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-2-14",
+      "type": "chair",
+      "room": "ozel-2",
+      "x": 9.49,
+      "y": 4.12,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-2-15",
+      "type": "chair",
+      "room": "ozel-2",
+      "x": 9.49,
+      "y": 6.22,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-2-16",
+      "type": "sofa",
+      "room": "ozel-2",
+      "x": 12.1,
+      "y": 4.15,
+      "w": 2.5,
+      "d": 1,
+      "h": 19,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-2-17",
+      "type": "bookcase",
+      "room": "ozel-2",
+      "x": 8.45,
+      "y": 0.1,
+      "w": 2.7,
+      "d": 0.45,
+      "h": 42,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-3-18",
+      "type": "desk",
+      "room": "ozel-3",
+      "x": 16.55,
+      "y": 0.8,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "anonim-1"
+    },
+    {
+      "id": "ozel-3-19",
+      "type": "chair",
+      "room": "ozel-3",
+      "x": 17.04,
+      "y": 1.78,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-3-20",
+      "type": "desk",
+      "room": "ozel-3",
+      "x": 20.55,
+      "y": 0.8,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": null
+    },
+    {
+      "id": "ozel-3-21",
+      "type": "chair",
+      "room": "ozel-3",
+      "x": 21.04,
+      "y": 1.78,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-3-22",
+      "type": "round_table",
+      "room": "ozel-3",
+      "x": 17.2,
+      "y": 4.9,
+      "w": 1.15,
+      "d": 1.1,
+      "h": 24,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-3-23",
+      "type": "chair",
+      "room": "ozel-3",
+      "x": 17.5,
+      "y": 4.12,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-3-24",
+      "type": "chair",
+      "room": "ozel-3",
+      "x": 17.5,
+      "y": 6.22,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-3-25",
+      "type": "sofa",
+      "room": "ozel-3",
+      "x": 20.1,
+      "y": 4.15,
+      "w": 2.5,
+      "d": 1,
+      "h": 19,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-3-26",
+      "type": "bookcase",
+      "room": "ozel-3",
+      "x": 16.45,
+      "y": 0.1,
+      "w": 2.7,
+      "d": 0.45,
+      "h": 42,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-4-27",
+      "type": "desk",
+      "room": "ozel-4",
+      "x": 24.55,
+      "y": 0.8,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "anonim-2"
+    },
+    {
+      "id": "ozel-4-28",
+      "type": "chair",
+      "room": "ozel-4",
+      "x": 25.04,
+      "y": 1.78,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-4-29",
+      "type": "desk",
+      "room": "ozel-4",
+      "x": 28.55,
+      "y": 0.8,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": null
+    },
+    {
+      "id": "ozel-4-30",
+      "type": "chair",
+      "room": "ozel-4",
+      "x": 29.04,
+      "y": 1.78,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-4-31",
+      "type": "round_table",
+      "room": "ozel-4",
+      "x": 25.2,
+      "y": 4.9,
+      "w": 1.15,
+      "d": 1.1,
+      "h": 24,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-4-32",
+      "type": "chair",
+      "room": "ozel-4",
+      "x": 25.5,
+      "y": 4.12,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-4-33",
+      "type": "chair",
+      "room": "ozel-4",
+      "x": 25.5,
+      "y": 6.22,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-4-34",
+      "type": "sofa",
+      "room": "ozel-4",
+      "x": 28.1,
+      "y": 4.15,
+      "w": 2.5,
+      "d": 1,
+      "h": 19,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-4-35",
+      "type": "bookcase",
+      "room": "ozel-4",
+      "x": 24.45,
+      "y": 0.1,
+      "w": 2.7,
+      "d": 0.45,
+      "h": 42,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-5-36",
+      "type": "desk",
+      "room": "ozel-5",
+      "x": 35.55,
+      "y": 0.8,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "anonim-3"
+    },
+    {
+      "id": "ozel-5-37",
+      "type": "chair",
+      "room": "ozel-5",
+      "x": 36.04,
+      "y": 1.78,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-5-38",
+      "type": "desk",
+      "room": "ozel-5",
+      "x": 39.55,
+      "y": 0.8,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": null
+    },
+    {
+      "id": "ozel-5-39",
+      "type": "chair",
+      "room": "ozel-5",
+      "x": 40.04,
+      "y": 1.78,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-5-40",
+      "type": "round_table",
+      "room": "ozel-5",
+      "x": 36.2,
+      "y": 4.9,
+      "w": 1.15,
+      "d": 1.1,
+      "h": 24,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-5-41",
+      "type": "chair",
+      "room": "ozel-5",
+      "x": 36.49,
+      "y": 4.12,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-5-42",
+      "type": "chair",
+      "room": "ozel-5",
+      "x": 36.49,
+      "y": 6.22,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-5-43",
+      "type": "sofa",
+      "room": "ozel-5",
+      "x": 39.1,
+      "y": 4.15,
+      "w": 2.5,
+      "d": 1,
+      "h": 19,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-5-44",
+      "type": "bookcase",
+      "room": "ozel-5",
+      "x": 35.45,
+      "y": 0.1,
+      "w": 2.7,
+      "d": 0.45,
+      "h": 42,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-6-45",
+      "type": "desk",
+      "room": "ozel-6",
+      "x": 43.55,
+      "y": 0.8,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "anonim-4"
+    },
+    {
+      "id": "ozel-6-46",
+      "type": "chair",
+      "room": "ozel-6",
+      "x": 44.04,
+      "y": 1.78,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-6-47",
+      "type": "desk",
+      "room": "ozel-6",
+      "x": 47.55,
+      "y": 0.8,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": null
+    },
+    {
+      "id": "ozel-6-48",
+      "type": "chair",
+      "room": "ozel-6",
+      "x": 48.04,
+      "y": 1.78,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-6-49",
+      "type": "round_table",
+      "room": "ozel-6",
+      "x": 44.2,
+      "y": 4.9,
+      "w": 1.15,
+      "d": 1.1,
+      "h": 24,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-6-50",
+      "type": "chair",
+      "room": "ozel-6",
+      "x": 44.49,
+      "y": 4.12,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-6-51",
+      "type": "chair",
+      "room": "ozel-6",
+      "x": 44.49,
+      "y": 6.22,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-6-52",
+      "type": "sofa",
+      "room": "ozel-6",
+      "x": 47.1,
+      "y": 4.15,
+      "w": 2.5,
+      "d": 1,
+      "h": 19,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "ozel-6-53",
+      "type": "bookcase",
+      "room": "ozel-6",
+      "x": 43.45,
+      "y": 0.1,
+      "w": 2.7,
+      "d": 0.45,
+      "h": 42,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "cafe-54",
+      "type": "fridge",
+      "room": "cafe",
+      "x": 51.6,
+      "y": 0.65,
+      "w": 1.3,
+      "d": 1,
+      "h": 45,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "cafe-55",
+      "type": "coffee_machine",
+      "room": "cafe",
+      "x": 54,
+      "y": 0.65,
+      "w": 2.4,
+      "d": 1,
+      "h": 33,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "cafe-56",
+      "type": "pastry_case",
+      "room": "cafe",
+      "x": 57.2,
+      "y": 0.65,
+      "w": 2.55,
+      "d": 1,
+      "h": 33,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "cafe-57",
+      "type": "bar",
+      "room": "cafe",
+      "x": 61.2,
+      "y": 0.65,
+      "w": 3.3,
+      "d": 1,
+      "h": 33,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "cafe-58",
+      "type": "bar",
+      "room": "cafe",
+      "x": 56,
+      "y": 3,
+      "w": 4,
+      "d": 1.1,
+      "h": 28,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "cafe-59",
+      "type": "round_table",
+      "room": "cafe",
+      "x": 52.4,
+      "y": 4.6,
+      "w": 1.65,
+      "d": 1.1,
+      "h": 24,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "cafe-60",
+      "type": "chair",
+      "room": "cafe",
+      "x": 52.95,
+      "y": 3.82,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "cafe-61",
+      "type": "chair",
+      "room": "cafe",
+      "x": 52.95,
+      "y": 5.92,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "cafe-62",
+      "type": "round_table",
+      "room": "cafe",
+      "x": 61.6,
+      "y": 4.6,
+      "w": 1.65,
+      "d": 1.1,
+      "h": 24,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "cafe-63",
+      "type": "chair",
+      "room": "cafe",
+      "x": 62.14,
+      "y": 3.82,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "cafe-64",
+      "type": "chair",
+      "room": "cafe",
+      "x": 62.14,
+      "y": 5.92,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "gorkem-65",
+      "type": "desk",
+      "room": "gorkem",
+      "x": 1.0,
+      "y": 11.4,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "gorkem"
+    },
+    {
+      "id": "gorkem-66",
+      "type": "chair",
+      "room": "gorkem",
+      "x": 1.49,
+      "y": 12.38,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "gorkem-67",
+      "type": "sofa",
+      "room": "gorkem",
+      "x": 3.9,
+      "y": 13.8,
+      "w": 2.5,
+      "d": 1,
+      "h": 19,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "gorkem-68",
+      "type": "plant",
+      "room": "gorkem",
+      "x": 0.6,
+      "y": 15.5,
+      "w": 0.75,
+      "d": 0.75,
+      "h": 30,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "yaver-69",
+      "type": "desk",
+      "room": "yaver",
+      "x": 8.8,
+      "y": 11.4,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "yaver"
+    },
+    {
+      "id": "yaver-70",
+      "type": "chair",
+      "room": "yaver",
+      "x": 9.29,
+      "y": 12.38,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "yaver-71",
+      "type": "sofa",
+      "room": "yaver",
+      "x": 11.7,
+      "y": 13.8,
+      "w": 2.5,
+      "d": 1,
+      "h": 19,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "yaver-72",
+      "type": "plant",
+      "room": "yaver",
+      "x": 8.4,
+      "y": 15.5,
+      "w": 0.75,
+      "d": 0.75,
+      "h": 30,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "uzman-73",
+      "type": "desk",
+      "room": "uzman",
+      "x": 18.6,
+      "y": 11.15,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "scholar"
+    },
+    {
+      "id": "uzman-74",
+      "type": "chair",
+      "room": "uzman",
+      "x": 19.09,
+      "y": 12.13,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "uzman-75",
+      "type": "desk",
+      "room": "uzman",
+      "x": 21.2,
+      "y": 11.15,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "chrono"
+    },
+    {
+      "id": "uzman-76",
+      "type": "chair",
+      "room": "uzman",
+      "x": 21.69,
+      "y": 12.13,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "uzman-77",
+      "type": "desk",
+      "room": "uzman",
+      "x": 23.8,
+      "y": 11.15,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "coach"
+    },
+    {
+      "id": "uzman-78",
+      "type": "chair",
+      "room": "uzman",
+      "x": 24.29,
+      "y": 12.13,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "uzman-79",
+      "type": "desk",
+      "room": "uzman",
+      "x": 26.4,
+      "y": 11.15,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "mentor"
+    },
+    {
+      "id": "uzman-80",
+      "type": "chair",
+      "room": "uzman",
+      "x": 26.89,
+      "y": 12.13,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "uzman-81",
+      "type": "desk",
+      "room": "uzman",
+      "x": 18.6,
+      "y": 14.55,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "venture"
+    },
+    {
+      "id": "uzman-82",
+      "type": "chair",
+      "room": "uzman",
+      "x": 19.09,
+      "y": 15.53,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "uzman-83",
+      "type": "desk",
+      "room": "uzman",
+      "x": 21.2,
+      "y": 14.55,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "metrics"
+    },
+    {
+      "id": "uzman-84",
+      "type": "chair",
+      "room": "uzman",
+      "x": 21.69,
+      "y": 15.53,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "uzman-85",
+      "type": "desk",
+      "room": "uzman",
+      "x": 23.8,
+      "y": 14.55,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "creator"
+    },
+    {
+      "id": "uzman-86",
+      "type": "chair",
+      "room": "uzman",
+      "x": 24.29,
+      "y": 15.53,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "uzman-87",
+      "type": "desk",
+      "room": "uzman",
+      "x": 26.4,
+      "y": 14.55,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "buddy"
+    },
+    {
+      "id": "uzman-88",
+      "type": "chair",
+      "room": "uzman",
+      "x": 26.89,
+      "y": 15.53,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "fellow-89",
+      "type": "desk",
+      "room": "fellow",
+      "x": 35.65,
+      "y": 11.05,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "gozde"
+    },
+    {
+      "id": "fellow-90",
+      "type": "chair",
+      "room": "fellow",
+      "x": 36.14,
+      "y": 12.03,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "fellow-91",
+      "type": "desk",
+      "room": "fellow",
+      "x": 37.65,
+      "y": 11.05,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "tuana"
+    },
+    {
+      "id": "fellow-92",
+      "type": "chair",
+      "room": "fellow",
+      "x": 38.14,
+      "y": 12.03,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "fellow-93",
+      "type": "desk",
+      "room": "fellow",
+      "x": 39.65,
+      "y": 11.05,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "kutay"
+    },
+    {
+      "id": "fellow-94",
+      "type": "chair",
+      "room": "fellow",
+      "x": 40.14,
+      "y": 12.03,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "fellow-95",
+      "type": "desk",
+      "room": "fellow",
+      "x": 41.65,
+      "y": 11.05,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "mustafa"
+    },
+    {
+      "id": "fellow-96",
+      "type": "chair",
+      "room": "fellow",
+      "x": 42.14,
+      "y": 12.03,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "fellow-97",
+      "type": "desk",
+      "room": "fellow",
+      "x": 43.65,
+      "y": 11.05,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "forge"
+    },
+    {
+      "id": "fellow-98",
+      "type": "chair",
+      "room": "fellow",
+      "x": 44.14,
+      "y": 12.03,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "fellow-99",
+      "type": "desk",
+      "room": "fellow",
+      "x": 45.65,
+      "y": 11.05,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "kernel"
+    },
+    {
+      "id": "fellow-100",
+      "type": "chair",
+      "room": "fellow",
+      "x": 46.14,
+      "y": 12.03,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "fellow-101",
+      "type": "desk",
+      "room": "fellow",
+      "x": 47.65,
+      "y": 11.05,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "patch"
+    },
+    {
+      "id": "fellow-102",
+      "type": "chair",
+      "room": "fellow",
+      "x": 48.14,
+      "y": 12.03,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "fellow-103",
+      "type": "desk",
+      "room": "fellow",
+      "x": 49.65,
+      "y": 11.05,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "socket"
+    },
+    {
+      "id": "fellow-104",
+      "type": "chair",
+      "room": "fellow",
+      "x": 50.14,
+      "y": 12.03,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "fellow-105",
+      "type": "desk",
+      "room": "fellow",
+      "x": 51.65,
+      "y": 11.05,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "pixel"
+    },
+    {
+      "id": "fellow-106",
+      "type": "chair",
+      "room": "fellow",
+      "x": 52.14,
+      "y": 12.03,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "fellow-107",
+      "type": "desk",
+      "room": "fellow",
+      "x": 53.65,
+      "y": 11.05,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "palette"
+    },
+    {
+      "id": "fellow-108",
+      "type": "chair",
+      "room": "fellow",
+      "x": 54.14,
+      "y": 12.03,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "fellow-109",
+      "type": "desk",
+      "room": "fellow",
+      "x": 35.65,
+      "y": 14.4,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "ledger"
+    },
+    {
+      "id": "fellow-110",
+      "type": "chair",
+      "room": "fellow",
+      "x": 36.14,
+      "y": 15.38,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "fellow-111",
+      "type": "desk",
+      "room": "fellow",
+      "x": 37.65,
+      "y": 14.4,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "signal"
+    },
+    {
+      "id": "fellow-112",
+      "type": "chair",
+      "room": "fellow",
+      "x": 38.14,
+      "y": 15.38,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "fellow-113",
+      "type": "desk",
+      "room": "fellow",
+      "x": 39.65,
+      "y": 14.4,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "docker"
+    },
+    {
+      "id": "fellow-114",
+      "type": "chair",
+      "room": "fellow",
+      "x": 40.14,
+      "y": 15.38,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "fellow-115",
+      "type": "desk",
+      "room": "fellow",
+      "x": 41.65,
+      "y": 14.4,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "sentinel"
+    },
+    {
+      "id": "fellow-116",
+      "type": "chair",
+      "room": "fellow",
+      "x": 42.14,
+      "y": 15.38,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "fellow-117",
+      "type": "desk",
+      "room": "fellow",
+      "x": 43.65,
+      "y": 14.4,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": null
+    },
+    {
+      "id": "fellow-118",
+      "type": "chair",
+      "room": "fellow",
+      "x": 44.14,
+      "y": 15.38,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "fellow-119",
+      "type": "desk",
+      "room": "fellow",
+      "x": 45.65,
+      "y": 14.4,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": null
+    },
+    {
+      "id": "fellow-120",
+      "type": "chair",
+      "room": "fellow",
+      "x": 46.14,
+      "y": 15.38,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "fellow-121",
+      "type": "desk",
+      "room": "fellow",
+      "x": 47.65,
+      "y": 14.4,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": null
+    },
+    {
+      "id": "fellow-122",
+      "type": "chair",
+      "room": "fellow",
+      "x": 48.14,
+      "y": 15.38,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "fellow-123",
+      "type": "desk",
+      "room": "fellow",
+      "x": 49.65,
+      "y": 14.4,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": null
+    },
+    {
+      "id": "fellow-124",
+      "type": "chair",
+      "room": "fellow",
+      "x": 50.14,
+      "y": 15.38,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "fellow-125",
+      "type": "desk",
+      "room": "fellow",
+      "x": 51.65,
+      "y": 14.4,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": null
+    },
+    {
+      "id": "fellow-126",
+      "type": "chair",
+      "room": "fellow",
+      "x": 52.14,
+      "y": 15.38,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "fellow-127",
+      "type": "desk",
+      "room": "fellow",
+      "x": 53.65,
+      "y": 14.4,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": null
+    },
+    {
+      "id": "fellow-128",
+      "type": "chair",
+      "room": "fellow",
+      "x": 54.14,
+      "y": 15.38,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "fellow-129",
+      "type": "round_table",
+      "room": "fellow",
+      "x": 56,
+      "y": 14.0,
+      "w": 1.15,
+      "d": 1.1,
+      "h": 24,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "fellow-130",
+      "type": "chair",
+      "room": "fellow",
+      "x": 56.3,
+      "y": 13.22,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "fellow-131",
+      "type": "chair",
+      "room": "fellow",
+      "x": 56.3,
+      "y": 15.32,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "staj-132",
+      "type": "desk",
+      "room": "staj",
+      "x": 59.85,
+      "y": 11.1,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "kaan"
+    },
+    {
+      "id": "staj-133",
+      "type": "chair",
+      "room": "staj",
+      "x": 60.34,
+      "y": 12.08,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "staj-134",
+      "type": "desk",
+      "room": "staj",
+      "x": 63.05,
+      "y": 11.1,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "sedat"
+    },
+    {
+      "id": "staj-135",
+      "type": "chair",
+      "room": "staj",
+      "x": 63.54,
+      "y": 12.08,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "staj-136",
+      "type": "meeting_table",
+      "room": "staj",
+      "x": 60.25,
+      "y": 15.4,
+      "w": 2.3,
+      "d": 1.1,
+      "h": 24,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "staj-137",
+      "type": "chair",
+      "room": "staj",
+      "x": 60.55,
+      "y": 14.62,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "staj-138",
+      "type": "chair",
+      "room": "staj",
+      "x": 60.55,
+      "y": 16.72,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "staj-139",
+      "type": "chair",
+      "room": "staj",
+      "x": 61.7,
+      "y": 14.62,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "staj-140",
+      "type": "chair",
+      "room": "staj",
+      "x": 61.7,
+      "y": 16.72,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "staj-141",
+      "type": "whiteboard",
+      "room": "staj",
+      "x": 59.45,
+      "y": 10.6,
+      "w": 4,
+      "d": 0.12,
+      "h": 57,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "kedi-142",
+      "type": "fireplace",
+      "room": "kedi",
+      "x": 0.65,
+      "y": 21.55,
+      "w": 2.6,
+      "d": 0.85,
+      "h": 47,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "kedi-143",
+      "type": "cat_bed",
+      "room": "kedi",
+      "x": 1,
+      "y": 23.1,
+      "w": 1.7,
+      "d": 1,
+      "h": 8,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "kedi-144",
+      "type": "cat_tree",
+      "room": "kedi",
+      "x": 5.55,
+      "y": 21.8,
+      "w": 1.2,
+      "d": 1,
+      "h": 47,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "kedi-145",
+      "type": "bowls",
+      "room": "kedi",
+      "x": 4.5,
+      "y": 23.9,
+      "w": 1,
+      "d": 0.5,
+      "h": 4,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "kedi-146",
+      "type": "yarn",
+      "room": "kedi",
+      "x": 3.3,
+      "y": 24,
+      "w": 0.45,
+      "d": 0.45,
+      "h": 7,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "kedi-147",
+      "type": "tea_table",
+      "room": "kedi",
+      "x": 2,
+      "y": 26.7,
+      "w": 1.5,
+      "d": 0.8,
+      "h": 17,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "kedi-148",
+      "type": "sofa",
+      "room": "kedi",
+      "x": 0.65,
+      "y": 24.85,
+      "w": 2.5,
+      "d": 1,
+      "h": 19,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "toplanti-149",
+      "type": "meeting_table",
+      "room": "toplanti",
+      "x": 10.25,
+      "y": 24.1,
+      "w": 4.6,
+      "d": 1.1,
+      "h": 24,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "toplanti-150",
+      "type": "chair",
+      "room": "toplanti",
+      "x": 10.54,
+      "y": 23.32,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "toplanti-151",
+      "type": "chair",
+      "room": "toplanti",
+      "x": 10.54,
+      "y": 25.42,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "toplanti-152",
+      "type": "chair",
+      "room": "toplanti",
+      "x": 11.7,
+      "y": 23.32,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "toplanti-153",
+      "type": "chair",
+      "room": "toplanti",
+      "x": 11.7,
+      "y": 25.42,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "toplanti-154",
+      "type": "chair",
+      "room": "toplanti",
+      "x": 12.84,
+      "y": 23.32,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "toplanti-155",
+      "type": "chair",
+      "room": "toplanti",
+      "x": 12.84,
+      "y": 25.42,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "toplanti-156",
+      "type": "chair",
+      "room": "toplanti",
+      "x": 13.99,
+      "y": 23.32,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "toplanti-157",
+      "type": "chair",
+      "room": "toplanti",
+      "x": 13.99,
+      "y": 25.42,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "board-158",
+      "type": "meeting_table",
+      "room": "board",
+      "x": 19.5,
+      "y": 24.1,
+      "w": 6.75,
+      "d": 1.1,
+      "h": 24,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "board-159",
+      "type": "chair",
+      "room": "board",
+      "x": 19.89,
+      "y": 23.32,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "board-160",
+      "type": "chair",
+      "room": "board",
+      "x": 19.89,
+      "y": 25.42,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "board-161",
+      "type": "chair",
+      "room": "board",
+      "x": 21.25,
+      "y": 23.32,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "board-162",
+      "type": "chair",
+      "room": "board",
+      "x": 21.25,
+      "y": 25.42,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "board-163",
+      "type": "chair",
+      "room": "board",
+      "x": 22.59,
+      "y": 23.32,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "board-164",
+      "type": "chair",
+      "room": "board",
+      "x": 22.59,
+      "y": 25.42,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "board-165",
+      "type": "chair",
+      "room": "board",
+      "x": 23.95,
+      "y": 23.32,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "board-166",
+      "type": "chair",
+      "room": "board",
+      "x": 23.95,
+      "y": 25.42,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "board-167",
+      "type": "chair",
+      "room": "board",
+      "x": 25.3,
+      "y": 23.32,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "board-168",
+      "type": "chair",
+      "room": "board",
+      "x": 25.3,
+      "y": 25.42,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "board-169",
+      "type": "whiteboard",
+      "room": "board",
+      "x": 20,
+      "y": 21.3,
+      "w": 4,
+      "d": 0.2,
+      "h": 60,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "war-170",
+      "type": "ops_screen",
+      "room": "war",
+      "x": 32.6,
+      "y": 21.45,
+      "w": 6,
+      "d": 0.3,
+      "h": 54,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "war-171",
+      "type": "meeting_table",
+      "room": "war",
+      "x": 33.5,
+      "y": 24.6,
+      "w": 3.4499999999999997,
+      "d": 1.1,
+      "h": 24,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "war-172",
+      "type": "chair",
+      "room": "war",
+      "x": 33.8,
+      "y": 23.82,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "war-173",
+      "type": "chair",
+      "room": "war",
+      "x": 33.8,
+      "y": 25.92,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "war-174",
+      "type": "chair",
+      "room": "war",
+      "x": 34.95,
+      "y": 23.82,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "war-175",
+      "type": "chair",
+      "room": "war",
+      "x": 34.95,
+      "y": 25.92,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "war-176",
+      "type": "chair",
+      "room": "war",
+      "x": 36.09,
+      "y": 23.82,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "war-177",
+      "type": "chair",
+      "room": "war",
+      "x": 36.09,
+      "y": 25.92,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "lab-178",
+      "type": "desk",
+      "room": "lab",
+      "x": 41.6,
+      "y": 24.4,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "tensor"
+    },
+    {
+      "id": "lab-179",
+      "type": "chair",
+      "room": "lab",
+      "x": 42.09,
+      "y": 25.38,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "lab-180",
+      "type": "desk",
+      "room": "lab",
+      "x": 43.8,
+      "y": 24.4,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "gradient"
+    },
+    {
+      "id": "lab-181",
+      "type": "chair",
+      "room": "lab",
+      "x": 44.29,
+      "y": 25.38,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "lab-182",
+      "type": "desk",
+      "room": "lab",
+      "x": 46.0,
+      "y": 24.4,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "sigma"
+    },
+    {
+      "id": "lab-183",
+      "type": "chair",
+      "room": "lab",
+      "x": 46.49,
+      "y": 25.38,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "lab-184",
+      "type": "desk",
+      "room": "lab",
+      "x": 48.2,
+      "y": 24.4,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "quark"
+    },
+    {
+      "id": "lab-185",
+      "type": "chair",
+      "room": "lab",
+      "x": 48.69,
+      "y": 25.38,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "lab-186",
+      "type": "desk",
+      "room": "lab",
+      "x": 50.4,
+      "y": 24.4,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "neuron"
+    },
+    {
+      "id": "lab-187",
+      "type": "chair",
+      "room": "lab",
+      "x": 50.89,
+      "y": 25.38,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "lab-188",
+      "type": "server",
+      "room": "lab",
+      "x": 41.6,
+      "y": 21.55,
+      "w": 1.1,
+      "d": 0.74,
+      "h": 51,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "lab-189",
+      "type": "server",
+      "room": "lab",
+      "x": 43.15,
+      "y": 21.55,
+      "w": 1.1,
+      "d": 0.74,
+      "h": 51,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "lab-190",
+      "type": "server",
+      "room": "lab",
+      "x": 44.7,
+      "y": 21.55,
+      "w": 1.1,
+      "d": 0.74,
+      "h": 51,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "lab-191",
+      "type": "server",
+      "room": "lab",
+      "x": 46.25,
+      "y": 21.55,
+      "w": 1.1,
+      "d": 0.74,
+      "h": 51,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "lab-192",
+      "type": "server",
+      "room": "lab",
+      "x": 47.8,
+      "y": 21.55,
+      "w": 1.1,
+      "d": 0.74,
+      "h": 51,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "studyo-193",
+      "type": "desk",
+      "room": "studyo",
+      "x": 55.05,
+      "y": 23,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "echo"
+    },
+    {
+      "id": "studyo-194",
+      "type": "chair",
+      "room": "studyo",
+      "x": 55.54,
+      "y": 23.98,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "studyo-195",
+      "type": "desk",
+      "room": "studyo",
+      "x": 57.6,
+      "y": 23,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "caption"
+    },
+    {
+      "id": "studyo-196",
+      "type": "chair",
+      "room": "studyo",
+      "x": 58.09,
+      "y": 23.98,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "studyo-197",
+      "type": "desk",
+      "room": "studyo",
+      "x": 60.15,
+      "y": 23,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "reel"
+    },
+    {
+      "id": "studyo-198",
+      "type": "chair",
+      "room": "studyo",
+      "x": 60.64,
+      "y": 23.98,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "studyo-199",
+      "type": "desk",
+      "room": "studyo",
+      "x": 62.7,
+      "y": 23,
+      "w": 1.55,
+      "d": 0.84,
+      "h": 26,
+      "rotation": 0,
+      "seasonal": false,
+      "owner": "frame"
+    },
+    {
+      "id": "studyo-200",
+      "type": "chair",
+      "room": "studyo",
+      "x": 63.19,
+      "y": 23.98,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "kitap-201",
+      "type": "bookcase",
+      "room": "kitap",
+      "x": 0.65,
+      "y": 32.1,
+      "w": 2.5,
+      "d": 0.55,
+      "h": 53,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "kitap-202",
+      "type": "bookcase",
+      "room": "kitap",
+      "x": 3.65,
+      "y": 32.1,
+      "w": 2.5,
+      "d": 0.55,
+      "h": 53,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "kitap-203",
+      "type": "bookcase",
+      "room": "kitap",
+      "x": 6.65,
+      "y": 32.1,
+      "w": 2.5,
+      "d": 0.55,
+      "h": 53,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "kitap-204",
+      "type": "meeting_table",
+      "room": "kitap",
+      "x": 2,
+      "y": 36.1,
+      "w": 3.4499999999999997,
+      "d": 1.1,
+      "h": 24,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "kitap-205",
+      "type": "chair",
+      "room": "kitap",
+      "x": 2.29,
+      "y": 35.32,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "kitap-206",
+      "type": "chair",
+      "room": "kitap",
+      "x": 2.29,
+      "y": 37.42,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "kitap-207",
+      "type": "chair",
+      "room": "kitap",
+      "x": 3.44,
+      "y": 35.32,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "kitap-208",
+      "type": "chair",
+      "room": "kitap",
+      "x": 3.44,
+      "y": 37.42,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "kitap-209",
+      "type": "chair",
+      "room": "kitap",
+      "x": 4.59,
+      "y": 35.32,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "kitap-210",
+      "type": "chair",
+      "room": "kitap",
+      "x": 4.59,
+      "y": 37.42,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "kitap-211",
+      "type": "sofa",
+      "room": "kitap",
+      "x": 1.3,
+      "y": 39.5,
+      "w": 2.5,
+      "d": 1,
+      "h": 19,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "kitap-212",
+      "type": "plant",
+      "room": "kitap",
+      "x": 8,
+      "y": 39.0,
+      "w": 0.85,
+      "d": 0.85,
+      "h": 34,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "oyun-213",
+      "type": "pingpong",
+      "room": "oyun",
+      "x": 12.3,
+      "y": 34.7,
+      "w": 4,
+      "d": 2.2,
+      "h": 24,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "oyun-214",
+      "type": "foosball",
+      "room": "oyun",
+      "x": 18.3,
+      "y": 35.1,
+      "w": 2,
+      "d": 1.2,
+      "h": 28,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "oyun-215",
+      "type": "arcade",
+      "room": "oyun",
+      "x": 19.9,
+      "y": 32.2,
+      "w": 1,
+      "d": 1,
+      "h": 43,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "oyun-216",
+      "type": "arcade",
+      "room": "oyun",
+      "x": 21.5,
+      "y": 32.2,
+      "w": 1,
+      "d": 1,
+      "h": 43,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "oyun-217",
+      "type": "arcade",
+      "room": "oyun",
+      "x": 23.1,
+      "y": 32.2,
+      "w": 1,
+      "d": 1,
+      "h": 43,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "oyun-218",
+      "type": "aquarium",
+      "room": "oyun",
+      "x": 12.1,
+      "y": 32.1,
+      "w": 3,
+      "d": 0.9,
+      "h": 36,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "oyun-219",
+      "type": "tv",
+      "room": "oyun",
+      "x": 12.3,
+      "y": 38.7,
+      "w": 2.5,
+      "d": 0.4,
+      "h": 43,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "oyun-220",
+      "type": "pouf",
+      "room": "oyun",
+      "x": 12.62,
+      "y": 40.42,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "oyun-221",
+      "type": "pouf",
+      "room": "oyun",
+      "x": 13.72,
+      "y": 40.42,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "oyun-222",
+      "type": "pouf",
+      "room": "oyun",
+      "x": 14.82,
+      "y": 40.42,
+      "w": 0.56,
+      "d": 0.56,
+      "h": 15,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "lounge-223",
+      "type": "sofa",
+      "room": "lounge",
+      "x": 31.8,
+      "y": 33.5,
+      "w": 4,
+      "d": 1,
+      "h": 19,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "lounge-224",
+      "type": "sofa",
+      "room": "lounge",
+      "x": 31.8,
+      "y": 37.5,
+      "w": 4,
+      "d": 1,
+      "h": 19,
+      "rotation": 180,
+      "seasonal": false
+    },
+    {
+      "id": "lounge-225",
+      "type": "tea_table",
+      "room": "lounge",
+      "x": 32.8,
+      "y": 35.7,
+      "w": 1.8,
+      "d": 0.65,
+      "h": 17,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "lounge-226",
+      "type": "bar_cart",
+      "room": "lounge",
+      "x": 38.8,
+      "y": 33.5,
+      "w": 1.8,
+      "d": 0.8,
+      "h": 23,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "lounge-227",
+      "type": "plant",
+      "room": "lounge",
+      "x": 38.8,
+      "y": 38.5,
+      "w": 0.85,
+      "d": 0.85,
+      "h": 43,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "spor-228",
+      "type": "treadmill",
+      "room": "spor",
+      "x": 43.8,
+      "y": 33.5,
+      "w": 1.55,
+      "d": 2.7,
+      "h": 24,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "spor-229",
+      "type": "treadmill",
+      "room": "spor",
+      "x": 46.4,
+      "y": 33.5,
+      "w": 1.55,
+      "d": 2.7,
+      "h": 24,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "spor-230",
+      "type": "treadmill",
+      "room": "spor",
+      "x": 49.0,
+      "y": 33.5,
+      "w": 1.55,
+      "d": 2.7,
+      "h": 24,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "spor-231",
+      "type": "weights",
+      "room": "spor",
+      "x": 44,
+      "y": 38.5,
+      "w": 4,
+      "d": 1,
+      "h": 25,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "avlu-232",
+      "type": "plant",
+      "room": "avlu",
+      "x": 55.25,
+      "y": 32.5,
+      "w": 1,
+      "d": 1,
+      "h": 49,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "avlu-233",
+      "type": "plant",
+      "room": "avlu",
+      "x": 62.25,
+      "y": 33.5,
+      "w": 1,
+      "d": 1,
+      "h": 49,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "avlu-234",
+      "type": "plant",
+      "room": "avlu",
+      "x": 56.25,
+      "y": 38.5,
+      "w": 1,
+      "d": 1,
+      "h": 49,
+      "rotation": 0,
+      "seasonal": false
+    },
+    {
+      "id": "avlu-235",
+      "type": "tree",
+      "room": "avlu",
+      "x": 58.25,
+      "y": 35.3,
+      "w": 1.6,
+      "d": 1.6,
+      "h": 85,
+      "rotation": 0,
+      "seasonal": true
+    },
+    {
+      "id": "avlu-236",
+      "type": "sofa",
+      "room": "avlu",
+      "x": 60.75,
+      "y": 38.5,
+      "w": 2.5,
+      "d": 1,
+      "h": 19,
+      "rotation": 0,
+      "seasonal": false
+    }
+  ],
+  "seats": [
+    {
+      "id": "ozel-1-1-seat",
+      "room": "ozel-1",
+      "x": 1.32,
+      "y": 2.06,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        1.32,
+        2.71
+      ]
+    },
+    {
+      "id": "ozel-1-3-seat",
+      "room": "ozel-1",
+      "x": 5.32,
+      "y": 2.06,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        5.32,
+        2.71
+      ]
+    },
+    {
+      "id": "ozel-1-5-seat",
+      "room": "ozel-1",
+      "x": 1.77,
+      "y": 4.4,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        1.77,
+        3.75
+      ]
+    },
+    {
+      "id": "ozel-1-6-seat",
+      "room": "ozel-1",
+      "x": 1.77,
+      "y": 6.5,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        1.77,
+        7.15
+      ]
+    },
+    {
+      "id": "ozel-1-70.25",
+      "room": "ozel-1",
+      "x": 4.72,
+      "y": 4.83,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        4.72,
+        5.65
+      ]
+    },
+    {
+      "id": "ozel-1-70.75",
+      "room": "ozel-1",
+      "x": 5.97,
+      "y": 4.83,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        5.97,
+        5.65
+      ]
+    },
+    {
+      "id": "ozel-2-10-seat",
+      "room": "ozel-2",
+      "x": 9.32,
+      "y": 2.06,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        9.32,
+        2.71
+      ]
+    },
+    {
+      "id": "ozel-2-12-seat",
+      "room": "ozel-2",
+      "x": 13.32,
+      "y": 2.06,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        13.32,
+        2.71
+      ]
+    },
+    {
+      "id": "ozel-2-14-seat",
+      "room": "ozel-2",
+      "x": 9.78,
+      "y": 4.4,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        9.78,
+        3.75
+      ]
+    },
+    {
+      "id": "ozel-2-15-seat",
+      "room": "ozel-2",
+      "x": 9.78,
+      "y": 6.5,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        9.78,
+        7.15
+      ]
+    },
+    {
+      "id": "ozel-2-160.25",
+      "room": "ozel-2",
+      "x": 12.72,
+      "y": 4.83,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        12.72,
+        5.65
+      ]
+    },
+    {
+      "id": "ozel-2-160.75",
+      "room": "ozel-2",
+      "x": 13.97,
+      "y": 4.83,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        13.97,
+        5.65
+      ]
+    },
+    {
+      "id": "ozel-3-19-seat",
+      "room": "ozel-3",
+      "x": 17.32,
+      "y": 2.06,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        17.32,
+        2.71
+      ]
+    },
+    {
+      "id": "ozel-3-21-seat",
+      "room": "ozel-3",
+      "x": 21.32,
+      "y": 2.06,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        21.32,
+        2.71
+      ]
+    },
+    {
+      "id": "ozel-3-23-seat",
+      "room": "ozel-3",
+      "x": 17.77,
+      "y": 4.4,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        17.77,
+        3.75
+      ]
+    },
+    {
+      "id": "ozel-3-24-seat",
+      "room": "ozel-3",
+      "x": 17.77,
+      "y": 6.5,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        17.77,
+        7.15
+      ]
+    },
+    {
+      "id": "ozel-3-250.25",
+      "room": "ozel-3",
+      "x": 20.73,
+      "y": 4.83,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        20.73,
+        5.65
+      ]
+    },
+    {
+      "id": "ozel-3-250.75",
+      "room": "ozel-3",
+      "x": 21.98,
+      "y": 4.83,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        21.98,
+        5.65
+      ]
+    },
+    {
+      "id": "ozel-4-28-seat",
+      "room": "ozel-4",
+      "x": 25.32,
+      "y": 2.06,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        25.32,
+        2.71
+      ]
+    },
+    {
+      "id": "ozel-4-30-seat",
+      "room": "ozel-4",
+      "x": 29.32,
+      "y": 2.06,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        29.32,
+        2.71
+      ]
+    },
+    {
+      "id": "ozel-4-32-seat",
+      "room": "ozel-4",
+      "x": 25.77,
+      "y": 4.4,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        25.77,
+        3.75
+      ]
+    },
+    {
+      "id": "ozel-4-33-seat",
+      "room": "ozel-4",
+      "x": 25.77,
+      "y": 6.5,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        25.77,
+        7.15
+      ]
+    },
+    {
+      "id": "ozel-4-340.25",
+      "room": "ozel-4",
+      "x": 28.73,
+      "y": 4.83,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        28.73,
+        5.65
+      ]
+    },
+    {
+      "id": "ozel-4-340.75",
+      "room": "ozel-4",
+      "x": 29.98,
+      "y": 4.83,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        29.98,
+        5.65
+      ]
+    },
+    {
+      "id": "ozel-5-37-seat",
+      "room": "ozel-5",
+      "x": 36.32,
+      "y": 2.06,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        36.32,
+        2.71
+      ]
+    },
+    {
+      "id": "ozel-5-39-seat",
+      "room": "ozel-5",
+      "x": 40.32,
+      "y": 2.06,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        40.32,
+        2.71
+      ]
+    },
+    {
+      "id": "ozel-5-41-seat",
+      "room": "ozel-5",
+      "x": 36.77,
+      "y": 4.4,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        36.77,
+        3.75
+      ]
+    },
+    {
+      "id": "ozel-5-42-seat",
+      "room": "ozel-5",
+      "x": 36.77,
+      "y": 6.5,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        36.77,
+        7.15
+      ]
+    },
+    {
+      "id": "ozel-5-430.25",
+      "room": "ozel-5",
+      "x": 39.73,
+      "y": 4.83,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        39.73,
+        5.65
+      ]
+    },
+    {
+      "id": "ozel-5-430.75",
+      "room": "ozel-5",
+      "x": 40.98,
+      "y": 4.83,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        40.98,
+        5.65
+      ]
+    },
+    {
+      "id": "ozel-6-46-seat",
+      "room": "ozel-6",
+      "x": 44.32,
+      "y": 2.06,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        44.32,
+        2.71
+      ]
+    },
+    {
+      "id": "ozel-6-48-seat",
+      "room": "ozel-6",
+      "x": 48.32,
+      "y": 2.06,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        48.32,
+        2.71
+      ]
+    },
+    {
+      "id": "ozel-6-50-seat",
+      "room": "ozel-6",
+      "x": 44.77,
+      "y": 4.4,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        44.77,
+        3.75
+      ]
+    },
+    {
+      "id": "ozel-6-51-seat",
+      "room": "ozel-6",
+      "x": 44.77,
+      "y": 6.5,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        44.77,
+        7.15
+      ]
+    },
+    {
+      "id": "ozel-6-520.25",
+      "room": "ozel-6",
+      "x": 47.73,
+      "y": 4.83,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        47.73,
+        5.65
+      ]
+    },
+    {
+      "id": "ozel-6-520.75",
+      "room": "ozel-6",
+      "x": 48.98,
+      "y": 4.83,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        48.98,
+        5.65
+      ]
+    },
+    {
+      "id": "cafe-60-seat",
+      "room": "cafe",
+      "x": 53.23,
+      "y": 4.1,
+      "kind": "coffee",
+      "facing": "+y",
+      "approach": [
+        53.23,
+        3.45
+      ]
+    },
+    {
+      "id": "cafe-61-seat",
+      "room": "cafe",
+      "x": 53.23,
+      "y": 6.2,
+      "kind": "coffee",
+      "facing": "-y",
+      "approach": [
+        53.23,
+        6.85
+      ]
+    },
+    {
+      "id": "cafe-63-seat",
+      "room": "cafe",
+      "x": 62.42,
+      "y": 4.1,
+      "kind": "coffee",
+      "facing": "+y",
+      "approach": [
+        62.42,
+        3.45
+      ]
+    },
+    {
+      "id": "cafe-64-seat",
+      "room": "cafe",
+      "x": 62.42,
+      "y": 6.2,
+      "kind": "coffee",
+      "facing": "-y",
+      "approach": [
+        62.42,
+        6.85
+      ]
+    },
+    {
+      "id": "gorkem-66-seat",
+      "room": "gorkem",
+      "x": 1.77,
+      "y": 12.66,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        1.77,
+        13.31
+      ]
+    },
+    {
+      "id": "gorkem-670.25",
+      "room": "gorkem",
+      "x": 4.53,
+      "y": 14.48,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        4.53,
+        15.3
+      ]
+    },
+    {
+      "id": "gorkem-670.75",
+      "room": "gorkem",
+      "x": 5.78,
+      "y": 14.48,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        5.78,
+        15.3
+      ]
+    },
+    {
+      "id": "yaver-70-seat",
+      "room": "yaver",
+      "x": 9.57,
+      "y": 12.66,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        9.57,
+        13.31
+      ]
+    },
+    {
+      "id": "yaver-710.25",
+      "room": "yaver",
+      "x": 12.32,
+      "y": 14.48,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        12.32,
+        15.3
+      ]
+    },
+    {
+      "id": "yaver-710.75",
+      "room": "yaver",
+      "x": 13.57,
+      "y": 14.48,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        13.57,
+        15.3
+      ]
+    },
+    {
+      "id": "uzman-74-seat",
+      "room": "uzman",
+      "x": 19.37,
+      "y": 12.41,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        19.37,
+        13.06
+      ]
+    },
+    {
+      "id": "uzman-76-seat",
+      "room": "uzman",
+      "x": 21.97,
+      "y": 12.41,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        21.97,
+        13.06
+      ]
+    },
+    {
+      "id": "uzman-78-seat",
+      "room": "uzman",
+      "x": 24.57,
+      "y": 12.41,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        24.57,
+        13.06
+      ]
+    },
+    {
+      "id": "uzman-80-seat",
+      "room": "uzman",
+      "x": 27.17,
+      "y": 12.41,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        27.17,
+        13.06
+      ]
+    },
+    {
+      "id": "uzman-82-seat",
+      "room": "uzman",
+      "x": 19.37,
+      "y": 15.81,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        19.37,
+        16.46
+      ]
+    },
+    {
+      "id": "uzman-84-seat",
+      "room": "uzman",
+      "x": 21.97,
+      "y": 15.81,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        21.97,
+        16.46
+      ]
+    },
+    {
+      "id": "uzman-86-seat",
+      "room": "uzman",
+      "x": 24.57,
+      "y": 15.81,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        24.57,
+        16.46
+      ]
+    },
+    {
+      "id": "uzman-88-seat",
+      "room": "uzman",
+      "x": 27.17,
+      "y": 15.81,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        27.17,
+        16.46
+      ]
+    },
+    {
+      "id": "fellow-90-seat",
+      "room": "fellow",
+      "x": 36.42,
+      "y": 12.31,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        36.42,
+        12.96
+      ]
+    },
+    {
+      "id": "fellow-92-seat",
+      "room": "fellow",
+      "x": 38.42,
+      "y": 12.31,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        38.42,
+        12.96
+      ]
+    },
+    {
+      "id": "fellow-94-seat",
+      "room": "fellow",
+      "x": 40.42,
+      "y": 12.31,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        40.42,
+        12.96
+      ]
+    },
+    {
+      "id": "fellow-96-seat",
+      "room": "fellow",
+      "x": 42.42,
+      "y": 12.31,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        42.42,
+        12.96
+      ]
+    },
+    {
+      "id": "fellow-98-seat",
+      "room": "fellow",
+      "x": 44.42,
+      "y": 12.31,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        44.42,
+        12.96
+      ]
+    },
+    {
+      "id": "fellow-100-seat",
+      "room": "fellow",
+      "x": 46.42,
+      "y": 12.31,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        46.42,
+        12.96
+      ]
+    },
+    {
+      "id": "fellow-102-seat",
+      "room": "fellow",
+      "x": 48.42,
+      "y": 12.31,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        48.42,
+        12.96
+      ]
+    },
+    {
+      "id": "fellow-104-seat",
+      "room": "fellow",
+      "x": 50.42,
+      "y": 12.31,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        50.42,
+        12.96
+      ]
+    },
+    {
+      "id": "fellow-106-seat",
+      "room": "fellow",
+      "x": 52.42,
+      "y": 12.31,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        52.42,
+        12.96
+      ]
+    },
+    {
+      "id": "fellow-108-seat",
+      "room": "fellow",
+      "x": 54.42,
+      "y": 12.31,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        54.42,
+        12.96
+      ]
+    },
+    {
+      "id": "fellow-110-seat",
+      "room": "fellow",
+      "x": 36.42,
+      "y": 15.66,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        36.42,
+        16.31
+      ]
+    },
+    {
+      "id": "fellow-112-seat",
+      "room": "fellow",
+      "x": 38.42,
+      "y": 15.66,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        38.42,
+        16.31
+      ]
+    },
+    {
+      "id": "fellow-114-seat",
+      "room": "fellow",
+      "x": 40.42,
+      "y": 15.66,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        40.42,
+        16.31
+      ]
+    },
+    {
+      "id": "fellow-116-seat",
+      "room": "fellow",
+      "x": 42.42,
+      "y": 15.66,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        42.42,
+        16.31
+      ]
+    },
+    {
+      "id": "fellow-118-seat",
+      "room": "fellow",
+      "x": 44.42,
+      "y": 15.66,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        44.42,
+        16.31
+      ]
+    },
+    {
+      "id": "fellow-120-seat",
+      "room": "fellow",
+      "x": 46.42,
+      "y": 15.66,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        46.42,
+        16.31
+      ]
+    },
+    {
+      "id": "fellow-122-seat",
+      "room": "fellow",
+      "x": 48.42,
+      "y": 15.66,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        48.42,
+        16.31
+      ]
+    },
+    {
+      "id": "fellow-124-seat",
+      "room": "fellow",
+      "x": 50.42,
+      "y": 15.66,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        50.42,
+        16.31
+      ]
+    },
+    {
+      "id": "fellow-126-seat",
+      "room": "fellow",
+      "x": 52.42,
+      "y": 15.66,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        52.42,
+        16.31
+      ]
+    },
+    {
+      "id": "fellow-128-seat",
+      "room": "fellow",
+      "x": 54.42,
+      "y": 15.66,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        54.42,
+        16.31
+      ]
+    },
+    {
+      "id": "fellow-130-seat",
+      "room": "fellow",
+      "x": 56.58,
+      "y": 13.5,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        56.58,
+        12.85
+      ]
+    },
+    {
+      "id": "fellow-131-seat",
+      "room": "fellow",
+      "x": 56.58,
+      "y": 15.6,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        56.58,
+        16.25
+      ]
+    },
+    {
+      "id": "staj-133-seat",
+      "room": "staj",
+      "x": 60.62,
+      "y": 12.36,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        60.62,
+        13.01
+      ]
+    },
+    {
+      "id": "staj-135-seat",
+      "room": "staj",
+      "x": 63.82,
+      "y": 12.36,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        63.82,
+        13.01
+      ]
+    },
+    {
+      "id": "staj-137-seat",
+      "room": "staj",
+      "x": 60.83,
+      "y": 14.9,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        60.83,
+        14.25
+      ]
+    },
+    {
+      "id": "staj-138-seat",
+      "room": "staj",
+      "x": 60.83,
+      "y": 17.0,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        60.83,
+        17.65
+      ]
+    },
+    {
+      "id": "staj-139-seat",
+      "room": "staj",
+      "x": 61.98,
+      "y": 14.9,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        61.98,
+        14.25
+      ]
+    },
+    {
+      "id": "staj-140-seat",
+      "room": "staj",
+      "x": 61.98,
+      "y": 17.0,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        61.98,
+        17.65
+      ]
+    },
+    {
+      "id": "kedi-1480.25",
+      "room": "kedi",
+      "x": 1.27,
+      "y": 25.53,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        1.27,
+        26.35
+      ]
+    },
+    {
+      "id": "kedi-1480.75",
+      "room": "kedi",
+      "x": 2.52,
+      "y": 25.53,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        2.52,
+        26.35
+      ]
+    },
+    {
+      "id": "toplanti-150-seat",
+      "room": "toplanti",
+      "x": 10.82,
+      "y": 23.6,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        10.82,
+        22.95
+      ]
+    },
+    {
+      "id": "toplanti-151-seat",
+      "room": "toplanti",
+      "x": 10.82,
+      "y": 25.7,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        10.82,
+        26.35
+      ]
+    },
+    {
+      "id": "toplanti-152-seat",
+      "room": "toplanti",
+      "x": 11.97,
+      "y": 23.6,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        11.97,
+        22.95
+      ]
+    },
+    {
+      "id": "toplanti-153-seat",
+      "room": "toplanti",
+      "x": 11.97,
+      "y": 25.7,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        11.97,
+        26.35
+      ]
+    },
+    {
+      "id": "toplanti-154-seat",
+      "room": "toplanti",
+      "x": 13.12,
+      "y": 23.6,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        13.12,
+        22.95
+      ]
+    },
+    {
+      "id": "toplanti-155-seat",
+      "room": "toplanti",
+      "x": 13.12,
+      "y": 25.7,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        13.12,
+        26.35
+      ]
+    },
+    {
+      "id": "toplanti-156-seat",
+      "room": "toplanti",
+      "x": 14.27,
+      "y": 23.6,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        14.27,
+        22.95
+      ]
+    },
+    {
+      "id": "toplanti-157-seat",
+      "room": "toplanti",
+      "x": 14.27,
+      "y": 25.7,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        14.27,
+        26.35
+      ]
+    },
+    {
+      "id": "board-159-seat",
+      "room": "board",
+      "x": 20.18,
+      "y": 23.6,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        20.18,
+        22.95
+      ]
+    },
+    {
+      "id": "board-160-seat",
+      "room": "board",
+      "x": 20.18,
+      "y": 25.7,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        20.18,
+        26.35
+      ]
+    },
+    {
+      "id": "board-161-seat",
+      "room": "board",
+      "x": 21.52,
+      "y": 23.6,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        21.52,
+        22.95
+      ]
+    },
+    {
+      "id": "board-162-seat",
+      "room": "board",
+      "x": 21.52,
+      "y": 25.7,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        21.52,
+        26.35
+      ]
+    },
+    {
+      "id": "board-163-seat",
+      "room": "board",
+      "x": 22.88,
+      "y": 23.6,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        22.88,
+        22.95
+      ]
+    },
+    {
+      "id": "board-164-seat",
+      "room": "board",
+      "x": 22.88,
+      "y": 25.7,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        22.88,
+        26.35
+      ]
+    },
+    {
+      "id": "board-165-seat",
+      "room": "board",
+      "x": 24.23,
+      "y": 23.6,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        24.23,
+        22.95
+      ]
+    },
+    {
+      "id": "board-166-seat",
+      "room": "board",
+      "x": 24.23,
+      "y": 25.7,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        24.23,
+        26.35
+      ]
+    },
+    {
+      "id": "board-167-seat",
+      "room": "board",
+      "x": 25.57,
+      "y": 23.6,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        25.57,
+        22.95
+      ]
+    },
+    {
+      "id": "board-168-seat",
+      "room": "board",
+      "x": 25.57,
+      "y": 25.7,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        25.57,
+        26.35
+      ]
+    },
+    {
+      "id": "war-172-seat",
+      "room": "war",
+      "x": 34.07,
+      "y": 24.1,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        34.07,
+        23.45
+      ]
+    },
+    {
+      "id": "war-173-seat",
+      "room": "war",
+      "x": 34.07,
+      "y": 26.2,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        34.07,
+        26.85
+      ]
+    },
+    {
+      "id": "war-174-seat",
+      "room": "war",
+      "x": 35.23,
+      "y": 24.1,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        35.23,
+        23.45
+      ]
+    },
+    {
+      "id": "war-175-seat",
+      "room": "war",
+      "x": 35.23,
+      "y": 26.2,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        35.23,
+        26.85
+      ]
+    },
+    {
+      "id": "war-176-seat",
+      "room": "war",
+      "x": 36.38,
+      "y": 24.1,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        36.38,
+        23.45
+      ]
+    },
+    {
+      "id": "war-177-seat",
+      "room": "war",
+      "x": 36.38,
+      "y": 26.2,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        36.38,
+        26.85
+      ]
+    },
+    {
+      "id": "lab-179-seat",
+      "room": "lab",
+      "x": 42.37,
+      "y": 25.66,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        42.37,
+        26.31
+      ]
+    },
+    {
+      "id": "lab-181-seat",
+      "room": "lab",
+      "x": 44.57,
+      "y": 25.66,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        44.57,
+        26.31
+      ]
+    },
+    {
+      "id": "lab-183-seat",
+      "room": "lab",
+      "x": 46.77,
+      "y": 25.66,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        46.77,
+        26.31
+      ]
+    },
+    {
+      "id": "lab-185-seat",
+      "room": "lab",
+      "x": 48.97,
+      "y": 25.66,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        48.97,
+        26.31
+      ]
+    },
+    {
+      "id": "lab-187-seat",
+      "room": "lab",
+      "x": 51.17,
+      "y": 25.66,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        51.17,
+        26.31
+      ]
+    },
+    {
+      "id": "studyo-194-seat",
+      "room": "studyo",
+      "x": 55.82,
+      "y": 24.26,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        55.82,
+        24.91
+      ]
+    },
+    {
+      "id": "studyo-196-seat",
+      "room": "studyo",
+      "x": 58.37,
+      "y": 24.26,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        58.37,
+        24.91
+      ]
+    },
+    {
+      "id": "studyo-198-seat",
+      "room": "studyo",
+      "x": 60.92,
+      "y": 24.26,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        60.92,
+        24.91
+      ]
+    },
+    {
+      "id": "studyo-200-seat",
+      "room": "studyo",
+      "x": 63.47,
+      "y": 24.26,
+      "kind": "desk",
+      "facing": "-y",
+      "approach": [
+        63.47,
+        24.91
+      ]
+    },
+    {
+      "id": "kitap-205-seat",
+      "room": "kitap",
+      "x": 2.58,
+      "y": 35.6,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        2.58,
+        34.95
+      ]
+    },
+    {
+      "id": "kitap-206-seat",
+      "room": "kitap",
+      "x": 2.58,
+      "y": 37.7,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        2.58,
+        38.35
+      ]
+    },
+    {
+      "id": "kitap-207-seat",
+      "room": "kitap",
+      "x": 3.72,
+      "y": 35.6,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        3.72,
+        34.95
+      ]
+    },
+    {
+      "id": "kitap-208-seat",
+      "room": "kitap",
+      "x": 3.72,
+      "y": 37.7,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        3.72,
+        38.35
+      ]
+    },
+    {
+      "id": "kitap-209-seat",
+      "room": "kitap",
+      "x": 4.88,
+      "y": 35.6,
+      "kind": "meeting",
+      "facing": "+y",
+      "approach": [
+        4.88,
+        34.95
+      ]
+    },
+    {
+      "id": "kitap-210-seat",
+      "room": "kitap",
+      "x": 4.88,
+      "y": 37.7,
+      "kind": "meeting",
+      "facing": "-y",
+      "approach": [
+        4.88,
+        38.35
+      ]
+    },
+    {
+      "id": "kitap-2110.25",
+      "room": "kitap",
+      "x": 1.93,
+      "y": 40.18,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        1.93,
+        41.0
+      ]
+    },
+    {
+      "id": "kitap-2110.75",
+      "room": "kitap",
+      "x": 3.17,
+      "y": 40.18,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        3.17,
+        41.0
+      ]
+    },
+    {
+      "id": "oyun-220-seat",
+      "room": "oyun",
+      "x": 12.9,
+      "y": 40.7,
+      "kind": "play",
+      "facing": "-y",
+      "approach": [
+        12.9,
+        41.35
+      ]
+    },
+    {
+      "id": "oyun-221-seat",
+      "room": "oyun",
+      "x": 14.0,
+      "y": 40.7,
+      "kind": "play",
+      "facing": "-y",
+      "approach": [
+        14.0,
+        41.35
+      ]
+    },
+    {
+      "id": "oyun-222-seat",
+      "room": "oyun",
+      "x": 15.1,
+      "y": 40.7,
+      "kind": "play",
+      "facing": "-y",
+      "approach": [
+        15.1,
+        41.35
+      ]
+    },
+    {
+      "id": "lounge-2230.25",
+      "room": "lounge",
+      "x": 32.8,
+      "y": 34.18,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        32.8,
+        35.0
+      ]
+    },
+    {
+      "id": "lounge-2230.75",
+      "room": "lounge",
+      "x": 34.8,
+      "y": 34.18,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        34.8,
+        35.0
+      ]
+    },
+    {
+      "id": "lounge-2240.25",
+      "room": "lounge",
+      "x": 32.8,
+      "y": 37.82,
+      "facing": "-y",
+      "kind": "lounge",
+      "approach": [
+        32.8,
+        37.0
+      ]
+    },
+    {
+      "id": "lounge-2240.75",
+      "room": "lounge",
+      "x": 34.8,
+      "y": 37.82,
+      "facing": "-y",
+      "kind": "lounge",
+      "approach": [
+        34.8,
+        37.0
+      ]
+    },
+    {
+      "id": "avlu-2360.25",
+      "room": "avlu",
+      "x": 61.38,
+      "y": 39.18,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        61.38,
+        40.0
+      ]
+    },
+    {
+      "id": "avlu-2360.75",
+      "room": "avlu",
+      "x": 62.62,
+      "y": 39.18,
+      "facing": "+y",
+      "kind": "lounge",
+      "approach": [
+        62.62,
+        40.0
+      ]
+    }
+  ],
+  "desks": [
+    {
+      "owner": "mehmet",
+      "x": 0.55,
+      "y": 0.8,
+      "room": "ozel-1",
+      "setup": "dual",
+      "seat": "ozel-1-1-seat"
+    },
+    {
+      "owner": "atlas",
+      "x": 4.55,
+      "y": 0.8,
+      "room": "ozel-1",
+      "setup": "dual",
+      "seat": "ozel-1-3-seat"
+    },
+    {
+      "owner": "emirhan",
+      "x": 8.55,
+      "y": 0.8,
+      "room": "ozel-2",
+      "setup": "dual",
+      "seat": "ozel-2-10-seat"
+    },
+    {
+      "owner": "nova",
+      "x": 12.55,
+      "y": 0.8,
+      "room": "ozel-2",
+      "setup": "dual",
+      "seat": "ozel-2-12-seat"
+    },
+    {
+      "owner": "anonim-1",
+      "x": 16.55,
+      "y": 0.8,
+      "room": "ozel-3",
+      "setup": "dual",
+      "seat": "ozel-3-19-seat"
+    },
+    {
+      "owner": null,
+      "x": 20.55,
+      "y": 0.8,
+      "room": "ozel-3",
+      "setup": "dual",
+      "seat": "ozel-3-21-seat"
+    },
+    {
+      "owner": "anonim-2",
+      "x": 24.55,
+      "y": 0.8,
+      "room": "ozel-4",
+      "setup": "dual",
+      "seat": "ozel-4-28-seat"
+    },
+    {
+      "owner": null,
+      "x": 28.55,
+      "y": 0.8,
+      "room": "ozel-4",
+      "setup": "dual",
+      "seat": "ozel-4-30-seat"
+    },
+    {
+      "owner": "anonim-3",
+      "x": 35.55,
+      "y": 0.8,
+      "room": "ozel-5",
+      "setup": "dual",
+      "seat": "ozel-5-37-seat"
+    },
+    {
+      "owner": null,
+      "x": 39.55,
+      "y": 0.8,
+      "room": "ozel-5",
+      "setup": "dual",
+      "seat": "ozel-5-39-seat"
+    },
+    {
+      "owner": "anonim-4",
+      "x": 43.55,
+      "y": 0.8,
+      "room": "ozel-6",
+      "setup": "dual",
+      "seat": "ozel-6-46-seat"
+    },
+    {
+      "owner": null,
+      "x": 47.55,
+      "y": 0.8,
+      "room": "ozel-6",
+      "setup": "dual",
+      "seat": "ozel-6-48-seat"
+    },
+    {
+      "owner": "gorkem",
+      "x": 1.0,
+      "y": 11.4,
+      "room": "gorkem",
+      "setup": "dual",
+      "seat": "gorkem-66-seat"
+    },
+    {
+      "owner": "yaver",
+      "x": 8.8,
+      "y": 11.4,
+      "room": "yaver",
+      "setup": "dual",
+      "seat": "yaver-70-seat"
+    },
+    {
+      "owner": "scholar",
+      "x": 18.6,
+      "y": 11.15,
+      "room": "uzman",
+      "setup": "dual",
+      "seat": "uzman-74-seat"
+    },
+    {
+      "owner": "chrono",
+      "x": 21.2,
+      "y": 11.15,
+      "room": "uzman",
+      "setup": "dual",
+      "seat": "uzman-76-seat"
+    },
+    {
+      "owner": "coach",
+      "x": 23.8,
+      "y": 11.15,
+      "room": "uzman",
+      "setup": "dual",
+      "seat": "uzman-78-seat"
+    },
+    {
+      "owner": "mentor",
+      "x": 26.4,
+      "y": 11.15,
+      "room": "uzman",
+      "setup": "dual",
+      "seat": "uzman-80-seat"
+    },
+    {
+      "owner": "venture",
+      "x": 18.6,
+      "y": 14.55,
+      "room": "uzman",
+      "setup": "dual",
+      "seat": "uzman-82-seat"
+    },
+    {
+      "owner": "metrics",
+      "x": 21.2,
+      "y": 14.55,
+      "room": "uzman",
+      "setup": "dual",
+      "seat": "uzman-84-seat"
+    },
+    {
+      "owner": "creator",
+      "x": 23.8,
+      "y": 14.55,
+      "room": "uzman",
+      "setup": "dual",
+      "seat": "uzman-86-seat"
+    },
+    {
+      "owner": "buddy",
+      "x": 26.4,
+      "y": 14.55,
+      "room": "uzman",
+      "setup": "dual",
+      "seat": "uzman-88-seat"
+    },
+    {
+      "owner": "gozde",
+      "x": 35.65,
+      "y": 11.05,
+      "room": "fellow",
+      "setup": "dual",
+      "seat": "fellow-90-seat"
+    },
+    {
+      "owner": "tuana",
+      "x": 37.65,
+      "y": 11.05,
+      "room": "fellow",
+      "setup": "dual",
+      "seat": "fellow-92-seat"
+    },
+    {
+      "owner": "kutay",
+      "x": 39.65,
+      "y": 11.05,
+      "room": "fellow",
+      "setup": "dual",
+      "seat": "fellow-94-seat"
+    },
+    {
+      "owner": "mustafa",
+      "x": 41.65,
+      "y": 11.05,
+      "room": "fellow",
+      "setup": "dual",
+      "seat": "fellow-96-seat"
+    },
+    {
+      "owner": "forge",
+      "x": 43.65,
+      "y": 11.05,
+      "room": "fellow",
+      "setup": "dual",
+      "seat": "fellow-98-seat"
+    },
+    {
+      "owner": "kernel",
+      "x": 45.65,
+      "y": 11.05,
+      "room": "fellow",
+      "setup": "dual",
+      "seat": "fellow-100-seat"
+    },
+    {
+      "owner": "patch",
+      "x": 47.65,
+      "y": 11.05,
+      "room": "fellow",
+      "setup": "dual",
+      "seat": "fellow-102-seat"
+    },
+    {
+      "owner": "socket",
+      "x": 49.65,
+      "y": 11.05,
+      "room": "fellow",
+      "setup": "dual",
+      "seat": "fellow-104-seat"
+    },
+    {
+      "owner": "pixel",
+      "x": 51.65,
+      "y": 11.05,
+      "room": "fellow",
+      "setup": "dual",
+      "seat": "fellow-106-seat"
+    },
+    {
+      "owner": "palette",
+      "x": 53.65,
+      "y": 11.05,
+      "room": "fellow",
+      "setup": "dual",
+      "seat": "fellow-108-seat"
+    },
+    {
+      "owner": "ledger",
+      "x": 35.65,
+      "y": 14.4,
+      "room": "fellow",
+      "setup": "dual",
+      "seat": "fellow-110-seat"
+    },
+    {
+      "owner": "signal",
+      "x": 37.65,
+      "y": 14.4,
+      "room": "fellow",
+      "setup": "dual",
+      "seat": "fellow-112-seat"
+    },
+    {
+      "owner": "docker",
+      "x": 39.65,
+      "y": 14.4,
+      "room": "fellow",
+      "setup": "dual",
+      "seat": "fellow-114-seat"
+    },
+    {
+      "owner": "sentinel",
+      "x": 41.65,
+      "y": 14.4,
+      "room": "fellow",
+      "setup": "dual",
+      "seat": "fellow-116-seat"
+    },
+    {
+      "owner": null,
+      "x": 43.65,
+      "y": 14.4,
+      "room": "fellow",
+      "setup": "dual",
+      "seat": "fellow-118-seat"
+    },
+    {
+      "owner": null,
+      "x": 45.65,
+      "y": 14.4,
+      "room": "fellow",
+      "setup": "dual",
+      "seat": "fellow-120-seat"
+    },
+    {
+      "owner": null,
+      "x": 47.65,
+      "y": 14.4,
+      "room": "fellow",
+      "setup": "dual",
+      "seat": "fellow-122-seat"
+    },
+    {
+      "owner": null,
+      "x": 49.65,
+      "y": 14.4,
+      "room": "fellow",
+      "setup": "dual",
+      "seat": "fellow-124-seat"
+    },
+    {
+      "owner": null,
+      "x": 51.65,
+      "y": 14.4,
+      "room": "fellow",
+      "setup": "dual",
+      "seat": "fellow-126-seat"
+    },
+    {
+      "owner": null,
+      "x": 53.65,
+      "y": 14.4,
+      "room": "fellow",
+      "setup": "dual",
+      "seat": "fellow-128-seat"
+    },
+    {
+      "owner": "kaan",
+      "x": 59.85,
+      "y": 11.1,
+      "room": "staj",
+      "setup": "dual",
+      "seat": "staj-133-seat"
+    },
+    {
+      "owner": "sedat",
+      "x": 63.05,
+      "y": 11.1,
+      "room": "staj",
+      "setup": "dual",
+      "seat": "staj-135-seat"
+    },
+    {
+      "owner": "tensor",
+      "x": 41.6,
+      "y": 24.4,
+      "room": "lab",
+      "setup": "dual",
+      "seat": "lab-179-seat"
+    },
+    {
+      "owner": "gradient",
+      "x": 43.8,
+      "y": 24.4,
+      "room": "lab",
+      "setup": "dual",
+      "seat": "lab-181-seat"
+    },
+    {
+      "owner": "sigma",
+      "x": 46.0,
+      "y": 24.4,
+      "room": "lab",
+      "setup": "dual",
+      "seat": "lab-183-seat"
+    },
+    {
+      "owner": "quark",
+      "x": 48.2,
+      "y": 24.4,
+      "room": "lab",
+      "setup": "dual",
+      "seat": "lab-185-seat"
+    },
+    {
+      "owner": "neuron",
+      "x": 50.4,
+      "y": 24.4,
+      "room": "lab",
+      "setup": "dual",
+      "seat": "lab-187-seat"
+    },
+    {
+      "owner": "echo",
+      "x": 55.05,
+      "y": 23,
+      "room": "studyo",
+      "setup": "dual",
+      "seat": "studyo-194-seat"
+    },
+    {
+      "owner": "caption",
+      "x": 57.6,
+      "y": 23,
+      "room": "studyo",
+      "setup": "dual",
+      "seat": "studyo-196-seat"
+    },
+    {
+      "owner": "reel",
+      "x": 60.15,
+      "y": 23,
+      "room": "studyo",
+      "setup": "dual",
+      "seat": "studyo-198-seat"
+    },
+    {
+      "owner": "frame",
+      "x": 62.7,
+      "y": 23,
+      "room": "studyo",
+      "setup": "dual",
+      "seat": "studyo-200-seat"
+    }
+  ],
+  "signs": [
+    {
+      "text": "BURSİYERLER",
+      "room": "ozel-3",
+      "wall": "back",
+      "x": 19.8,
+      "y": 0,
+      "from": 18.05,
+      "to": 21.55,
+      "color": "#e5a67c",
+      "seasonal": false
+    },
+    {
+      "text": "KAFE & BAR",
+      "room": "cafe",
+      "wall": "back",
+      "x": 58,
+      "y": 0,
+      "from": 56.25,
+      "to": 59.75,
+      "color": "#faac77",
+      "seasonal": false
+    },
+    {
+      "text": "SICAK ÇİKOLATA",
+      "room": "cafe",
+      "wall": "back",
+      "x": 63,
+      "y": 0,
+      "from": 61.25,
+      "to": 64.75,
+      "color": "#faac77",
+      "seasonal": true
+    },
+    {
+      "text": "MUTLU YILLAR · 2027",
+      "room": "avlu",
+      "wall": "stand",
+      "x": 59.25,
+      "y": 35.1,
+      "from": 57.5,
+      "to": 61.0,
+      "color": "#93b887",
+      "seasonal": true
+    }
+  ],
+  "actors": [
+    {
+      "kind": "standup",
+      "room": "uzman",
+      "x": 30.1,
+      "y": 12.5
+    },
+    {
+      "kind": "standup",
+      "room": "uzman",
+      "x": 30.1,
+      "y": 13.5
+    },
+    {
+      "kind": "standup",
+      "room": "uzman",
+      "x": 30.1,
+      "y": 14.5
+    },
+    {
+      "id": "tarcin",
+      "type": "orange_tabby",
+      "x": 1.9,
+      "y": 23.55,
+      "seasonalAccessory": "Noel Baba şapkası",
+      "destinations": [
+        "cat_bed",
+        "cat_tree",
+        "cafe",
+        "lounge",
+        "desks"
+      ]
+    },
+    {
+      "id": "piril",
+      "type": "robot_vacuum",
+      "x": 46,
+      "y": 20,
+      "destinations": [
+        "corridors",
+        "cafe"
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "target": "ozel-1-0",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "ozel-1-0",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "ozel-1-2",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "ozel-1-2",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "ozel-2-9",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "ozel-2-9",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "ozel-2-11",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "ozel-2-11",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "ozel-3-18",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "ozel-3-18",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "ozel-3-20",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "ozel-3-20",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "ozel-4-27",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "ozel-4-27",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "ozel-4-29",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "ozel-4-29",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "ozel-5-36",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "ozel-5-36",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "ozel-5-38",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "ozel-5-38",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "ozel-6-45",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "ozel-6-45",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "ozel-6-47",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "ozel-6-47",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "gorkem-65",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "gorkem-65",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "yaver-69",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "yaver-69",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "uzman-73",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "uzman-73",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "uzman-75",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "uzman-75",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "uzman-77",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "uzman-77",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "uzman-79",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "uzman-79",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "uzman-81",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "uzman-81",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "uzman-83",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "uzman-83",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "uzman-85",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "uzman-85",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "uzman-87",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "uzman-87",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "fellow-89",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "fellow-89",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "fellow-91",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "fellow-91",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "fellow-93",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "fellow-93",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "fellow-95",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "fellow-95",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "fellow-97",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "fellow-97",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "fellow-99",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "fellow-99",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "fellow-101",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "fellow-101",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "fellow-103",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "fellow-103",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "fellow-105",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "fellow-105",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "fellow-107",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "fellow-107",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "fellow-109",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "fellow-109",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "fellow-111",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "fellow-111",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "fellow-113",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "fellow-113",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "fellow-115",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "fellow-115",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "fellow-117",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "fellow-117",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "fellow-119",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "fellow-119",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "fellow-121",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "fellow-121",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "fellow-123",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "fellow-123",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "fellow-125",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "fellow-125",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "fellow-127",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "fellow-127",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "staj-132",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "staj-132",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "staj-134",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "staj-134",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "kedi-142",
+      "layer": "alev"
+    },
+    {
+      "target": "lab-178",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "lab-178",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "lab-180",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "lab-180",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "lab-182",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "lab-182",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "lab-184",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "lab-184",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "lab-186",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "lab-186",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "studyo-193",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "studyo-193",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "studyo-195",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "studyo-195",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "studyo-197",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "studyo-197",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "studyo-199",
+      "layer": "ekran-kodu"
+    },
+    {
+      "target": "studyo-199",
+      "layer": "gece-lambası"
+    },
+    {
+      "target": "oyun-213",
+      "layer": "top"
+    },
+    {
+      "target": "oyun-215",
+      "layer": "arcade-ekranı"
+    },
+    {
+      "target": "oyun-216",
+      "layer": "arcade-ekranı"
+    },
+    {
+      "target": "oyun-217",
+      "layer": "arcade-ekranı"
+    },
+    {
+      "target": "oyun-218",
+      "layer": "balıklar"
+    },
+    {
+      "target": "spor-228",
+      "layer": "koşu-bandı"
+    },
+    {
+      "target": "spor-229",
+      "layer": "koşu-bandı"
+    },
+    {
+      "target": "spor-230",
+      "layer": "koşu-bandı"
+    },
+    {
+      "target": "avlu-235",
+      "layer": "yılbaşı-ışıkları"
+    }
+  ],
+  "paths": [
+    {
+      "type": "gold",
+      "points": [
+        [
+          3.8,
+          16.8
+        ],
+        [
+          11.6,
+          16.8
+        ]
+      ]
+    }
+  ],
+  "seasonalDecor": [
+    "duvar ışıkları",
+    "çelenkler",
+    "şömine çorapları",
+    "pencere karı ve buz"
+  ]
+}

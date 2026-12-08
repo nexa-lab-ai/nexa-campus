@@ -34,10 +34,11 @@ export type Agent = {
   room?: string;
   wait?: number;
 };
-/** Pırıl, the office robot vacuum (the campus mascot): wanders corridors and the café on its own. */
-export type Bot = { x: number; y: number; path: Pt[]; until: number; dir: 1 | -1 };
-/** Tarçın, the office cat: naps by the fireplace, climbs the cat tree, drops by people's desks. */
+/** Robot vacuums (Pırıl, Işıl, Şimşek): each cleans its own part of the office and returns to its dock. */
+export type Bot = { id: string; x: number; y: number; path: Pt[]; until: number; dir: 1 | -1 };
+/** Office cats (Tarçın, Pamuk, Fıstık): nap at home, wander their favourite spots, drop by people's desks. */
 export type Cat = {
+  id: string;
   x: number;
   y: number;
   path: Pt[];
@@ -67,6 +68,19 @@ const DATA = RAW as unknown as {
   look: Record<string, Look>;
   zones: Zone[];
   windows: [number, number][];
+  pets: {
+    bots: { id: string; name: string; led: string }[];
+    cats: {
+      id: string;
+      name: string;
+      color: string;
+      dark: string;
+      belly: string;
+      home: string;
+      spots: string[];
+      desks: boolean;
+    }[];
+  };
 };
 
 export const TW = 32,
@@ -80,6 +94,10 @@ export const HOME = DATA.home;
 export const LOOK = DATA.look;
 /** Skyline windows on the back wall: [x1, x2] in tiles, glass from height 44 to 120. */
 export const WINDOWS = DATA.windows;
+export const BOTS = DATA.pets.bots;
+export const CATS = DATA.pets.cats;
+const BOT_OF = Object.fromEntries(BOTS.map(b => [b.id, b]));
+const CAT_OF = Object.fromEntries(CATS.map(c => [c.id, c]));
 const HANGOUT: Record<string, string> = {
   kafe: 'coffee',
   oyun: 'play',
@@ -183,9 +201,31 @@ function nearestFree(c: Pt): Pt {
       }
   return c;
 }
+// Smoothing samples thousands of points on a long route. Index the static
+// footprints once, including the largest clearance used by the simulation.
+const BUCKET = 2;
+const bucketCols = Math.ceil(MAPW / BUCKET);
+const footprintBuckets = new Map<number, typeof DATA.obst>();
+for (const obstacle of DATA.obst) {
+  const [left, top, right, bottom] = obstacle;
+  for (let y = Math.max(0, Math.floor((top - PAD) / BUCKET)); y <= Math.floor((bottom + PAD) / BUCKET); y++)
+    for (
+      let x = Math.max(0, Math.floor((left - PAD) / BUCKET));
+      x <= Math.min(bucketCols - 1, Math.floor((right + PAD) / BUCKET));
+      x++
+    ) {
+      const key = y * bucketCols + x;
+      const bucket = footprintBuckets.get(key);
+      if (bucket) bucket.push(obstacle);
+      else footprintBuckets.set(key, [obstacle]);
+    }
+}
 export function clearPt(p: Pt, m: number) {
   if (p[0] < 0.2 || p[1] < 0.2 || p[0] > MAPW - 0.2 || p[1] > MAPH - 0.2) return false;
-  for (const o of DATA.obst) if (p[0] > o[0] - m && p[0] < o[2] + m && p[1] > o[1] - m && p[1] < o[3] + m) return false;
+  const key = Math.floor(p[1] / BUCKET) * bucketCols + Math.floor(p[0] / BUCKET);
+  const obstacles = m <= PAD ? footprintBuckets.get(key) : DATA.obst;
+  if (!obstacles) return true;
+  for (const o of obstacles) if (p[0] > o[0] - m && p[0] < o[2] + m && p[1] > o[1] - m && p[1] < o[3] + m) return false;
   return true;
 }
 function lineFree(a: Pt, b: Pt) {
@@ -196,9 +236,10 @@ function lineFree(a: Pt, b: Pt) {
   }
   return true;
 }
-const G = new Float32Array(GW * GH),
+const G = new Float64Array(GW * GH),
   FROM = new Int32Array(GW * GH),
-  SEEN = new Int32Array(GW * GH);
+  SEEN = new Int32Array(GW * GH),
+  CLOSED = new Int32Array(GW * GH);
 let STAMP = 0;
 function astar(from: Pt, to: Pt): Pt[] | null {
   const s = nearestFree(cellOf(from)),
@@ -247,9 +288,10 @@ function astar(from: Pt, to: Pt): Pt[] | null {
   G[si] = 0;
   FROM[si] = -1;
   push(si, 0);
-  let guard = 0;
-  while (heap.length && guard++ < 60000) {
+  while (heap.length) {
     const cur = pop();
+    if (CLOSED[cur] === STAMP) continue;
+    CLOSED[cur] = STAMP;
     if (cur === gi) break;
     const cx = cur % GW,
       cy = (cur - cx) / GW,
@@ -261,7 +303,7 @@ function astar(from: Pt, to: Pt): Pt[] | null {
           ny = cy + dy;
         if (nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue;
         const ni = ny * GW + nx;
-        if (BLOCK[ni]) continue;
+        if (BLOCK[ni] || CLOSED[ni] === STAMP) continue;
         if (dx && dy && (BLOCK[cy * GW + nx] || BLOCK[ny * GW + cx])) continue;
         const ng = cg + (dx && dy ? 1.4142 : 1);
         if (SEEN[ni] !== STAMP || ng < G[ni] - 1e-6) {
@@ -335,38 +377,19 @@ const WEIGHTS: Record<string, Record<string, number>> = {
   genel: { lab: 5, play: 8 },
   human: { coffee: 16, lounge: 9, gym: 7 }
 };
-const seats = (prefix: string, keys: string[]) => keys.map(k => prefix + k);
-/** Meeting rooms; `zone` is the campus zone (ZONES[].name) the room sits in. */
-export const ROOMS: Record<string, { name: string; zone: string; seats: string[] }> = {
-  board: {
-    name: 'Boardroom',
-    zone: 'Boardroom',
-    seats: seats('meet:board:', ['a0', 'a1', 'a2', 'a3', 'a4', 'b0', 'b1', 'b2', 'b3', 'b4'])
-  },
-  t2: {
-    name: 'Toplantı 2',
-    zone: 'Toplantı 2',
-    seats: seats('meet:t2:', ['a0', 'a1', 'a2', 'a3', 'b0', 'b1', 'b2', 'b3', 's0', 's1', 's2'])
-  },
-  standup: {
-    name: 'Görkem’in ekibi',
-    zone: 'Görkem · ajanlar',
-    seats: seats('seat:mine2:', ['A0', 'A1', 'A2', 'A3', 'A4', 'B0', 'B1', 'B2', 'B3', 'B4'])
-  },
-  focus: {
-    name: 'Focus odası',
-    zone: 'Focus odası',
-    seats: seats('meet:focus:', ['a0', 'a1', 'a2', 'b0', 'b1', 'b2'])
-  },
-  nexa: {
-    name: 'NEXA stajyer odası',
-    zone: 'NEXA stajyer odası',
-    seats: seats('meet:nexa:', ['a0', 'a1', 'a2', 'a3', 'a4', 'b0', 'b1', 'b2', 'b3', 'b4'])
-  },
-  fellow: { name: 'Fellowship köşesi', zone: 'Fellowship & genel', seats: ['meet:fellow:0', 'meet:fellow:1'] },
-  mehmet: { name: 'Mehmet’in odası', zone: 'Mehmet Sağdıç', seats: ['meet:mehmet:0', 'meet:mehmet:1'] },
-  emirhan: { name: 'Emirhan’ın odası', zone: 'Emirhan Kocaker', seats: ['meet:emirhan:0', 'meet:emirhan:1'] }
-};
+const meetingSeats = (room: string) => Object.keys(SPOTS).filter(key => key.startsWith(`meet:${room}:`));
+export const ROOMS: Record<string, { name: string; zone: string; seats: string[] }> = Object.fromEntries(
+  [
+    ['board', 'Boardroom', 'Boardroom'],
+    ['t2', 'Toplantı odası', 'Toplantı odası'],
+    ['standup', 'Görkem’in ekibi', 'Görkem · ajanlar'],
+    ['focus', 'Araştırma okuma saati', 'Kütüphane'],
+    ['nexa', 'Stajyer toplantısı', 'NEXA stajyer odası'],
+    ['fellow', 'Fellowship köşesi', 'Fellowship & genel'],
+    ['mehmet', 'Mehmet’in odası', 'Mehmet Sağdıç'],
+    ['emirhan', 'Emirhan’ın odası', 'Emirhan Kocaker']
+  ].map(([id, name, zone]) => [id, { name, zone, seats: meetingSeats(id) }])
+);
 const ofGroup = (g: Group, kind?: Kind) =>
   ORDER.filter(id => NAMES[id].group === g && (!kind || NAMES[id].kind === kind));
 const fellows = () => ofGroup('genel', 'human');
@@ -501,24 +524,24 @@ function arrivalEmoji(a: Agent): string | null {
   }
 }
 
-const BOT_SPOTS = () =>
-  Object.keys(SPOTS).filter(k => k.startsWith('walk:') || k.startsWith('coffee:counter') || k.startsWith('gym:mat'));
-
-const CAT_SPOTS = () => Object.keys(SPOTS).filter(k => k.startsWith('cat:'));
+const botSpots = (id: string) => Object.keys(SPOTS).filter(k => k.startsWith(`bot:${id}:`));
 const CAT_SAYS: Record<string, string> = {
-  'cat:bed': 'şöminenin önünde kıvrılıp uyudu.',
-  'cat:tree': 'kedi ağacının tepesine çıktı.',
-  'cat:bowl': 'mama kabının başında.',
-  'cat:cafe': 'kafede kendine bir köşe buldu.',
-  'cat:lounge': 'yılbaşı ağacının altındaki hediyeleri kokluyor.',
-  'cat:play': 'akvaryumdaki balıkları izliyor.',
-  'cat:lib': 'kütüphanede sessizce dolaşıyor.'
+  'cat:tarcin:bed': 'şöminenin önünde kıvrılıp uyudu.',
+  'cat:tarcin:tree': 'kedi ağacının tepesine çıktı.',
+  'cat:tarcin:bowl': 'mama kabının başında.',
+  'cat:pamuk:bed': 'kütüphanenin penceresinde güneşleniyor.',
+  'cat:fistik:tree': 'akvaryumun yanındaki kedi ağacına tırmandı.',
+  'cat:visit:kafe': 'kafede kendine bir köşe buldu.',
+  'cat:visit:lounge': 'lounge’da çam ağacının dibinde dinleniyor.',
+  'cat:visit:kutuphane': 'kütüphanede sessizce dolaşıyor.',
+  'cat:visit:oyun': 'oyun alanında top peşinde.',
+  'cat:visit:spor': 'spor salonunda koşu bantlarını izliyor.'
 };
 
 export class CampusEngine {
   agents: Agent[];
-  bot: Bot;
-  cat: Cat;
+  bots: Bot[];
+  cats: Cat[];
   /** id -> emoji and until when it shows (purely visual, simulation only) */
   bubbles: Record<string, { e: string; until: number }> = {};
   planes: Plane[] = [];
@@ -540,9 +563,9 @@ export class CampusEngine {
       ledger: 'war:stand0',
       sigma: 'lab:rack2',
       socket: 'gym:tread1',
-      gozde: 'cozy:s0',
-      pixel: 'lounge:s02',
-      nova: 'coffee:counter2',
+      gozde: 'cozy:0',
+      pixel: 'lounge:a2',
+      nova: 'coffee:counter0',
       patch: 'play:bean1',
       tuana: 'walk:2',
       sedat: 'gym:tread0'
@@ -563,18 +586,23 @@ export class CampusEngine {
         color: '#b3a6ff'
       }
     ];
-    const bp = SPOTS['walk:5'].pt;
-    this.bot = { x: bp[0], y: bp[1], path: [], until: now + 4000, dir: 1 };
-    const cp = SPOTS['cat:bed'].pt;
-    this.cat = {
-      x: cp[0],
-      y: cp[1],
-      path: [],
-      until: now + rand(12000, 30000),
-      dir: 1,
-      spot: 'cat:bed',
-      pose: 'sleep'
-    };
+    this.bots = BOTS.map((b, i) => {
+      const p = SPOTS[`bot:${b.id}:dock`].pt;
+      return { id: b.id, x: p[0], y: p[1], path: [], until: now + 3000 + i * 2500, dir: 1 };
+    });
+    this.cats = CATS.map(c => {
+      const p = SPOTS[c.home].pt;
+      return {
+        id: c.id,
+        x: p[0],
+        y: p[1],
+        path: [],
+        until: now + rand(12000, 30000),
+        dir: 1,
+        spot: c.home,
+        pose: 'sleep'
+      };
+    });
     this.nextGroup = now + 7000;
     this.nextPlane = now + 9000;
     this.nextPair = now + 6000;
@@ -652,7 +680,7 @@ export class CampusEngine {
           act = 'work';
         }
         if (act === 'visit') {
-          const k2 = a.id === 'gorkem' ? 'sofa:yaver:0' : 'sofa:gorkem:0';
+          const k2 = a.id === 'gorkem' ? 'visit:yaver:0' : 'visit:gorkem:0';
           if (!used[k2]) {
             used[k2] = a.id;
             this.log(
@@ -759,8 +787,8 @@ export class CampusEngine {
       }
     }
     this.agents = agents;
-    this.moveBot(now);
-    this.moveCat(now);
+    this.bots = this.bots.map(b => this.moveBot(b, now));
+    this.cats = this.cats.map(c => this.moveCat(c, now));
     // now and then an idea pops up at a desk; expired bubbles go away
     for (const a of agents)
       if (!a.path.length && a.act === 'work' && !this.bubbles[a.id] && Math.random() < 0.004)
@@ -793,71 +821,76 @@ export class CampusEngine {
     this.log('Yaver', 'görev uçağı gönderdi → ' + shortName(t.id), '#b3a6ff', now);
   }
 
-  private moveBot(now: number) {
-    const b = this.bot;
+  /** A robot vacuum cleans its own area spot by spot and now and then goes back to its dock. */
+  private moveBot(b: Bot, now: number): Bot {
+    const name = BOT_OF[b.id].name;
     if (b.path.length) {
       const [x, y] = b.path[0],
         path = b.path.slice(1);
-      this.bot = { ...b, x, y, path, dir: x - y < b.x - b.y ? -1 : x - y > b.x - b.y ? 1 : b.dir };
-      if (!path.length && Math.random() < 0.25) {
+      if (!path.length && Math.random() < 0.2) {
         const z = zoneOf(x, y);
-        this.log('Pırıl', 'süpürme turu bitti · ' + (z >= 0 ? ZONES[z].name : 'koridor'), '#7cf2d0', now);
+        this.log(name, 'süpürme turu bitti · ' + (z >= 0 ? ZONES[z].name : 'koridor'), BOT_OF[b.id].led, now);
       }
-      return;
+      return { ...b, x, y, path, dir: x - y < b.x - b.y ? -1 : x - y > b.x - b.y ? 1 : b.dir };
     }
-    if (b.until > now) return;
-    const keys = BOT_SPOTS(),
-      path = routeFrom([b.x, b.y], null, keys[Math.floor(Math.random() * keys.length)]);
-    this.bot = path ? { ...b, path, until: now + rand(6000, 16000) } : { ...b, until: now + 5000 };
+    if (b.until > now) return b;
+    const keys = botSpots(b.id),
+      dock = `bot:${b.id}:dock`,
+      area = keys.filter(k => k !== dock),
+      to = Math.random() < 0.2 ? dock : area[Math.floor(Math.random() * area.length)],
+      path = routeFrom([b.x, b.y], null, to);
+    return path
+      ? { ...b, path, until: now + (to === dock ? rand(14000, 26000) : rand(5000, 14000)) }
+      : { ...b, until: now + 5000 };
   }
 
-  /** Tarçın wanders between its spots (bed, cat tree, bowl, café …) and now and then sits by someone's desk. */
-  private moveCat(now: number) {
-    const c = this.cat;
+  /** A cat wanders between its own spots (bed, cat tree, bowl, café …) and now and then sits by someone's desk. */
+  private moveCat(c: Cat, now: number): Cat {
+    const info = CAT_OF[c.id];
     if (c.path.length) {
       const [x, y] = c.path[0],
         path = c.path.slice(1);
       const dir = x - y < c.x - c.y ? -1 : x - y > c.x - c.y ? 1 : c.dir;
-      if (path.length) {
-        this.cat = { ...c, x, y, path, dir };
-        return;
-      }
-      const sleep = c.spot === 'cat:bed' || (c.spot === 'cat:tree' && Math.random() < 0.5);
-      this.cat = { ...c, x, y, path, dir, pose: sleep ? 'sleep' : 'sit' };
-      this.bubbles.tarcin = { e: sleep ? '💤' : '🐾', until: now + 4200 };
+      if (path.length) return { ...c, x, y, path, dir };
+      const sleep = c.spot === info.home || (!!c.spot && c.spot.endsWith(':tree') && Math.random() < 0.5);
+      this.bubbles[c.id] = { e: sleep ? '💤' : '🐾', until: now + 4200 };
       if (c.visit) this.bubbles[c.visit] = { e: '😺', until: now + 4200 };
-      if (c.spot && CAT_SAYS[c.spot] && Math.random() < 0.35) this.log('Tarçın', CAT_SAYS[c.spot], '#ff9f4a', now);
-      return;
+      if (c.spot && CAT_SAYS[c.spot] && Math.random() < 0.3) this.log(info.name, CAT_SAYS[c.spot], info.color, now);
+      return { ...c, x, y, path, dir, pose: sleep ? 'sleep' : 'sit' };
     }
-    if (c.until > now) return;
-    let path: Pt[] | null,
-      spot: string | null = null;
+    if (c.until > now) return c;
+    const taken = new Set(this.cats.filter(o => o.id !== c.id).map(o => o.spot));
     const atDesk = this.agents.filter(
       a => NAMES[a.id].kind === 'human' && !a.path.length && a.act === 'work' && a.spot === HOME[a.id]
     );
-    if (atDesk.length && Math.random() < 0.3) {
+    if (info.desks && atDesk.length && Math.random() < 0.3) {
       // visit someone: stop at the approach point next to their chair, not on it
       const t = atDesk[Math.floor(Math.random() * atDesk.length)];
-      path = routeFrom([c.x, c.y], null, t.spot);
+      const path = routeFrom([c.x, c.y], c.spot, t.spot);
       const s = SPOTS[t.spot];
       if (path && Math.hypot(s.pt[0] - s.app[0], s.pt[1] - s.app[1]) > 0.01) path.pop();
       if (path) {
-        this.cat = { ...c, path, spot: null, visit: t.id, pose: 'walk', until: now + rand(18000, 40000) };
-        this.log('Tarçın', 'bir masaya uğruyor → ' + shortName(t.id), '#ff9f4a', now);
-        return;
+        this.log(info.name, 'bir masaya uğruyor → ' + shortName(t.id), info.color, now);
+        return { ...c, path, spot: null, visit: t.id, pose: 'walk', until: now + rand(18000, 40000) };
       }
-    } else {
-      const keys = CAT_SPOTS().filter(k => k !== c.spot),
-        r = Math.random();
-      spot = r < 0.35 ? 'cat:bed' : r < 0.7 ? keys[Math.floor(Math.random() * keys.length)] : null;
-      if (spot === c.spot) spot = 'cat:tree';
-      if (spot) path = routeFrom([c.x, c.y], null, spot);
-      else {
-        const w = Object.keys(SPOTS).filter(k => k.startsWith('walk:'));
-        path = routeFrom([c.x, c.y], null, w[Math.floor(Math.random() * w.length)]);
-      }
+      return { ...c, until: now + 6000 };
     }
-    this.cat = path
+    const keys = info.spots.filter(k => k !== c.spot && !taken.has(k)),
+      r = Math.random();
+    let spot: string | null =
+      r < 0.35 && c.spot !== info.home
+        ? info.home
+        : r < 0.75 && keys.length
+          ? keys[Math.floor(Math.random() * keys.length)]
+          : null;
+    if (spot && taken.has(spot)) spot = null;
+    let path: Pt[] | null;
+    if (spot) path = routeFrom([c.x, c.y], c.spot, spot);
+    else {
+      const w = Object.keys(SPOTS).filter(k => k.startsWith('walk:'));
+      path = routeFrom([c.x, c.y], c.spot, w[Math.floor(Math.random() * w.length)]);
+    }
+    return path
       ? { ...c, path, spot, visit: null, pose: 'walk', until: now + rand(18000, 45000) }
       : { ...c, until: now + 6000 };
   }

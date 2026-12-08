@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { MISSIONS, RHYTHM } from '../content/site';
 import FormLink from '../components/FormLink';
 import { FELLOW_SEATS, PEOPLE, TEAMS, profile } from '../content/team';
-import { NAMES, ORDER, OWNED, shortName, type Category } from '../campus/engine';
+import { NAMES, ORDER, OWNED, ZONES, shortName, type Category } from '../campus/engine';
 
 const Campus = lazy(() => import('../campus/Campus'));
 const FILTERS: { id: Category | 'all'; label: string; color: string }[] = [
@@ -108,9 +108,9 @@ export default function LabPage() {
           </h1>
         </div>
         <p className="lead">
-          {ORDER.length - agentsCount} kişi, {agentsCount} ajan, 18 alan. Haritayı sürükle, tekerlekle yakınlaştır,
-          birine tıkla — ne yaptığını gör, istersen takip et. Toplantılar, kahve molaları ve masa tenisi maçları gerçek
-          zamanlı akıyor.
+          {ORDER.length - agentsCount} kişi, {agentsCount} ajan, {ZONES.length} alan. Haritayı sürükle, tekerlekle
+          yakınlaştır, birine tıkla — ne yaptığını gör, istersen takip et. Toplantılar, kahve molaları ve masa tenisi
+          maçları gerçek zamanlı akıyor.
         </p>
       </section>
 

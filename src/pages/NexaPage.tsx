@@ -14,7 +14,8 @@ const TOUR = [
   'NEXA stajyer odası',
   'Fellowship & genel',
   'War room',
-  'Oyun alanı'
+  'Oyun alanı',
+  'Amfi'
 ]
   .map(name => ZONES.findIndex(z => z.name === name))
   .filter(index => index >= 0);

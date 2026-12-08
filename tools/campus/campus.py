@@ -758,6 +758,32 @@ def draw(f):
             WALLART.append(plane_x(0.03, yy, yy + 0.25, f["z"] + 6, f["z"] + 10 + (b * 11) % 26, ["#f2a65a", "#4cbcff", "#86e886"][b % 3], ' class="yhq-bar"'))
         return
     if t == "screen_wall" and f.get("ops"): return draw_screen_ops(f)
+    if t == "screen_wall" and f.get("stage"):  # free-standing presentation screen (amfi), faces +y
+        z = f["z"]
+        with Item(x, y, fp=(x1, y1, x2, y2)) as it:
+            for lx in (x1 + 0.15, x2 - 0.15):
+                it.add(line(P(lx, y, 0), P(lx, y, z), "#3a3f55", 2.5))
+            it.add(box(x1, y1, w, d, h, "#2b2d36", "#1b1c23", "#141519", z0=z))
+            it.add(plane_y(x1 + 0.12, x2 - 0.12, y2 + 0.005, z + 5, z + h - 5, "#e9ecf6"))
+            for i, (hh, col) in enumerate([(14, "#4cbcff"), (24, "#9d8cff"), (18, "#ffb547"), (30, "#4fe0c8"), (22, "#ff7eb0")]):
+                bx = x1 + 0.6 + i * 0.55
+                it.add(plane_y(bx, bx + 0.34, y2 + 0.01, z + 9, z + 9 + hh, col, ' class="yhq-bar"'))
+            it.add(plane_y(x1 + 3.4, x2 - 0.4, y2 + 0.01, z + h - 15, z + h - 10, "#20253a"))
+        obst(x1, y1, x2, y2); return
+    if t == "air_hockey":
+        with Item(x, y, fp=(x1, y1, x2, y2)) as it:
+            for (lx, ly) in [(x1 + 0.15, y1 + 0.15), (x2 - 0.15, y1 + 0.15), (x1 + 0.15, y2 - 0.15), (x2 - 0.15, y2 - 0.15)]:
+                it.add(line(P(lx, ly, 0), P(lx, ly, h - 6), "#2a2c34", 2))
+            it.add(box(x1, y1, w, d, 6, "#e9ecf6", "#c0392b", "#a93226", z0=h - 6))
+            it.add(line(P(x, y1 + 0.05, h + 0.2), P(x, y2 - 0.05, h + 0.2), "#e05050", 1.2))
+            for gx in (x1 + 0.05, x2 - 0.05):
+                it.add(line(P(gx, y - 0.2, h + 0.3), P(gx, y + 0.2, h + 0.3), "#1b1c23", 2.5))
+            X, Y = P(x + 0.35, y + 0.1, h + 0.5)
+            it.add(f'<ellipse cx="{X:.1f}" cy="{Y:.1f}" rx="3.2" ry="1.6" fill="#1b1c23"></ellipse>')
+            for mx in (x1 + 0.3, x2 - 0.3):
+                X, Y = P(mx, y, h + 0.5)
+                it.add(f'<ellipse cx="{X:.1f}" cy="{Y-1:.1f}" rx="4" ry="2" fill="#4cbcff"></ellipse>')
+        obst(x1, y1, x2, y2); return
     if t == "screen_wall":  # boardroom slides on the back wall
         z = f["z"]
         WALLART.append(plane_y(x1, x2, 0.02, z, z + h, "#e9ecf6", ' stroke="#9aa1b8" stroke-width="2"'))

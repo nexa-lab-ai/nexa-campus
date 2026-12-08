@@ -91,7 +91,8 @@ for i, (pid, zname, _) in enumerate(PRIVATE):
     x0, x1 = BX[i % 3]
     y0, y1 = (29, 35.5) if i < 3 else (37.5, 44)
     room(f"oda_{pid}", zname, (x0, y0, x1, y1), "#ff8fb1", [door("top", x0 + 1.2, x0 + 2.7)], "planks")
-room("oyun", "Oyun alanı", (29, 29, 44, 44), "#ffd166", [door("top", 33.6, 35.6), door("left", 31.0, 32.5)])
+room("oyun", "Oyun alanı", (29, 29, 44, 37), "#ffd166", [door("top", 35.2, 37.0), door("left", 31.0, 32.5), door("bottom", 41.0, 42.5)])
+room("amfi", "Amfi", (29, 37, 44, 44), "#f4a259", [door("top", 41.0, 42.5), door("left", 40.6, 42.1)], "planks")
 room("spor", "Spor salonu", (44, 29, 54, 44), "#4ecdc4", [door("top", 51.0, 52.5)])
 room("lab", "Araştırma lab", (54, 29, 64, 44), "#57a0ff", [door("top", 58.2, 59.7)])
 
@@ -225,11 +226,16 @@ pods = [(3.2, 18.6, "+y"), (4.8, 18.6, "+y"), (3.2, 19.4, "-y"), (4.8, 19.4, "-y
         (9.2, 18.6, "+y"), (10.8, 18.6, "+y"), (9.2, 19.4, "-y"), (10.8, 19.4, "-y")]
 for aid, (px, py, pf) in zip(GORKEM_AGENTS, pods):
     station(aid, "ajanlar", px, py, pf, "dual")
-F("wall_screen", "ajanlar", 0.12, 20.0, 0.2, 4.0, 46, "+x", z=50)
-F("standup_table", "ajanlar", 7.0, 24.0, 1.0, 1.0, 40)
-for k in range(7):
-    a = -math.pi / 2 + k * 2 * math.pi / 7
-    seat(f"meet:standup:{k}", round(7.0 + 1.15 * math.cos(a), 3), round(24.0 + 1.15 * math.sin(a), 3), "+y", None, "ajanlar")
+F("wall_screen", "ajanlar", 0.12, 19.0, 0.2, 3.4, 46, "+x", z=50)
+# Strateji masası: Görkem + Yaver + 8 ajan = 10 kişi (engine: meet:standup:*)
+F("long_table", "ajanlar", 7.0, 24.3, 4.4, 1.4, 26)
+_k = 0
+for sx in (5.5, 6.5, 7.5, 8.5):
+    chair(f"meet:standup:{_k}", "ajanlar", sx, 23.15, "+y"); _k += 1
+    chair(f"meet:standup:{_k}", "ajanlar", sx, 25.45, "-y"); _k += 1
+chair(f"meet:standup:{_k}", "ajanlar", 4.35, 24.3, "+x"); _k += 1
+chair(f"meet:standup:{_k}", "ajanlar", 9.65, 24.3, "-x")
+F("wall_screen", "ajanlar", 0.12, 24.3, 0.2, 3.0, 46, "+x", z=50)
 # Görkem ve Yaver'in ajanlarla ayakta konuştuğu noktalar (engine: mine:talk0..3 = scholar, chrono, coach, mentor)
 TALK = {"mine:talk0": "scholar", "mine:talk1": "chrono", "mine:talk2": "coach", "mine:talk3": "mentor"}
 F("plant", "ajanlar", 0.6, 26.4, 0.6, 0.6, 46)
@@ -318,28 +324,42 @@ for i, (pid, zname, assistant) in enumerate(PRIVATE):
     F("bookshelf", rid, x0 + 0.4, y0 + 3.3, 0.6, 2.4, 72, "+x")
     F("plant", rid, x0 + 8.5, y0 + 0.6, 0.6, 0.6, 46)
 
-# ============================================================ OYUN ALANI (Fıstık'ın kedi ağacı akvaryumun yanında)
-F("rug", "oyun", 36.6, 40.6, 4.0, 2.2, 1, color="#6b4a1a")
-F("pingpong_table", "oyun", 32.6, 35.2, 2.7, 1.5, 26)
-seat("play:pingL", 30.6, 35.2, "+x", None, "oyun")
-seat("play:pingR", 34.6, 35.2, "-x", None, "oyun")
-F("foosball", "oyun", 39.0, 32.6, 1.4, 0.8, 30)
-seat("play:fooA", 39.0, 31.8, "+y", None, "oyun")
-seat("play:fooB", 39.0, 33.4, "-y", None, "oyun")
-for k, ay in enumerate((35.6, 36.7, 37.8)):
+# ============================================================ OYUN ALANI (y 29..37)
+F("pingpong_table", "oyun", 32.4, 31.6, 2.7, 1.5, 26)
+seat("play:pingL", 30.45, 31.6, "+x", None, "oyun")
+seat("play:pingR", 34.35, 31.6, "-x", None, "oyun")
+F("foosball", "oyun", 39.8, 31.0, 1.4, 0.8, 30)
+seat("play:fooA", 39.8, 30.2, "+y", None, "oyun")
+seat("play:fooB", 39.8, 31.8, "-y", None, "oyun")
+for k, ay in enumerate((30.9, 32.0, 33.1)):
     F("arcade", "oyun", 43.4, ay, 0.8, 0.9, 74, "-x", k=k)
     seat(f"play:arcade{k}", 42.55, ay, "+x", None, "oyun")
-F("aquarium", "oyun", 29.4, 41.0, 0.7, 2.6, 52, "+x")
-seat("play:fish0", 30.4, 40.4, "-x", None, "oyun")
-seat("play:fish1", 30.4, 41.7, "-x", None, "oyun")
-F("cat_tree", "oyun", 30.2, 43.3, 1.0, 1.0, 96)
-seat("cat:fistik:tree", 30.2, 43.3, "-x", "cat_tree", "oyun")
+F("air_hockey", "oyun", 38.6, 35.2, 1.8, 1.0, 26)
+seat("play:hockL", 37.3, 35.2, "+x", None, "oyun")
+seat("play:hockR", 39.9, 35.2, "-x", None, "oyun")
+F("aquarium", "oyun", 29.4, 35.0, 0.7, 2.4, 52, "+x")
+seat("play:fish0", 30.4, 34.4, "-x", None, "oyun")
+seat("play:fish1", 30.4, 35.6, "-x", None, "oyun")
+F("rug", "oyun", 33.6, 35.6, 3.2, 1.8, 1, color="#6b4a1a")
+F("tv", "oyun", 33.6, 34.3, 2.4, 0.4, 56, "+y")
+for k, sx in enumerate((32.5, 33.6, 34.7)):
+    F("pouf", "oyun", sx, 36.1, 0.6, 0.6, 14, k=k)
+    seat(f"play:bean{k}", sx, 36.1, "-y", "pouf", "oyun")
+F("cat_tree", "oyun", 43.3, 36.3, 1.0, 1.0, 96)
+seat("cat:fistik:tree", 43.3, 36.3, "-x", "cat_tree", "oyun")
 F("robot_dock", "oyun", 43.5, 30.0, 0.5, 0.45, 8, "-x", led="#ff6b6b")
-F("tv", "oyun", 36.6, 38.4, 2.6, 0.4, 56, "+y")
-for k, sx in enumerate((35.4, 36.6, 37.8)):
-    F("pouf", "oyun", sx, 40.4, 0.6, 0.6, 14, k=k)
-    seat(f"play:bean{k}", sx, 40.4, "-y", "pouf", "oyun")
-F("plant", "oyun", 43.4, 43.4, 0.6, 0.6, 46)
+
+# ============================================================ AMFİ (y 37..44) — genel toplantı, pazar sunumları, demo günü
+F("screen_wall", "amfi", 36.4, 37.35, 5.0, 0.25, 54, "+y", z=18, stage=True)
+F("rug", "amfi", 36.4, 38.5, 6.0, 1.3, 1, color="#3a2a52")
+F("standup_table", "amfi", 39.6, 38.4, 0.6, 0.6, 36)
+seat("meet:amfi:spk", 39.6, 38.95, "+y", None, "amfi")
+_k = 0
+for ry in (40.0, 41.4, 42.8):
+    for rx in (31.4, 32.4, 33.4, 34.4, 38.4, 39.4, 40.4, 41.4):
+        chair(f"meet:amfi:{_k}", "amfi", rx, ry, "-y"); _k += 1
+F("plant", "amfi", 43.4, 43.4, 0.6, 0.6, 46)
+F("plant", "amfi", 29.6, 43.4, 0.6, 0.6, 46)
 
 # ============================================================ SPOR SALONU
 for k, tx in enumerate((45.6, 47.2, 48.8)):
@@ -383,7 +403,7 @@ sign("NEXA EKİP", "left", 25.5, 15.5, "#f2a65a", z=(106, 128), size=15)
 sign("NEXA PARTNER", "left", 43.0, 30.0, "#ff8fb1", z=(106, 128), size=15)
 for txt, col, a, b, ey in [("TOPLANTI", "#5ec8d8", 14.6, 21.4, 14), ("STAJYER", "#7bd389", 22.4, 27.6, 14),
                            ("FELLOWSHIP", "#b48cff", 36.6, 43.6, 14), ("WAR ROOM", "#ff6b6b", 51.0, 56.0, 14),
-                           ("STÜDYO", "#ff5a8a", 57.0, 61.0, 21), ("OYUN", "#ffd166", 36.0, 42.0, 29),
+                           ("STÜDYO", "#ff5a8a", 57.0, 61.0, 21), ("OYUN", "#ffd166", 37.4, 42.0, 29), ("AMFİ", "#f4a259", 30.0, 34.0, 37),
                            ("SPOR", "#4ecdc4", 45.0, 50.4, 29), ("AR-GE LAB", "#57a0ff", 54.4, 57.8, 29)]:
     sign(txt, "glass", a, b, col, edge_y=ey, z=(68, 86), size=11)
 
@@ -417,5 +437,5 @@ CATS = [
 seat("cat:visit:kafe", 29.2, 9.6, "+y", None, "kafe")
 seat("cat:visit:lounge", 35.4, 10.4, "+y", None, "lounge")
 seat("cat:visit:kutuphane", 58.4, 4.4, "+y", None, "kutuphane")
-seat("cat:visit:oyun", 40.4, 42.4, "+y", None, "oyun")
+seat("cat:visit:oyun", 36.3, 36.4, "+y", None, "oyun")
 seat("cat:visit:spor", 51.6, 35.0, "+y", None, "spor")

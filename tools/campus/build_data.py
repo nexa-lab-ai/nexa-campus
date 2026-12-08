@@ -6,6 +6,7 @@
 Template holes from the generator ({{sky}}, {{pingBall}} ...) become CSS classes, so the
 scene is inserted once and the live state is driven from classes on the campus root.
 """
+import hashlib
 import json
 import os
 import re
@@ -77,6 +78,9 @@ def transform(html):
 
 scene = transform(d["floor"] + "".join(d["items"]))
 os.makedirs(os.path.join(ROOT, "public", "campus"), exist_ok=True)
+# The site fetches the scene as scene.json?v=<hash>: a new scene gets a new URL, so browsers and the CDN
+# never pair a fresh engine (data.json is bundled) with a stale cached scene.
+data["sceneVersion"] = hashlib.md5(scene.encode("utf8")).hexdigest()[:10]
 json.dump({"stage": [SW, SH], "html": scene}, open(os.path.join(ROOT, "public", "campus", "scene.json"), "w", encoding="utf8"), ensure_ascii=False)
 json.dump(data, open(os.path.join(ROOT, "src", "campus", "data.json"), "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
 print("scene bytes", len(scene), "data bytes", len(json.dumps(data)))

@@ -2,7 +2,7 @@
 // Metinler kampüsün simülasyonunu anlatır; gerçek bir etkinlik ya da rakam iddiası içermez.
 export const ROOM_INFO: Record<string, string> = {
   'Görkem · ofis':
-    'Görkem’in çalışma odası. Altın görev hattı buradan başlar: yan kapıdan Yaver’e, oradan ajanların standup çemberine uzanır.',
+    'Görkem’in çalışma odası. Altın görev hattı buradan başlar: yan kapıdan Yaver’e, oradan ajanların strateji masasına uzanır.',
   Yaver: 'Chief of staff Yaver’in odası. Görev dağıtımı ve kanban panosu burada; Görkem’in ofisine iç kapıyla bağlı.',
   'Kedi köşesi':
     'Tarçın’ın evi: şömine, kedi yatağı, kedi ağacı ve mama kapları. Kanepede sıcak çikolata molası verilir.',
@@ -10,11 +10,11 @@ export const ROOM_INFO: Record<string, string> = {
     'Kahve makineleri, pastane vitrini, bar adası ve yuvarlak masalar. Robot süpürge Pırıl’ın istasyonu burada.',
   Lounge: 'Karşılıklı kanepeler ve sehpa; mola ve sohbet alanı. Yılbaşında büyük çam ağacı ve hediyeler burada.',
   Boardroom:
-    'Büyük toplantı odası: NEXA Partner buluşmaları ve genel ofis sync. Cuma günleri ödevlendirme, pazar günleri sunumlar burada.',
+    'Büyük toplantı odası: NEXA Partner buluşmaları ve genel ofis sync. Cuma günleri ödevlendirme burada; pazar sunumları amfide.',
   Kütüphane:
     'Sessiz okuma koltukları, raflar ve okuma masası. Araştırma okuma saati burada; Pamuk pencere önünde uyur.',
   'Görkem · ajanlar':
-    'Görkem’in sekiz uzman ajanının masaları. Yaver standup’ı köşedeki ayakta toplantı masasında yapılır.',
+    'Görkem’in sekiz uzman ajanının masaları. Görkem, Yaver ve sekiz ajan strateji toplantısını alt taraftaki 10 kişilik masada yapar.',
   'Toplantı odası': 'Küçük toplantı odası: fellowship oryantasyonu ve NEXA × Görkem görüşmeleri.',
   'NEXA stajyer odası': 'NEXA stajyer ekibinin (Kaan, Sedat) masaları ve stajyer toplantılarının yapıldığı uzun masa.',
   'Fellowship & genel':
@@ -28,7 +28,9 @@ export const ROOM_INFO: Record<string, string> = {
   'Partner 1': 'NEXA Partner kanadındaki özel oda. Şu anda kişi bilgisi anonimdir.',
   'Partner 2': 'NEXA Partner kanadındaki özel oda. Şu anda kişi bilgisi anonimdir.',
   'Partner 3': 'NEXA Partner kanadındaki özel oda. Şu anda kişi bilgisi anonimdir.',
-  'Oyun alanı': 'Masa tenisi, langırt, arcade makineleri, akvaryum ve TV köşesi. Fıstık’ın kedi ağacı burada.',
+  'Oyun alanı':
+    'Masa tenisi, langırt, hava hokeyi, arcade makineleri, akvaryum ve TV köşesi. Fıstık’ın kedi ağacı burada.',
+  Amfi: 'Sunum perdesi ve 24 kişilik oturma düzeni: pazar sunumları, demo günleri ve genel toplantılar burada.',
   'Spor salonu': 'Koşu bantları, bisikletler, ağırlık istasyonu ve yoga matları.',
   'Araştırma lab': 'Sunucu rafları ve araştırma ajanlarının masaları.'
 };

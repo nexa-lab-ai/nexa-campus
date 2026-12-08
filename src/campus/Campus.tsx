@@ -13,7 +13,9 @@ import {
   SPOTS,
   SW,
   ZONES,
+  PARTNER_WING,
   PARTNER_ZONES,
+  SCENE_VERSION,
   category,
   DAY_EVENTS,
   iso,
@@ -53,7 +55,7 @@ const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(pr
 let sceneCache: Promise<string> | null = null;
 function loadScene() {
   if (!sceneCache)
-    sceneCache = fetch(BASE + 'campus/scene.json')
+    sceneCache = fetch(BASE + 'campus/scene.json?v=' + SCENE_VERSION)
       .then(r => r.json())
       .then(j => j.html as string);
   return sceneCache;
@@ -796,7 +798,8 @@ export default function Campus({
   const sel = selected ? engine.agents.find(a => a.id === selected) : null;
   const today = DAY_EVENTS[dl.local.weekday] || null;
   const winter = winterMonth(dl.local.month);
-  const boardZone = ZONES.findIndex(z => z.name === 'Boardroom');
+  // the day badge opens the room that hosts today's meeting (Friday: Boardroom, Sunday: Amfi)
+  const dayZone = today ? ZONES.findIndex(z => z.name === ROOMS[today.room]?.zone) : -1;
   // code scrolls on the screens of desks where someone is working right now
   const busySeats = engine.agents
     .filter(a => !a.path.length && a.act === 'work' && /^(seat|studio):/.test(a.spot))
@@ -1011,11 +1014,12 @@ export default function Campus({
                 className="day-badge"
                 style={{ ['--c' as string]: today.color }}
                 onClick={() => {
-                  const z = ZONES[boardZone];
+                  if (dayZone < 0) return;
+                  const z = ZONES[dayZone];
                   centerOn(z.c[0], z.c[1], Math.max(cam.current.s, 0.95));
-                  openRoom(boardZone, true);
+                  openRoom(dayZone, true);
                 }}
-                aria-label={`Bugün ${today.day}: ${today.badge}. Boardroom kartını aç`}
+                aria-label={`Bugün ${today.day}: ${today.badge}. ${ROOMS[today.room]?.zone || ''} kartını aç`}
               >
                 ★ {today.day} · {today.badge}
               </button>
@@ -1132,8 +1136,32 @@ export default function Campus({
         {full && (
           <div className="campus-zones campus-scroll">
             <span className="eyebrow">Bölgeye git</span>
-            {ZONES.map((z, i) =>
-              PARTNER_ZONES.has(z.name) ? null : (
+            {ZONES.map((z, i) => {
+              if (PARTNER_ZONES.has(z.name)) {
+                // the partner rooms are listed once, as the wing, where its first room would be
+                if (i !== PARTNER_WING.zones[0]) return null;
+                const here = engine.agents.filter(a => PARTNER_WING.zones.includes(zoneOf(a.x, a.y))).length;
+                return (
+                  <button
+                    type="button"
+                    key={PARTNER_WING.name}
+                    aria-label={`${PARTNER_WING.name} kanadına git`}
+                    aria-current={room !== null && PARTNER_WING.zones.includes(room) ? 'true' : undefined}
+                    onClick={() =>
+                      centerOn(
+                        PARTNER_WING.c[0],
+                        PARTNER_WING.c[1],
+                        Math.max(0.7, Math.min(1.3, vsize().w / (PARTNER_WING.w + 160)))
+                      )
+                    }
+                  >
+                    <i style={{ background: PARTNER_WING.color }} />
+                    <span>{PARTNER_WING.name}</span>
+                    <small>{here || ''}</small>
+                  </button>
+                );
+              }
+              return (
                 <button
                   type="button"
                   key={z.name}
@@ -1148,8 +1176,8 @@ export default function Campus({
                   <span>{z.name}</span>
                   <small>{engine.agents.filter(a => zoneOf(a.x, a.y) === i).length || ''}</small>
                 </button>
-              )
-            )}
+              );
+            })}
           </div>
         )}
 

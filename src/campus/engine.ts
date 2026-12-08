@@ -68,6 +68,7 @@ const DATA = RAW as unknown as {
   look: Record<string, Look>;
   zones: Zone[];
   windows: [number, number][];
+  sceneVersion: string;
   pets: {
     bots: { id: string; name: string; led: string }[];
     cats: {
@@ -89,6 +90,8 @@ export const [OX, OY] = DATA.origin;
 export const [SW, SH] = DATA.stage;
 export const MINI = DATA.mini;
 export const ZONES = DATA.zones;
+/** Changes whenever the generated scene changes; the scene is fetched as scene.json?v=<this>. */
+export const SCENE_VERSION = DATA.sceneVersion;
 export const SPOTS = DATA.spots;
 export const HOME = DATA.home;
 export const LOOK = DATA.look;
@@ -156,12 +159,22 @@ export function shortName(id: string) {
   // "Partner 1" stays whole: its second word is the number that tells the partners apart
   return m.kind === 'human' && /^\S+ \D/.test(m.name) ? m.name.split(' ')[0] : m.name;
 }
-/** Partner rooms carry the partner's name; the campus room list leaves them out. */
+/** Partner rooms carry the partner's name: the campus room list shows them as one "NEXA Partner" wing instead. */
 export const PARTNER_ZONES = new Set(
   Object.keys(NAMES)
     .filter(id => NAMES[id].kind === 'human' && category(id) === 'partner')
     .map(id => NAMES[id].name)
 );
+const wingZones = ZONES.filter(z => PARTNER_ZONES.has(z.name));
+const wingRect = [0, 1, 2, 3].map(k => (k < 2 ? Math.min : Math.max)(...wingZones.map(z => z.r[k])));
+export const PARTNER_WING = {
+  name: 'NEXA Partner',
+  color: wingZones[0]?.color || '#ff8fb1',
+  /** stage point the camera centres on: the middle of the wing's rooms */
+  c: [0, 1].map(k => wingZones.reduce((s, z) => s + z.c[k], 0) / Math.max(1, wingZones.length)) as [number, number],
+  w: (wingRect[2] - wingRect[0] + wingRect[3] - wingRect[1]) * 32,
+  zones: ZONES.flatMap((z, i) => (PARTNER_ZONES.has(z.name) ? [i] : []))
+};
 
 // ---------- walkable grid + A* (binary heap) ----------
 const CELL = 0.25,
@@ -390,6 +403,7 @@ export const ROOMS: Record<string, { name: string; zone: string; seats: string[]
     ['board', 'Boardroom', 'Boardroom'],
     ['t2', 'Toplantı odası', 'Toplantı odası'],
     ['standup', 'Görkem’in ekibi', 'Görkem · ajanlar'],
+    ['amfi', 'Amfi', 'Amfi'],
     ['focus', 'Araştırma okuma saati', 'Kütüphane'],
     ['nexa', 'Stajyer toplantısı', 'NEXA stajyer odası'],
     ['fellow', 'Fellowship köşesi', 'Fellowship & genel'],
@@ -408,7 +422,14 @@ const EVENTS: { title: string; room: string; ids: () => string[]; color: string;
     ids: () => ['gorkem', 'yaver', 'mehmet', 'emirhan', 'talha', 'atlas', 'nova'],
     color: '#ff9f6b'
   },
-  { title: 'Yaver standup', room: 'standup', ids: () => ofGroup('gorkem'), color: '#ffd166' },
+  { title: 'Strateji toplantısı', room: 'standup', ids: () => ofGroup('gorkem'), color: '#ffd166' },
+  {
+    title: 'Demo günü',
+    room: 'amfi',
+    ids: () => ['gorkem', 'yaver', ...ofGroup('nexa', 'human'), ...fellows(), 'forge', 'pixel', 'echo'],
+    color: '#f4a259',
+    rare: true
+  },
   { title: 'NEXA stajyer toplantısı', room: 'nexa', ids: () => ofGroup('nexa'), color: '#38d9c0' },
   {
     title: 'NEXA × Görkem',
@@ -442,8 +463,8 @@ const EVENTS: { title: string; room: string; ids: () => string[]; color: string;
     color: '#aab3d9'
   }
 ];
-/** Weekly rhythm on the real (Istanbul) calendar: Friday is assignment day, Sunday is presentation day.
- *  On that day the Boardroom hosts the matching meeting much more often and the campus shows a badge. */
+/** Weekly rhythm on the real (Istanbul) calendar: Friday is assignment day (Boardroom), Sunday is presentation day (Amfi).
+ *  On that day the room hosts the matching meeting much more often and the campus shows a badge. */
 export type DayEvent = { title: string; badge: string; day: string; room: string; color: string; ids: () => string[] };
 export const DAY_EVENTS: Record<number, DayEvent> = {
   5: {
@@ -458,7 +479,7 @@ export const DAY_EVENTS: Record<number, DayEvent> = {
     title: 'Sunum günü',
     badge: 'Sunum günü',
     day: 'Pazar',
-    room: 'board',
+    room: 'amfi',
     color: '#ff7ec8',
     ids: () => ['gorkem', 'mehmet', 'emirhan', 'talha', ...ofGroup('nexa', 'human'), ...fellows()]
   }
@@ -772,8 +793,11 @@ export class CampusEngine {
     // ping-pong / foosball pairs
     if (now > this.nextPair) {
       this.nextPair = now + rand(14000, 26000);
-      const game =
-        Math.random() < 0.55 ? ['play:pingL', 'play:pingR', 'masa tenisi'] : ['play:fooA', 'play:fooB', 'langırt'];
+      const game = [
+        ['play:pingL', 'play:pingR', 'masa tenisi'],
+        ['play:fooA', 'play:fooB', 'langırt'],
+        ['play:hockL', 'play:hockR', 'hava hokeyi']
+      ][Math.floor(Math.random() * 3)];
       const busy = new Set(agents.map(a => a.spot));
       if (!busy.has(game[0]) && !busy.has(game[1])) {
         const idle = agents.filter(

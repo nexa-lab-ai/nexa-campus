@@ -18,7 +18,9 @@ import {
   SCENE_VERSION,
   category,
   DAY_EVENTS,
+  displayName,
   iso,
+  liveOf,
   shortName,
   zoneOf,
   type Agent,
@@ -29,6 +31,7 @@ import {
 import { notesFor } from '../content/team';
 import { ROOM_INFO } from '../content/rooms';
 import { clockNow } from './clock';
+import { LIVE_ENABLED, subscribeLive } from './live';
 import { daylight, winterMonth } from './daylight';
 import WindowWeather from './Weather';
 import CharacterSvg from './Character';
@@ -75,7 +78,8 @@ const Sprite = memo(function Sprite({
   mine,
   cocoa,
   flash,
-  bubble
+  bubble,
+  glow
 }: {
   a: Agent;
   engine: CampusEngine;
@@ -88,6 +92,10 @@ const Sprite = memo(function Sprite({
   cocoa: boolean;
   flash: boolean;
   bubble?: string;
+  /** live task just finished: short sparkle */
+  glow?: boolean;
+  /** live state key: re-renders the memoised sprite when the live status changes */
+  live?: string;
 }) {
   const m = NAMES[a.id],
     p = iso(a.x, a.y),
@@ -96,18 +104,25 @@ const Sprite = memo(function Sprite({
     sit = !moving && sp.sit ? sp.sit : null,
     back = !!(sit && sit.back);
   const human = m.kind === 'human';
-  const typing = !moving && a.act === 'work' && m.mode === 'live' && !human;
+  // a live agent types only while its real session works; without live data the simulation decides (mode 'live')
+  const lv = liveOf(a.id);
+  const typing =
+    !moving &&
+    a.act === 'work' &&
+    !human &&
+    (lv ? lv.state === 'working' || lv.state === 'thinking' : m.mode === 'live');
   const left = Math.round(p.X - 14),
     top = Math.round(sit ? p.Y - sit.elev - 35 : p.Y - 43);
   return (
     <button
       type="button"
-      className="sprite"
+      className={glow ? 'sprite glow' : 'sprite'}
       onClick={() => onPick(a.id)}
       onFocus={() => onFocus?.(a.id)}
-      aria-label={`${m.name}, ${m.role} — ${engine.statusOf(a)}`}
+      aria-label={`${displayName(a.id)}, ${m.role} — ${engine.statusOf(a)}`}
       style={{ transform: `translate(${left}px,${top}px)`, zIndex: engine.zIndex(a, !!sit), opacity: dim ? 0.2 : 1 }}
     >
+      {glow && <span className="sprite-glow" style={{ color: m.color }} aria-hidden="true" />}
       {flash && (
         <>
           <span className="sprite-spot" style={{ borderColor: m.color }} aria-hidden="true" />
@@ -300,13 +315,13 @@ function Planes({ engine }: { engine: CampusEngine }) {
     <>
       <svg className="plane-trails" width={SW} height={SH} aria-hidden="true">
         {arcs.map(({ p, d }) => (
-          <path key={p.id} d={d} style={{ animationDuration: p.dur + 'ms' }} />
+          <path key={p.id} d={d} className={p.done ? 'done' : undefined} style={{ animationDuration: p.dur + 'ms' }} />
         ))}
       </svg>
       {arcs.map(({ p, d }) => (
         <div
           key={p.id}
-          className="plane"
+          className={p.done ? 'plane done' : 'plane'}
           aria-hidden="true"
           style={{ offsetPath: `path('${d}')`, animationDuration: p.dur + 'ms' }}
         >
@@ -318,6 +333,17 @@ function Planes({ engine }: { engine: CampusEngine }) {
       ))}
     </>
   );
+}
+
+/** "az önce", "12 sn önce", "1 dk önce" (real time). */
+function agoText(at: number) {
+  const s = Math.max(0, Math.round((Date.now() - at) / 1000));
+  return s < 5 ? 'az önce' : s < 60 ? s + ' sn önce' : Math.floor(s / 60) + ' dk önce';
+}
+/** Changes whenever an agent's live status changes (or it goes stale), so its memoised sprite re-renders. */
+function liveKey(id: string) {
+  const lv = liveOf(id);
+  return lv ? lv.state + '|' + lv.action + '|' + lv.tool + '|' + (lv.name || '') : '';
 }
 
 function clockText(min: number) {
@@ -548,6 +574,16 @@ export default function Campus({
       document.removeEventListener('visibilitychange', upd);
     };
   }, []);
+
+  // ---------- live office (Supabase, read only) ----------
+  // Only while the campus is on screen and the tab is visible; without the build variables this is a no-op.
+  useEffect(() => {
+    if (asleep) return;
+    return subscribeLive(snap => {
+      engine.applyLive(snap, clockNow());
+      setTick(n => n + 1);
+    });
+  }, [engine, asleep]);
 
   // ---------- simulation clock ----------
   useEffect(() => {
@@ -941,6 +977,8 @@ export default function Campus({
                 cocoa={winter}
                 flash={flash === a.id}
                 bubble={engine.bubbles[a.id]?.e}
+                glow={!!engine.glow[a.id]}
+                live={liveKey(a.id)}
                 showTag={
                   kbFocus === a.id ||
                   names ||
@@ -1316,7 +1354,10 @@ export default function Campus({
           (() => {
             const m = NAMES[sel.id],
               human = m.kind === 'human',
-              live = m.mode === 'live',
+              lv = liveOf(sel.id),
+              // with the live layer on, a simulated "live" agent is honestly marked offline
+              offline = LIVE_ENABLED && !human && m.mode === 'live' && !lv,
+              live = !offline && m.mode === 'live',
               zi = zoneOf(sel.x, sel.y);
             const team = human
               ? OWNED[sel.id] || []
@@ -1327,10 +1368,10 @@ export default function Campus({
               <aside className="campus-detail campus-scroll" aria-label="Detay">
                 <header>
                   <div className="avatar" style={{ background: m.color }}>
-                    {m.name.charAt(0)}
+                    {displayName(sel.id).charAt(0)}
                   </div>
                   <div>
-                    <h3 style={{ color: m.color }}>{m.name}</h3>
+                    <h3 style={{ color: m.color }}>{displayName(sel.id)}</h3>
                     <p>{m.role}</p>
                   </div>
                   <button
@@ -1348,11 +1389,22 @@ export default function Campus({
                   className="badge"
                   style={{ color: live ? '#3ddc97' : '#9aa2c9', borderColor: live ? '#3ddc97' : '#9aa2c9' }}
                 >
-                  {live ? 'CANLI · yerel Yaver' : 'COMMIT · team.json'}
+                  {lv
+                    ? 'CANLI · Claude Code'
+                    : offline
+                      ? 'ÇEVRİMDIŞI · simülasyon'
+                      : live
+                        ? 'CANLI · yerel Yaver'
+                        : 'COMMIT · team.json'}
                 </span>
                 <div className="now">
                   <small>Şu an · {zi >= 0 ? ZONES[zi].name : 'Koridor'}</small>
                   <span>{engine.statusOf(sel)}</span>
+                  {lv && (
+                    <small className="live-meta">
+                      {lv.task ? lv.task + ' · ' : ''}son aktivite {agoText(lv.at)}
+                    </small>
+                  )}
                 </div>
                 {notesFor(sel.id).map((n, i) => (
                   <p key={i} className="note">

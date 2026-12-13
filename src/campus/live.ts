@@ -80,7 +80,7 @@ export const ACTION_EMOJI: Record<LiveAction, string> = {
 
 const env = import.meta.env;
 const URL_ = (env.VITE_SUPABASE_URL || '').trim();
-const KEY = (env.VITE_SUPABASE_ANON_KEY || env.VITE_SUPABASE_PUBLISHABLE_KEY || '').trim();
+const KEY = (env.VITE_SUPABASE_PUBLISHABLE_KEY || '').trim();
 /** Değişkenler build sırasında verildiyse true; yoksa canlı katman hiç yüklenmez. */
 export const LIVE_ENABLED = /^https:\/\//.test(URL_) && KEY.length > 0;
 

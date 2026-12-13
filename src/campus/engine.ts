@@ -3,6 +3,7 @@
 import RAW from './data.json';
 import TEAM from '../content/team.json';
 import { clockNow, istanbul } from './clock';
+import { ACTION_EMOJI, ACTION_TEXT, isFresh, type LiveSnapshot, type LiveStatus } from './live';
 
 type Pt = [number, number];
 type Spot = { pt: Pt; app: Pt; sit: { elev: number; back: boolean } | null; kind: string; zone: string };
@@ -50,7 +51,17 @@ export type Cat = {
   visit?: string | null;
 };
 /** A paper plane Yaver sends to someone's desk: a new task (simulation). */
-export type Plane = { id: string; from: Pt; to: Pt; target: string; at: number; dur: number; landed?: boolean };
+export type Plane = {
+  id: string;
+  from: Pt;
+  to: Pt;
+  target: string;
+  at: number;
+  dur: number;
+  landed?: boolean;
+  /** live: an agent finished a real task and reports back (flies the other way, green) */
+  done?: boolean;
+};
 export type FeedItem = { id: string; time: string; who: string; text: string; color: string };
 export type Meeting = { id: string; room: string; title: string; color: string; end: number };
 export type Banner = { title: string; text: string; color: string; at: number } | null;
@@ -154,10 +165,22 @@ export function category(id: string): Category {
   if (t === 'ekip' || t === 'partner' || t === 'stajyer' || t === 'fellow') return t;
   return m.group === 'nexa' ? 'stajyer' : m.group === 'genel' ? 'fellow' : m.group === 'gorkem' ? 'ekip' : 'partner';
 }
+// Live office: the latest snapshot of live_status (shared by every engine on the page).
+let LIVE: LiveSnapshot = {};
+/** Fresh live status of a roster agent (updated_at < 2 min, not offline), else null. Real time, not the campus clock. */
+export function liveOf(id: string, real = Date.now()): LiveStatus | null {
+  const s = LIVE[id];
+  return NAMES[id]?.kind === 'agent' && isFresh(s, real) ? s : null;
+}
+/** Name to show: while an agent is live its live_slots.display_name (e.g. Friday) replaces the roster name. */
+export function displayName(id: string) {
+  return liveOf(id)?.name || NAMES[id].name;
+}
 export function shortName(id: string) {
   const m = NAMES[id];
+  if (m.kind === 'agent') return displayName(id);
   // "Partner 1" stays whole: its second word is the number that tells the partners apart
-  return m.kind === 'human' && /^\S+ \D/.test(m.name) ? m.name.split(' ')[0] : m.name;
+  return /^\S+ \D/.test(m.name) ? m.name.split(' ')[0] : m.name;
 }
 /** Partner rooms carry the partner's name: the campus room list shows them as one "NEXA Partner" wing instead. */
 export const PARTNER_ZONES = new Set(
@@ -574,6 +597,8 @@ export class CampusEngine {
   /** id -> emoji and until when it shows (purely visual, simulation only) */
   bubbles: Record<string, { e: string; until: number }> = {};
   planes: Plane[] = [];
+  /** id -> until when the "task done" sparkle shows (live only) */
+  glow: Record<string, number> = {};
   private nextPlane: number;
   feed: FeedItem[];
   meetings: Meeting[] = [];
@@ -659,7 +684,18 @@ export class CampusEngine {
     const pos = this.agents.map(a => [a.id, a.x, a.y] as [string, number, number]);
     const crowded = (id: string, p: Pt) => pos.some(q => q[0] !== id && Math.hypot(q[1] - p[0], q[2] - p[1]) < 0.42);
 
+    const real = Date.now();
+    const live = (id: string) => !!liveOf(id, real);
     let agents = this.agents.map((a, idx): Agent => {
+      // a live agent (real Claude Code session) does not wander: it goes back to its desk and stays there
+      if (live(a.id)) {
+        const home = HOME[a.id];
+        if (a.spot !== home || a.group) {
+          used[home] = a.id;
+          return this.go({ ...a, group: null, room: undefined }, home, 'work', now + 5000);
+        }
+        if (!a.path.length) return a.act === 'work' && a.until > now ? a : { ...a, act: 'work', until: now + 5000 };
+      }
       if (a.path.length) {
         const p = a.path[0],
           rest = a.path.slice(1);
@@ -703,7 +739,7 @@ export class CampusEngine {
             const k3 = tk[Math.floor(Math.random() * tk.length)],
               who = ['scholar', 'chrono', 'coach', 'mentor'][+k3.slice(-1)];
             used[k3] = a.id;
-            this.log(shortName(a.id), NAMES[who].name + '’ın masasına uğradı.', NAMES[a.id].color, now);
+            this.log(shortName(a.id), displayName(who) + '’ın masasına uğradı.', NAMES[a.id].color, now);
             return this.go(a, k3, 'talk', now + rand(12000, 22000));
           }
           act = 'work';
@@ -714,7 +750,7 @@ export class CampusEngine {
             used[k2] = a.id;
             this.log(
               shortName(a.id),
-              a.id === 'gorkem' ? 'Yaver’in odasına geçti.' : 'Görkem’in odasına brifinge gidiyor.',
+              a.id === 'gorkem' ? shortName('yaver') + '’in odasına geçti.' : 'Görkem’in odasına brifinge gidiyor.',
               NAMES[a.id].color,
               now
             );
@@ -768,7 +804,7 @@ export class CampusEngine {
           gid = 'g' + now + Math.floor(Math.random() * 1000);
         const want = new Set(ev.ids()),
           free = ROOMS[ev.room].seats.slice();
-        const members = agents.filter(a => want.has(a.id) && !a.group).slice(0, free.length);
+        const members = agents.filter(a => want.has(a.id) && !a.group && !live(a.id)).slice(0, free.length);
         if (members.length >= 2) {
           const ids = new Set(members.map(m => m.id));
           agents = agents.map(a =>
@@ -801,7 +837,7 @@ export class CampusEngine {
       const busy = new Set(agents.map(a => a.spot));
       if (!busy.has(game[0]) && !busy.has(game[1])) {
         const idle = agents.filter(
-          a => !a.group && !a.path.length && a.act === 'work' && NAMES[a.id].group !== 'gorkem'
+          a => !a.group && !a.path.length && a.act === 'work' && NAMES[a.id].group !== 'gorkem' && !live(a.id)
         );
         if (idle.length >= 2) {
           const p1 = idle.splice(Math.floor(Math.random() * idle.length), 1)[0],
@@ -823,9 +859,10 @@ export class CampusEngine {
     this.cats = this.cats.map(c => this.moveCat(c, now));
     // now and then an idea pops up at a desk; expired bubbles go away
     for (const a of agents)
-      if (!a.path.length && a.act === 'work' && !this.bubbles[a.id] && Math.random() < 0.004)
+      if (!a.path.length && a.act === 'work' && !this.bubbles[a.id] && !live(a.id) && Math.random() < 0.004)
         this.bubbles[a.id] = { e: NAMES[a.id].kind === 'human' ? '🤔' : '💡', until: now + 3600 };
     for (const id in this.bubbles) if (this.bubbles[id].until < now) delete this.bubbles[id];
+    for (const id in this.glow) if (this.glow[id] < now) delete this.glow[id];
     this.sendPlanes(now);
   }
 
@@ -850,7 +887,50 @@ export class CampusEngine {
       ...this.planes,
       { id: 'pl' + now, from: [y.x, y.y], to: [t.x, t.y], target: t.id, at: now, dur: Math.round(1600 + dist * 90) }
     ];
-    this.log('Yaver', 'görev uçağı gönderdi → ' + shortName(t.id), '#b3a6ff', now);
+    this.log(shortName('yaver'), 'görev uçağı gönderdi → ' + shortName(t.id), '#b3a6ff', now);
+  }
+
+  /**
+   * New live_status snapshot from Supabase. Fresh agents stay at their desks (see tick); a finished task
+   * (done_count went up) sends a green plane back to Yaver (Yaver's own goes to Görkem), shows ✅, a sparkle
+   * and a feed line. A new action shows its emoji. Stale/offline rows are ignored: those agents are simulated.
+   */
+  applyLive(snap: LiveSnapshot, now = clockNow()) {
+    const prev = LIVE;
+    LIVE = snap;
+    const real = Date.now();
+    for (const id in snap) {
+      const s = liveOf(id, real),
+        p = prev[id];
+      if (!s || !p) continue;
+      if (s.doneCount > p.doneCount) this.liveDone(id, s, now);
+      else if (s.action && s.action !== p.action && s.state !== 'done')
+        this.bubbles[id] = { e: ACTION_EMOJI[s.action], until: now + 4200 };
+    }
+  }
+
+  private liveDone(id: string, s: LiveStatus, now: number) {
+    const to = id === 'yaver' ? 'gorkem' : 'yaver';
+    const a = this.agents.find(q => q.id === id),
+      t = this.agents.find(q => q.id === to);
+    if (a && t) {
+      const dist = Math.hypot(t.x - a.x, t.y - a.y);
+      this.planes = [
+        ...this.planes,
+        {
+          id: 'pd' + now + id,
+          from: [a.x, a.y],
+          to: [t.x, t.y],
+          target: to,
+          at: now,
+          dur: Math.round(1600 + dist * 90),
+          done: true
+        }
+      ];
+    }
+    this.bubbles[id] = { e: '✅', until: now + 4200 };
+    this.glow[id] = now + 2600;
+    this.log(shortName(id), 'görevi bitirdi' + (s.task ? ' · ' + s.task : '') + '.', NAMES[id].color, now);
   }
 
   /** A robot vacuum cleans its own area spot by spot and now and then goes back to its dock. */
@@ -929,12 +1009,20 @@ export class CampusEngine {
 
   statusOf(a: Agent) {
     const moving = a.path.length > 0;
+    const lv = liveOf(a.id);
+    if (lv) {
+      if (moving) return 'Masasına dönüyor';
+      if (lv.state === 'idle') return 'Masasında · boşta';
+      if (lv.state === 'done') return 'Görevi bitirdi';
+      const verb = lv.state === 'error' ? 'bir hatayla uğraşıyor' : lv.action ? ACTION_TEXT[lv.action] : 'çalışıyor';
+      return verb.charAt(0).toLocaleUpperCase('tr') + verb.slice(1) + (lv.tool ? ' · ' + lv.tool : '');
+    }
     if (a.act === 'meeting')
       return moving ? 'Toplantıya gidiyor' : (ROOMS[a.room || 'board'] || ROOMS.board).name + ' · toplantıda';
     if (a.act === 'visit')
       return moving
         ? a.id === 'gorkem'
-          ? 'Yaver’in odasına gidiyor'
+          ? shortName('yaver') + '’in odasına gidiyor'
           : 'Görkem’in odasına gidiyor'
         : 'Birebir görüşmede';
     if (a.act === 'talk') return moving ? 'Ajanlarının masasına gidiyor' : 'Ajanlarıyla konuşuyor';

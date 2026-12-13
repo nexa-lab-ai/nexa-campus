@@ -919,6 +919,47 @@
     opacity: 0;
   }
 }
+/* live: an agent finished a real task, the plane flies back green */
+.plane-trails path.done {
+  stroke: #3ddc97;
+}
+.plane.done path {
+  fill: #e6fff3;
+  stroke: #3ddc97;
+}
+/* live: short sparkle around an agent that just finished a task */
+.sprite-glow {
+  position: absolute;
+  left: -14px;
+  bottom: -10px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, currentColor 0%, transparent 65%);
+  opacity: 0;
+  animation: liveGlow 2.6s ease-out forwards;
+}
+@keyframes liveGlow {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  20% {
+    transform: scale(1.15);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sprite-glow {
+    animation: none;
+    opacity: 0.35;
+  }
+}
 .photo-mode .plane-trails {
   display: none;
 }
@@ -1298,6 +1339,11 @@
   border: 1px solid;
   border-radius: 999px;
   padding: 4px 9px;
+}
+.campus-detail .now .live-meta {
+  display: block;
+  margin-top: 4px;
+  color: #3ddc97;
 }
 .campus-detail .now {
   background: #151b36;

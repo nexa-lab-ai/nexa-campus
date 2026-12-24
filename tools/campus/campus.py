@@ -379,17 +379,6 @@ for aid, nm, role, col in [("scholar", "Scholar", "Akademik", "#4cbcff"), ("chro
                            ("mentor", "Mentor", "Kariyer", "#4fe0c8"), ("venture", "Venture", "Startup", "#ffb547"), ("metrics", "Metrics", "Reklam", "#ff7eb0"),
                            ("creator", "Creator", "İçerik", "#d29bff"), ("buddy", "Buddy", "Sosyal", "#86e886")]:
     ROSTER.append((aid, nm, role, "gorkem", col, "agent", "gorkem", "live"))
-# NEXA Partner'lar: iş birliğiyle kendi alanlarında ürün geliştirilen kişiler; her birinin özel odası var.
-# Partner 1-3'ün kimliği henüz paylaşılmadı: sitede yalnızca "Partner N" olarak görünürler.
-PARTNERS = [("mehmet", "Mehmet Sağdıç", "#ff8a5b", "Sponsorluk & network"), ("emirhan", "Emirhan Kocaker", "#5be3a0", "E-ticaret"),
-            ("talha", "Talha İşler", "#ffb35c", "Marketing ve Yatırımcı"), ("partner1", "Partner 1", "#e5a67c", ""),
-            ("partner2", "Partner 2", "#d99ab8", ""), ("partner3", "Partner 3", "#9fb2e0", "")]
-ASSIST = {"mehmet": ("atlas", "Atlas", "Mehmet’in asistanı"), "emirhan": ("nova", "Nova", "Emirhan’ın asistanı")}
-for pid, nm, col, role in PARTNERS:
-    ROSTER.append((pid, nm, "NEXA Partner" + (" · " + role if role else ""), pid, col, "human", pid, "commit"))
-    if pid in ASSIST:
-        aid, anm, arole = ASSIST[pid]
-        ROSTER.append((aid, anm, arole, pid, shade(col, 0.35), "agent", pid, "commit"))
 NEXA = [("kaan", "Kaan", "#38d9c0"), ("sedat", "Sedat", "#c792ff")]
 for pid, nm, col in NEXA:
     ROSTER.append((pid, nm, "NEXA stajyer ekibi", "nexa", col, "human", pid, "commit"))

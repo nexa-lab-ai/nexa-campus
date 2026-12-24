@@ -9,8 +9,8 @@ type Pt = [number, number];
 type Spot = { pt: Pt; app: Pt; sit: { elev: number; back: boolean } | null; kind: string; zone: string };
 type Zone = { name: string; color: string; r: [number, number, number, number]; c: [number, number]; w: number };
 export type Kind = 'human' | 'agent';
-/** Campus groups: Görkem and his agents, each NEXA Partner with their assistant, the stajyer room, the fellowship office. */
-export type Group = 'gorkem' | 'mehmet' | 'emirhan' | 'talha' | 'partner1' | 'partner2' | 'partner3' | 'nexa' | 'genel';
+/** Campus groups: Görkem and his agents, the stajyer room, the fellowship office with the shared agents. */
+export type Group = 'gorkem' | 'nexa' | 'genel';
 export type Member = {
   id: string;
   name: string;
@@ -156,14 +156,14 @@ for (const p of (TEAM as { people: TeamEntry[] }).people) {
   if (p.hangout && HANGOUT[p.hangout]) FAV[p.id] = HANGOUT[p.hangout];
   if (p.assistant && p.assistantName && NAMES[p.assistant]) NAMES[p.assistant].name = p.assistantName;
 }
-export type Category = 'ekip' | 'partner' | 'stajyer' | 'fellow' | 'asistan';
-/** Site-level grouping used by the filters: NEXA Ekip, Partner, Stajyer, Fellow, Asistanlar (team.json decides). */
+export type Category = 'ekip' | 'stajyer' | 'fellow' | 'asistan';
+/** Site-level grouping used by the filters: Kurucu, Stajyer, Fellow, Asistanlar (team.json decides). */
 export function category(id: string): Category {
   const m = NAMES[id];
   if (m.kind === 'agent') return 'asistan';
   const t = TEAM_OF[id];
-  if (t === 'ekip' || t === 'partner' || t === 'stajyer' || t === 'fellow') return t;
-  return m.group === 'nexa' ? 'stajyer' : m.group === 'genel' ? 'fellow' : m.group === 'gorkem' ? 'ekip' : 'partner';
+  if (t === 'ekip' || t === 'stajyer' || t === 'fellow') return t;
+  return m.group === 'nexa' ? 'stajyer' : m.group === 'genel' ? 'fellow' : 'ekip';
 }
 // Live office: the latest snapshot of live_status (shared by every engine on the page).
 let LIVE: LiveSnapshot = {};
@@ -178,25 +178,19 @@ export function displayName(id: string) {
 }
 export function shortName(id: string) {
   const m = NAMES[id];
-  if (m.kind === 'agent') return displayName(id);
-  // "Partner 1" stays whole: its second word is the number that tells the partners apart
-  return /^\S+ \D/.test(m.name) ? m.name.split(' ')[0] : m.name;
+  return m.kind === 'agent' ? displayName(id) : m.name.split(' ')[0];
 }
-/** Partner rooms carry the partner's name: the campus room list shows them as one "NEXA Partner" wing instead. */
-export const PARTNER_ZONES = new Set(
-  Object.keys(NAMES)
-    .filter(id => NAMES[id].kind === 'human' && category(id) === 'partner')
-    .map(id => NAMES[id].name)
-);
-const wingZones = ZONES.filter(z => PARTNER_ZONES.has(z.name));
+/** One shared room per project (tools/campus/layout.py, PROJECTS): the campus room list shows them as one wing. */
+export const PROJECT_ZONES = new Set(['Dayframe', 'SpotBox', 'DigiDaze', 'Solbound', 'FindTheBest', 'NEXA-Bench']);
+const wingZones = ZONES.filter(z => PROJECT_ZONES.has(z.name));
 const wingRect = [0, 1, 2, 3].map(k => (k < 2 ? Math.min : Math.max)(...wingZones.map(z => z.r[k])));
-export const PARTNER_WING = {
-  name: 'NEXA Partner',
-  color: wingZones[0]?.color || '#ff8fb1',
+export const PROJECT_WING = {
+  name: 'Proje odaları',
+  color: '#8fd0ff',
   /** stage point the camera centres on: the middle of the wing's rooms */
   c: [0, 1].map(k => wingZones.reduce((s, z) => s + z.c[k], 0) / Math.max(1, wingZones.length)) as [number, number],
   w: (wingRect[2] - wingRect[0] + wingRect[3] - wingRect[1]) * 32,
-  zones: ZONES.flatMap((z, i) => (PARTNER_ZONES.has(z.name) ? [i] : []))
+  zones: ZONES.flatMap((z, i) => (PROJECT_ZONES.has(z.name) ? [i] : []))
 };
 
 // ---------- walkable grid + A* (binary heap) ----------
@@ -430,21 +424,14 @@ export const ROOMS: Record<string, { name: string; zone: string; seats: string[]
     ['focus', 'Araştırma okuma saati', 'Kütüphane'],
     ['nexa', 'Stajyer toplantısı', 'NEXA stajyer odası'],
     ['fellow', 'Fellowship köşesi', 'Fellowship & genel'],
-    ['mehmet', 'Mehmet’in odası', 'Mehmet Sağdıç'],
-    ['emirhan', 'Emirhan’ın odası', 'Emirhan Kocaker'],
-    ['talha', 'Talha’nın odası', 'Talha İşler']
+    ['dayframe', 'Dayframe odası', 'Dayframe'],
+    ['bench', 'NEXA-Bench odası', 'NEXA-Bench']
   ].map(([id, name, zone]) => [id, { name, zone, seats: meetingSeats(id) }])
 );
 const ofGroup = (g: Group, kind?: Kind) =>
   ORDER.filter(id => NAMES[id].group === g && (!kind || NAMES[id].kind === kind));
 const fellows = () => ofGroup('genel', 'human');
 const EVENTS: { title: string; room: string; ids: () => string[]; color: string; rare?: boolean }[] = [
-  {
-    title: 'NEXA Partner buluşması',
-    room: 'board',
-    ids: () => ['gorkem', 'yaver', 'mehmet', 'emirhan', 'talha', 'atlas', 'nova'],
-    color: '#ff9f6b'
-  },
   { title: 'Strateji toplantısı', room: 'standup', ids: () => ofGroup('gorkem'), color: '#ffd166' },
   {
     title: 'Demo günü',
@@ -474,8 +461,8 @@ const EVENTS: { title: string; room: string; ids: () => string[]; color: string;
     ids: () => ['tensor', 'gradient', 'sigma', 'quark', 'neuron'],
     color: '#7ee0ff'
   },
-  { title: 'Mehmet · Atlas brifingi', room: 'mehmet', ids: () => ['mehmet', 'atlas'], color: '#ff8a5b' },
-  { title: 'Emirhan · Nova brifingi', room: 'emirhan', ids: () => ['emirhan', 'nova'], color: '#5be3a0' },
+  { title: 'Dayframe arayüz incelemesi', room: 'dayframe', ids: () => ['pixel', 'patch'], color: '#a273ff' },
+  { title: 'NEXA-Bench soru incelemesi', room: 'bench', ids: () => ['sigma', 'neuron'], color: '#6fd3b0' },
   {
     title: 'Fellow mentorluğu',
     room: 'fellow',
@@ -504,7 +491,7 @@ export const DAY_EVENTS: Record<number, DayEvent> = {
     day: 'Pazar',
     room: 'amfi',
     color: '#ff7ec8',
-    ids: () => ['gorkem', 'mehmet', 'emirhan', 'talha', ...ofGroup('nexa', 'human'), ...fellows()]
+    ids: () => ['gorkem', ...ofGroup('nexa', 'human'), ...fellows()]
   }
 };
 export const dayEvent = (t: number): DayEvent | null => DAY_EVENTS[istanbul(t).weekday] || null;
@@ -619,7 +606,6 @@ export class CampusEngine {
       socket: 'gym:tread1',
       gozde: 'cozy:0',
       pixel: 'lounge:a2',
-      nova: 'coffee:counter0',
       patch: 'play:bean1',
       tuana: 'walk:2',
       sedat: 'gym:tread0'

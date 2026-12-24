@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Logo from './components/Logo';
-import NexaPage from './pages/NexaPage';
+import Kesim from './components/Kesim';
+import HomePage from './home/HomePage';
 import LabPage from './pages/LabPage';
 import TeamPage from './pages/TeamPage';
 import ApplyPage from './pages/ApplyPage';
@@ -10,20 +11,29 @@ import ArsivPage from './pages/ArsivPage';
 import FormModal from './components/FormModal';
 import FormLink from './components/FormLink';
 import { CONTACT } from './content/site';
-import { NewYearRibbon, Snowfall } from './components/NewYear';
-import { newYear } from './lib/season';
-
-const NY = newYear();
 
 type Tab = 'nexa' | 'lab' | 'ekip' | 'basvur' | 'iletisim' | 'test' | 'arsiv' | 'yok';
+/** Shortcuts into the walk on the home page: #/isler opens it at the first product. */
+const HOME_AT: Record<string, string> = { isler: 'dayframe', nasil: 'hafta' };
+const segment = () => (location.hash.startsWith('#/') ? location.hash.slice(2).split(/[/?]/) : ['']);
 const tabFromHash = (): Tab => {
-  const [seg, sub] = location.hash.startsWith('#/') ? location.hash.slice(2).split(/[/?]/) : [''];
-  if (!seg) return 'nexa';
+  const [seg, sub] = segment();
+  if (!seg || HOME_AT[seg]) return 'nexa';
   // #/test/fellow and #/test/stajyer: the assessment, linked only from the e-mail sent to applicants.
   if (seg === 'test') return sub === 'fellow' || sub === 'stajyer' ? 'test' : 'yok';
   // #/kayit/fellow and #/kayit/stajyer (old acceptance e-mail links) open the kayıt form in Arşiv.
   if (seg === 'kayit') return 'arsiv';
   return seg === 'lab' || seg === 'ekip' || seg === 'basvur' || seg === 'iletisim' || seg === 'arsiv' ? seg : 'yok';
+};
+const TITLES: Record<Tab, string> = {
+  nexa: 'NEXA · Uygulama, otomasyon ve yapay zekâ ajanı',
+  lab: 'NEXA LAB · Canlı ofis',
+  ekip: 'NEXA · Ekip',
+  basvur: 'NEXA · Başvuru',
+  iletisim: 'NEXA · İletişim',
+  arsiv: 'NEXA · Arşiv',
+  test: 'NEXA · Değerlendirme',
+  yok: 'NEXA · Sayfa bulunamadı'
 };
 
 export default function App() {
@@ -33,28 +43,13 @@ export default function App() {
     const on = () => {
       setTab(tabFromHash());
       setHash(location.hash);
-      window.scrollTo({ top: 0 });
+      window.scrollTo({ top: 0, behavior: 'instant' });
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
   useEffect(() => {
-    document.title =
-      tab === 'lab'
-        ? 'NEXA LAB · Kampüs'
-        : tab === 'ekip'
-          ? 'NEXA · Ekip'
-          : tab === 'basvur'
-            ? 'NEXA · Başvuru'
-            : tab === 'iletisim'
-              ? 'NEXA · İletişim'
-              : tab === 'test'
-                ? 'NEXA · Değerlendirme'
-                : tab === 'arsiv'
-                  ? 'NEXA · Arşiv'
-                  : tab === 'yok'
-                    ? 'NEXA · Sayfa bulunamadı'
-                    : 'NEXA · Özel uygulama ve otomasyon';
+    document.title = TITLES[tab];
   }, [tab]);
 
   // The test runs without the site's menu and footer: nothing to wander off to, no links to it anywhere.
@@ -65,46 +60,36 @@ export default function App() {
       </div>
     );
 
+  const seg = segment()[0];
+  const link = (href: string, label: string, on: boolean) => (
+    <a href={href} aria-current={on ? 'page' : undefined}>
+      {label}
+    </a>
+  );
   return (
-    <div className={'site tab-' + tab + (NY.on ? ' season-newyear' : '')}>
-      {NY.on && <Snowfall />}
+    <div className={'site tab-' + tab}>
+      <a className="skip" href="#icerik" onClick={e => (e.preventDefault(), document.getElementById('icerik')?.focus())}>
+        İçeriğe geç
+      </a>
       <header className="nav">
         <a href="#/" className="nav-brand" aria-label="NEXA ana sayfa">
-          <Logo lab={tab === 'lab'} />
+          <Logo />
         </a>
-        <nav className="tabs" aria-label="Bölümler">
-          <a href="#/" className={tab === 'nexa' ? 'active' : ''} aria-current={tab === 'nexa' ? 'page' : undefined}>
-            <span className="dot" style={{ background: 'var(--teal)' }} />
-            NEXA
-          </a>
-          <a href="#/lab" className={tab === 'lab' ? 'active' : ''} aria-current={tab === 'lab' ? 'page' : undefined}>
-            <span className="dot live" style={{ background: 'var(--violet)' }} />
-            NEXA LAB
-          </a>
-          <a
-            href="#/ekip"
-            className={tab === 'ekip' ? 'active' : ''}
-            aria-current={tab === 'ekip' ? 'page' : undefined}
-          >
-            <span className="dot" style={{ background: 'var(--gold)' }} />
-            EKİP
-          </a>
+        <nav className="nav-links" aria-label="Bölümler">
+          {link('#/isler', 'İşler', seg === 'isler')}
+          {link('#/ekip', 'Ekip', tab === 'ekip')}
+          {link('#/lab', 'Canlı ofis', tab === 'lab')}
+          {link('#/basvur', 'Başvur', tab === 'basvur')}
         </nav>
-        <div className="nav-end">
-          <FormLink kind="apply" className="btn small ghost">
-            Başvur
-          </FormLink>
-          <FormLink kind="contact" preset="proje" className="btn small">
-            İletişim
-          </FormLink>
-        </div>
+        <FormLink kind="contact" preset="proje" className="btn small">
+          Projeni anlat
+        </FormLink>
       </header>
-      {NY.on && <NewYearRibbon year={NY.year} />}
-      <main>
+      <main id="icerik" tabIndex={-1}>
         {tab === 'lab' ? (
           <LabPage key={hash} />
         ) : tab === 'ekip' ? (
-          <TeamPage />
+          <TeamPage key={hash} />
         ) : tab === 'basvur' ? (
           <ApplyPage key={hash} />
         ) : tab === 'iletisim' ? (
@@ -113,73 +98,65 @@ export default function App() {
           <ArsivPage key={hash} />
         ) : tab === 'yok' ? (
           <section className="wrap notfound">
-            <span className="kicker">404 · NEXA</span>
-            <h1>Bu sayfa kampüste yok.</h1>
+            <Kesim as="h1" lines={['Bu oda', 'makette yok']} />
             <p className="lead">Aradığın bölüm taşınmış ya da hiç olmamış olabilir.</p>
-            <div className="cta">
+            <div className="row">
               <a className="btn" href="#/">
                 Ana sayfa
-              </a>
-              <a className="btn ghost" href="#/lab">
-                NEXA LAB · kampüs
               </a>
               <a className="btn ghost" href="#/ekip">
                 Ekip
               </a>
+              <a className="btn ghost" href="#/lab">
+                Canlı ofis
+              </a>
             </div>
           </section>
         ) : (
-          <NexaPage />
+          <HomePage key={seg} start={HOME_AT[seg]} />
         )}
       </main>
       <FormModal />
-      <footer className="footer" id="iletisim">
+      <footer className="footer">
         <div className="wrap footer-grid">
           <div>
             <Logo />
-            <p>İşine özel uygulamalar, otomasyonlar ve AI ajanları. İstanbul.</p>
+            <p>Uygulama, otomasyon ve yapay zekâ ajanı geliştiren yedi kişilik ekip. İstanbul.</p>
           </div>
-          <div>
-            <h4>Bölümler</h4>
-            <a href="#/">NEXA</a>
-            <a href="#/lab">NEXA LAB · Kampüs</a>
+          <nav aria-label="Site haritası">
+            <h2>Site</h2>
+            <a href="#/isler">İşler</a>
             <a href="#/ekip">Ekip</a>
-            <a href="#/arsiv">Arşiv · kayıt, başvuru, sınav</a>
-            <FormLink kind="apply">Stajyer & Fellow başvurusu</FormLink>
-            <a
-              href="#/lab"
-              onClick={() =>
-                setTimeout(() => document.getElementById('fellowship')?.scrollIntoView({ behavior: 'smooth' }), 60)
-              }
-            >
-              Fellowship
-            </a>
+            <a href="#/lab">Canlı ofis</a>
+            <a href="#/arsiv">Arşiv: kayıt, başvuru, sınav</a>
+          </nav>
+          <div>
+            <h2>Katıl</h2>
+            <FormLink kind="apply" preset="fellow">
+              Fellowship başvurusu
+            </FormLink>
+            <FormLink kind="apply" preset="stajyer">
+              Staj başvurusu
+            </FormLink>
           </div>
           <div>
-            <h4>İletişim</h4>
+            <h2>İletişim</h2>
             <FormLink kind="contact" preset="proje">
               Bize yaz
             </FormLink>
-            <FormLink kind="contact" preset="hata">
-              Hata / geri bildirim bildir
-            </FormLink>
-            <a href={CONTACT.github} target="_blank" rel="noreferrer">
-              github.com/nexa-lab-ai
+            <a href={'mailto:' + CONTACT.email}>{CONTACT.email}</a>
+            <a href={CONTACT.instagram} target="_blank" rel="noreferrer">
+              Instagram
             </a>
-            {CONTACT.email && (
-              <a href={'mailto:' + CONTACT.email + '?subject=NEXA işbirliği'}>
-                {CONTACT.email}
-                <small className="footer-note">İşbirliği ve sponsorluk</small>
-              </a>
-            )}
+            <a href={CONTACT.github} target="_blank" rel="noreferrer">
+              GitHub
+            </a>
+            <FormLink kind="contact" preset="hata">
+              Hata bildir
+            </FormLink>
           </div>
         </div>
-        <div className="wrap footer-base">
-          <span>
-            © {new Date().getFullYear()} NEXA{NY.on && <span className="ny-foot"> · Mutlu yıllar, {NY.year}! ❄</span>}
-          </span>
-          <span className="mono">Kampüs her commit'te güncellenir</span>
-        </div>
+        <p className="wrap footer-base">© {new Date().getFullYear()} NEXA</p>
       </footer>
     </div>
   );

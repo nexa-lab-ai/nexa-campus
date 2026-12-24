@@ -13,8 +13,8 @@ import {
   SPOTS,
   SW,
   ZONES,
-  PARTNER_WING,
-  PARTNER_ZONES,
+  PROJECT_WING,
+  PROJECT_ZONES,
   SCENE_VERSION,
   category,
   DAY_EVENTS,
@@ -1175,26 +1175,26 @@ export default function Campus({
           <div className="campus-zones campus-scroll">
             <span className="eyebrow">Bölgeye git</span>
             {ZONES.map((z, i) => {
-              if (PARTNER_ZONES.has(z.name)) {
-                // the partner rooms are listed once, as the wing, where its first room would be
-                if (i !== PARTNER_WING.zones[0]) return null;
-                const here = engine.agents.filter(a => PARTNER_WING.zones.includes(zoneOf(a.x, a.y))).length;
+              if (PROJECT_ZONES.has(z.name)) {
+                // the project rooms are listed once, as the wing, where its first room would be
+                if (i !== PROJECT_WING.zones[0]) return null;
+                const here = engine.agents.filter(a => PROJECT_WING.zones.includes(zoneOf(a.x, a.y))).length;
                 return (
                   <button
                     type="button"
-                    key={PARTNER_WING.name}
-                    aria-label={`${PARTNER_WING.name} kanadına git`}
-                    aria-current={room !== null && PARTNER_WING.zones.includes(room) ? 'true' : undefined}
+                    key={PROJECT_WING.name}
+                    aria-label={`${PROJECT_WING.name} kanadına git`}
+                    aria-current={room !== null && PROJECT_WING.zones.includes(room) ? 'true' : undefined}
                     onClick={() =>
                       centerOn(
-                        PARTNER_WING.c[0],
-                        PARTNER_WING.c[1],
-                        Math.max(0.7, Math.min(1.3, vsize().w / (PARTNER_WING.w + 160)))
+                        PROJECT_WING.c[0],
+                        PROJECT_WING.c[1],
+                        Math.max(0.7, Math.min(1.3, vsize().w / (PROJECT_WING.w + 160)))
                       )
                     }
                   >
-                    <i style={{ background: PARTNER_WING.color }} />
-                    <span>{PARTNER_WING.name}</span>
+                    <i style={{ background: PROJECT_WING.color }} />
+                    <span>{PROJECT_WING.name}</span>
                     <small>{here || ''}</small>
                   </button>
                 );

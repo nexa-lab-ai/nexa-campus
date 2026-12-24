@@ -1,4 +1,5 @@
 import ApplyForm from '../components/ApplyForm';
+import Kesim from '../components/Kesim';
 import ProgramInfo from '../components/ProgramInfo';
 import { PROGRAM } from '../content/program';
 
@@ -7,13 +8,8 @@ export default function ApplyPage() {
   return (
     <section className="apply wrap">
       <header className="apply-head">
-        <span className="kicker">Başvuru · {PROGRAM.title}</span>
-        <h1>
-          Kampüste bir masa
-          <br />
-          <span className="grad">seni bekliyor.</span>
-        </h1>
-        <p className="lead">{PROGRAM.about}</p>
+        <Kesim as="h1" max={104} lines={['Kampüste', 'bir masa ayır']} />
+        <p className="lead">{PROGRAM.title}: üç aylık Fellowship ya da staj. İkisi de uzaktan ve haftalık teslimle ilerler.</p>
       </header>
       <ProgramInfo full />
       <ApplyForm initial={initial} showInfo={false} />

@@ -1,12 +1,12 @@
 {
-  "name": "NEXA · NEXA LAB",
+  "name": "NEXA",
   "short_name": "NEXA",
-  "description": "NEXA — işine özel uygulamalar, otomasyonlar ve AI ajanları. NEXA LAB — ekibin ve ajanların çalıştığı canlı kampüs.",
+  "description": "NEXA yedi kişilik bir ekip: uygulama, otomasyon ve yapay zekâ ajanı geliştiriyor. İşleri, ekibi ve başvuruyu 3D bir maketin içinde gez.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#06080f",
-  "theme_color": "#06080f",
+  "background_color": "#17614f",
+  "theme_color": "#17614f",
   "lang": "tr",
   "icons": [
     {

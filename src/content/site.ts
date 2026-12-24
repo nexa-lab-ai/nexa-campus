@@ -1,8 +1,8 @@
-// NEXA sayfasının içeriği. Metinleri buradan düzenle.
-import { PROGRAM } from './program';
+// İletişim bilgileri, form anahtarı ve canlı ofisin örnek görev akışları. Ana sayfa metinleri: home.ts
 
 export const CONTACT = {
   github: 'https://github.com/nexa-lab-ai',
+  instagram: 'https://www.instagram.com/nexacampuss/',
   email: 'nexacommunity0@gmail.com' // işbirliği ve sponsorluk
 };
 
@@ -13,51 +13,6 @@ export const APPLY = {
   endpoint: 'https://api.web3forms.com/submit',
   accessKey: '8397d1e8-e947-4d12-abcf-47bb7d73138c'
 };
-
-export const SERVICES = [
-  {
-    k: '01',
-    title: 'Özel uygulamalar',
-    text: 'İşine göre tasarlanmış web ve mobil uygulamalar. Hazır şablon değil, senin akışın.'
-  },
-  {
-    k: '02',
-    title: 'Otomasyonlar',
-    text: 'Tekrarlayan işleri, e-postaları, tabloları ve entegrasyonları kendi kendine çalışan akışlara çeviriyoruz.'
-  },
-  {
-    k: '03',
-    title: 'AI ajanları',
-    text: 'Takvimini, dosyalarını ve ekibini bilen, işi doğru kişiye yönlendiren asistanlar — Yaver gibi.'
-  },
-  {
-    k: '04',
-    title: 'Prototip & MVP',
-    text: 'Fikrini birkaç haftada denenebilir bir ürüne çeviriyor, kullanıcıyla test edip büyütüyoruz.'
-  }
-];
-
-export const PROCESS = [
-  { title: 'Keşif', text: 'Sorunu ve mevcut akışı birlikte çıkarıyoruz.' },
-  { title: 'Prototip', text: 'Tıklanabilir ilk sürüm; hızlı geri bildirim.' },
-  { title: 'Geliştirme', text: 'Haftalık teslimlerle gerçek ürün.' },
-  { title: 'Teslim & bakım', text: 'Yayına alma, eğitim ve sürekli iyileştirme.' }
-];
-
-// Yayınlanan uygulamalar. Şimdilik boş: liste boşken ana sayfadaki "Ürünler" bölümü ve sayaç görünmez.
-// Eklemek için: { name: 'Ad', text: 'Kısa açıklama', url: 'https://…', color: '#38d9c0' }
-export const PRODUCTS: { name: string; text?: string; url?: string; color: string }[] = [];
-
-// Haftalık ritim: program takvimi tek kaynaktan (PROGRAM.week) + kampüsün nasıl güncellendiği.
-// Son kart programın parçası değil, bu yüzden başvuru sayfasındaki takvimde görünmez.
-export const RHYTHM = [
-  ...PROGRAM.week,
-  {
-    day: 'Her commit',
-    title: 'Kampüs güncellenir',
-    text: "Ekip sayfası ve ajan notları team.json'dan gelir; commit'le, site yenilenir."
-  }
-];
 
 // Kampüste örnek görev akışları (rota görselleştirmesi). Gerçek görev değil, nasıl aktığını gösterir.
 export const MISSIONS = [

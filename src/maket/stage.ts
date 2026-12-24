@@ -1,0 +1,379 @@
+// Runs the scale model: camera path, light, shadows, touch, and quality control.
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { buildModel } from './building';
+import { antenna, circuit, dispatcher, emptyDesk, flag, miniCampus, people, postbox, shelfScan, tree, weekScreen } from './desks';
+import { MAT, clamp, clearMaterials, damp, lerp, smooth } from './kit';
+import { AMFI_AT, BENCH_AT, DESK_AT, DESK_H, EMPTY_AT, PLINTH_H, POST_AT, STOPS, WORK_AT, stopIndex } from './plan';
+import { caliper, dayframe, digidaze, findthebest, solbound, spotbox, type Burst, type Prop } from './works';
+
+export type StageOptions = {
+  /** person id -> colour */
+  colors: Record<string, string>;
+  /** person id -> hair and accessory chosen in the profile form */
+  looks: Record<string, { style: string; acc: string }>;
+  /** phones and small tablets: fewer pixels, smaller shadow map */
+  low: boolean;
+  onReady?: () => void;
+  /** an object was touched while it was not the current subject */
+  onPick?: (id: string) => void;
+};
+
+const FOV = 30;
+const WEEK = stopIndex('hafta');
+
+export class Stage {
+  readonly canvas = document.createElement('canvas');
+  private renderer: THREE.WebGLRenderer;
+  private scene = new THREE.Scene();
+  private camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 220);
+  private sun = new THREE.DirectionalLight('#fff6e6', 3.1);
+  private flash = new THREE.PointLight('#ffffff', 0, 26, 1.6);
+  private props = new Map<string, Prop>();
+  private crew!: ReturnType<typeof people>;
+  private ray = new THREE.Raycaster();
+  private pointer = new THREE.Vector2();
+  private look = new THREE.Vector2();
+  private tgt = new THREE.Vector3();
+  private corner = new THREE.Vector3();
+  private at = 0;
+  private goal = 0;
+  private raf = 0;
+  private last = 0;
+  private time = 0;
+  private frame = 0;
+  private dpr: number;
+  private slow = 0;
+  private seen = 0;
+  private times: number[] = [];
+  private size = { w: 1, h: 1 };
+  private hover = '';
+  /** lower edge of the opening headline, px from the top of the canvas: the model starts below it */
+  private opening = 0;
+  private dead = false;
+  /** still mode (tools/screens/stills.mjs): no text beside the subject, so nothing is pushed aside */
+  private centred = false;
+
+  constructor(
+    private host: HTMLElement,
+    private opt: StageOptions
+  ) {
+    const r = (this.renderer = new THREE.WebGLRenderer({
+      canvas: this.canvas,
+      antialias: true,
+      powerPreference: 'high-performance'
+    }));
+    this.dpr = Math.min(window.devicePixelRatio || 1, opt.low ? 1.5 : 1.75);
+    r.toneMapping = THREE.NeutralToneMapping;
+    r.toneMappingExposure = 1;
+    r.shadowMap.enabled = true;
+    r.shadowMap.type = THREE.PCFShadowMap;
+    r.shadowMap.autoUpdate = false;
+    host.appendChild(this.canvas);
+
+    const { scene } = this;
+    scene.background = new THREE.Color(MAT);
+    scene.fog = new THREE.Fog(MAT, 62, 120);
+    const pm = new THREE.PMREMGenerator(r);
+    scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.32;
+    pm.dispose();
+    // the mat throws a little green back up at the white board
+    scene.add(new THREE.HemisphereLight('#f4f8ff', '#7fb39a', 1.25));
+    const map = opt.low ? 1024 : 2048;
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(map, map);
+    this.sun.shadow.radius = 3.2;
+    this.sun.shadow.normalBias = 0.035;
+    this.sun.shadow.camera.near = 1;
+    this.sun.shadow.camera.far = 140;
+    scene.add(this.sun, this.sun.target, this.flash);
+
+    buildModel(scene);
+    this.furnish();
+    this.jump(0);
+    this.resize();
+    this.listen();
+    this.warmUp();
+  }
+
+  private furnish() {
+    const c = (id: string) => this.opt.colors[id] ?? '#ffffff';
+    const burst: Burst = (at, power, color = '#ffffff') => {
+      this.flash.position.copy(at);
+      this.flash.color.set(color);
+      this.flash.intensity = power;
+    };
+    const put = (id: string, prop: Prop, x: number, y: number, z: number, s = 1, turn = 0) => {
+      prop.group.position.set(x, y, z);
+      prop.group.scale.setScalar(s);
+      prop.group.rotation.y = turn;
+      prop.group.traverse(o => (o.userData.id = id));
+      this.scene.add(prop.group);
+      this.props.set(id, prop);
+    };
+    const work = (id: string, p: Prop, turn = 0) => put(id, p, WORK_AT[id][0], PLINTH_H, WORK_AT[id][1], 1, turn);
+    work('dayframe', dayframe(), 0.2);
+    work('spotbox', spotbox(), -0.3);
+    work('digidaze', digidaze(burst), 0.26);
+    work('solbound', solbound(burst));
+    work('findthebest', findthebest(), 0.2);
+    const desk = (id: string, p: Prop, s: number, turn = 0) =>
+      put(id, p, DESK_AT[id][0], DESK_H, DESK_AT[id][1] + 0.05, s, turn);
+    desk('gorkem', miniCampus(), 1.05);
+    desk('gozde', tree(c('gozde')), 0.86, -0.25);
+    desk('tuana', antenna(c('tuana')), 0.86);
+    desk('kutay', shelfScan(c('kutay')), 0.88, -0.2);
+    desk('mustafa', circuit(c('mustafa')), 0.95, 0.22);
+    desk('kaan', dispatcher(c('kaan')), 0.82, -0.2);
+    desk('sedat', flag(c('sedat')), 0.82, 0.1);
+    // blocks follow the contributors of NEXA-Bench: Sedat, Tuana, Kaan, Mustafa, Kutay
+    put('bench', caliper(['sedat', 'tuana', 'kaan', 'mustafa', 'kutay'].map(c)), BENCH_AT[0], 0.6, BENCH_AT[1] + 0.1);
+    put('hafta', weekScreen(), AMFI_AT[0], 0.22, -12.35);
+    put('basvur', emptyDesk(burst), EMPTY_AT[0], DESK_H, EMPTY_AT[1]);
+    put('iletisim', postbox(), POST_AT[0], 0, POST_AT[1], 1, -0.35);
+
+    const ids = Object.keys(DESK_AT);
+    this.crew = people(
+      ids.map((id, i) => {
+        const [x, z] = DESK_AT[id];
+        const look = this.opt.looks[id];
+        const row = i > 3 ? 1 : 0;
+        return {
+          id,
+          color: c(id),
+          pose: (['show', 'hold', 'pocket', 'walk', 'pocket', 'hold', 'wave'] as const)[i],
+          hair: look?.style === 'long' || look?.style === 'short' ? look.style : 'short',
+          acc: look?.acc ?? '',
+          desk: [x - 1.66, z + 0.2],
+          // Görkem stands by the screen; the others take the steps
+          seat: i === 0 ? [AMFI_AT[0] + 3.05, 0.22, -11.7] : [AMFI_AT[0] - 1.6 + ((i - 1) % 3) * 1.9 + row * 0.9, 0.28 * (1 + row), AMFI_AT[1] + 0.6 + row * 1.45]
+        };
+      }),
+      this.scene
+    );
+    this.crew.objects.forEach(f => f.group.traverse(o => (o.userData.person = f.id)));
+  }
+
+  /** Compile every shader and upload every texture before showing the model, so scrolling never stutters. */
+  private async warmUp() {
+    this.scene.traverse(o => {
+      const m = (o as THREE.Mesh).material;
+      for (const x of Array.isArray(m) ? m : m ? [m] : []) {
+        const t = (x as THREE.MeshStandardMaterial).map;
+        if (t) this.renderer.initTexture(t);
+      }
+    });
+    await this.renderer.compileAsync(this.scene, this.camera).catch(() => undefined);
+    if (this.dead) return;
+    this.step(performance.now());
+    this.opt.onReady?.();
+    this.play();
+  }
+
+  // ---------- input ----------
+  private onMove = (e: PointerEvent) => {
+    this.pointer.set((e.clientX / this.size.w) * 2 - 1, 1 - (e.clientY / this.size.h) * 2);
+    if (e.pointerType === 'mouse' && e.target === this.canvas) {
+      this.hover = this.hit();
+      this.canvas.style.cursor = this.hover ? 'pointer' : '';
+    }
+  };
+  private onClick = (e: MouseEvent) => {
+    this.pointer.set((e.clientX / this.size.w) * 2 - 1, 1 - (e.clientY / this.size.h) * 2);
+    const id = this.hit();
+    if (!id) return;
+    const here = STOPS[Math.round(this.goal)].id;
+    if (id === here) this.poke(id);
+    else this.opt.onPick?.(id);
+  };
+  private onVisible = () => (document.hidden ? this.pause() : this.play());
+  private onLost = (e: Event) => e.preventDefault();
+  private listen() {
+    window.addEventListener('pointermove', this.onMove, { passive: true });
+    this.canvas.addEventListener('click', this.onClick);
+    this.canvas.addEventListener('webglcontextlost', this.onLost);
+    document.addEventListener('visibilitychange', this.onVisible);
+  }
+  private hit() {
+    this.ray.setFromCamera(this.pointer, this.camera);
+    const groups = [...[...this.props.values()].map(p => p.group), ...this.crew.objects.map(o => o.group)];
+    const first = this.ray.intersectObjects(groups, true).find(h => h.object.visible);
+    return (first?.object.userData.id ?? first?.object.userData.person ?? '') as string;
+  }
+
+  // ---------- public ----------
+  /** Where the visitor is on the walk: 0 = first stop, 1 = second, fractions in between. */
+  setProgress(p: number) {
+    this.goal = clamp(p, 0, STOPS.length - 1);
+  }
+  setOpening(px: number) {
+    this.opening = px;
+  }
+  jump(p: number) {
+    this.setProgress(p);
+    this.at = this.goal;
+  }
+  poke(id: string) {
+    this.props.get(id)?.poke();
+    this.crew.hop(id);
+  }
+  resize() {
+    const w = this.host.clientWidth || 1,
+      h = this.host.clientHeight || 1;
+    this.size = { w, h };
+    this.renderer.setPixelRatio(this.dpr);
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.seen = 0;
+  }
+  play() {
+    if (this.raf || this.dead || document.hidden) return;
+    this.last = performance.now();
+    const loop = (now: number) => {
+      this.raf = requestAnimationFrame(loop);
+      this.step(now);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  pause() {
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+  }
+  /** Average frames per second over the last two seconds, for the performance check. */
+  stats() {
+    const t = this.times;
+    const avg = t.reduce((a, b) => a + b, 0) / Math.max(1, t.length);
+    return {
+      fps: Math.round(1000 / avg),
+      worst: Math.round(Math.max(0, ...t)),
+      dpr: this.dpr,
+      calls: this.renderer.info.render.calls,
+      triangles: this.renderer.info.render.triangles
+    };
+  }
+  /** One framed picture of a stop, used to make the still images. */
+  still(id: string, seconds = 3) {
+    this.pause();
+    this.centred = true;
+    this.jump(stopIndex(id));
+    this.pointer.set(0.1, 0);
+    let now = this.last;
+    for (let i = 0; i < seconds * 30; i++) this.step((now += 33), i < seconds * 30 - 1);
+    return this.canvas.toDataURL('image/png');
+  }
+  dispose() {
+    this.dead = true;
+    this.pause();
+    window.removeEventListener('pointermove', this.onMove);
+    document.removeEventListener('visibilitychange', this.onVisible);
+    this.scene.traverse(o => {
+      const m = o as THREE.Mesh;
+      m.geometry?.dispose();
+      for (const x of Array.isArray(m.material) ? m.material : m.material ? [m.material] : []) {
+        (x as THREE.MeshStandardMaterial).map?.dispose();
+        x.dispose();
+      }
+    });
+    clearMaterials();
+    this.renderer.dispose();
+    this.canvas.remove();
+  }
+
+  // ---------- one frame ----------
+  private step(now: number, dry = false) {
+    const raw = now - this.last;
+    this.last = now;
+    const dt = Math.min(raw / 1000, 0.05);
+    this.time += dt;
+    this.frame++;
+    this.at = Math.abs(this.goal - this.at) < 0.0004 ? this.goal : damp(this.at, this.goal, 7, dt);
+    this.look.x = damp(this.look.x, this.pointer.x, 4, dt);
+    this.look.y = damp(this.look.y, this.pointer.y, 4, dt);
+
+    this.pose();
+    const p = this.at;
+    this.props.forEach((prop, id) => {
+      const d = Math.abs(stopIndex(id) - p);
+      // near the hero everything idles; elsewhere only the current subject and its neighbours move
+      const hero = clamp(1 - p);
+      if (d < 1.6 || hero > 0) prop.update?.({ t: this.time, dt, on: Math.max(clamp(1.25 - d), hero * 0.45), pointer: this.look });
+    });
+    this.crew.update({ dt }, smooth(clamp(1.25 - Math.abs(p - WEEK) * 1.25)), id => p < 0.6 || Math.abs(stopIndex(id) - p) < 0.55, this.camera.position);
+    this.flash.intensity = this.flash.intensity < 0.05 ? 0 : damp(this.flash.intensity, 0, 6.5, dt);
+
+    if (dry) return;
+    if (!this.opt.low || this.frame % 2 === 0) this.renderer.shadowMap.needsUpdate = true;
+    this.renderer.render(this.scene, this.camera);
+    this.watch(raw);
+  }
+
+  private pose() {
+    const i = Math.min(Math.floor(this.at), STOPS.length - 2);
+    const a = STOPS[i],
+      b = STOPS[i + 1];
+    // dwell at each stop, travel in between
+    const e = smooth(clamp((this.at - i - 0.16) / 0.68));
+    const { w, h } = this.size;
+    // narrow windows step back so the subject fits; the opening always fills the width
+    const fit = (s: typeof a) => (s.whole ? clamp(1.62 / (w / h), 0.62, 2.3) : clamp(1.32 / (w / h), 1, 2.3));
+    const tall = lerp(fit(a), fit(b), e);
+    const mix = (k: 0 | 1 | 2, key: 'pos' | 'tgt') => lerp(a[key][k], b[key][k], e);
+    this.tgt.set(mix(0, 'tgt'), mix(1, 'tgt'), mix(2, 'tgt'));
+    const hop = Math.hypot(a.tgt[0] - b.tgt[0], a.tgt[2] - b.tgt[2]);
+    const lift = Math.sin(e * Math.PI) * Math.min(5, hop * 0.17);
+    const c = this.camera.position.set(mix(0, 'pos'), mix(1, 'pos') + lift, mix(2, 'pos') + lift * 0.5);
+    const far = c.distanceTo(this.tgt);
+    c.sub(this.tgt).multiplyScalar(tall).add(this.tgt);
+    const sway = far * 0.028;
+    c.x += this.look.x * sway;
+    c.y += this.look.y * sway * 0.6;
+    this.camera.lookAt(this.tgt);
+    const side = lerp(a.side * (a.shift ?? 0.2), b.side * (b.shift ?? 0.2), e);
+    const portrait = w / h < 0.95;
+    // phones: the card covers the lower half, so the subject moves up; the opening has its headline on top instead
+    const down = (s: typeof a) => (s.whole ? this.openingDrop() : portrait ? -0.21 : 0);
+    if (this.centred) this.camera.clearViewOffset();
+    else this.camera.setViewOffset(w, h, portrait ? 0 : -side * w, -lerp(down(a), down(b), e) * h, w, h);
+    const fog = this.scene.fog as THREE.Fog;
+    fog.near = far * tall + 34;
+    fog.far = far * tall + 100;
+    this.camera.updateProjectionMatrix();
+
+    const az = (lerp(a.sun ?? 55, b.sun ?? 55, e) * Math.PI) / 180;
+    const cover = lerp(a.cover ?? 7, b.cover ?? 7, e) * (tall > 1.2 ? 1.2 : 1) + Math.sin(e * Math.PI) * 3;
+    this.sun.target.position.copy(this.tgt);
+    this.sun.position.set(-Math.cos(az) * 46, 52, Math.sin(az) * 34).add(this.tgt);
+    const s = this.sun.shadow.camera;
+    if (Math.abs(s.right - cover) > 0.02) {
+      s.left = s.bottom = -cover;
+      s.right = s.top = cover;
+      s.updateProjectionMatrix();
+    }
+  }
+
+  /** How far the whole model has to move down so that its back wall starts below the headline. */
+  private openingDrop() {
+    if (this.centred) return 0;
+    const { h } = this.size;
+    this.camera.clearViewOffset();
+    this.camera.updateMatrixWorld();
+    let top = h;
+    for (const x of [-21, 21]) top = Math.min(top, ((1 - this.corner.set(x, 2.2, -13).project(this.camera).y) / 2) * h);
+    return clamp((this.opening + 22 - top) / h, 0, 0.5);
+  }
+
+  /** Too slow for a while: render fewer pixels. It only ever steps down, so the picture never flickers between sizes. */
+  private watch(raw: number) {
+    if (raw > 250) return;
+    this.times.push(raw);
+    if (this.times.length > 120) this.times.shift();
+    if (++this.seen < 50) return;
+    this.slow = raw > 21 ? this.slow + 1 : Math.max(0, this.slow - 0.5);
+    if (this.slow > 24 && this.dpr > 0.8) {
+      this.dpr = Math.max(0.8, this.dpr * 0.84);
+      this.slow = 0;
+      this.resize();
+    }
+  }
+}

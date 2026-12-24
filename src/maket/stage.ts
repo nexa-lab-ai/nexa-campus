@@ -36,6 +36,12 @@ export type StageOptions = {
 };
 
 const LENS = 30;
+/** Frames a second while the visitor moves around, and while they only look. Fast monitors do not get more: it would only heat the GPU. */
+const BUSY = 60;
+const CALM = 30;
+/** The model stops drawing after this many ms without input, or much sooner when another window is in use. */
+const REST = 45000;
+const REST_AWAY = 1200;
 /** Seconds each object stays in colour while nobody is pointing at the model. */
 const TURN = 2.6;
 /** Where a leader line touches each subject, in the subject's own space. People whose label is on their side are met themselves. */
@@ -88,6 +94,11 @@ export class Stage {
   /** lower edge of the opening headline, px from the top of the canvas: the model starts below it */
   private opening = 0;
   private dead = false;
+  private ready = false;
+  /** time of the last input, of the last screen refresh and of the next frame to draw */
+  private touched = 0;
+  private tick = 0;
+  private due = 0;
   /** still mode (tools/screens/stills.mjs): no text beside the subject, so nothing is pushed aside */
   private centred = false;
 
@@ -217,12 +228,14 @@ export class Stage {
     await this.renderer.compileAsync(this.scene, this.camera).catch(() => undefined);
     if (this.dead) return;
     this.step(performance.now());
+    this.ready = true;
     this.opt.onReady?.();
-    this.play();
+    this.wake();
   }
 
   // ---------- input ----------
   private onMove = (e: PointerEvent) => {
+    this.wake();
     this.pointer.set((e.clientX / this.size.w) * 2 - 1, 1 - (e.clientY / this.size.h) * 2);
     if (e.pointerType === 'mouse' && e.target === this.canvas) {
       this.pointed = this.time;
@@ -238,13 +251,15 @@ export class Stage {
     if (id === here) this.poke(id);
     else this.opt.onPick?.(id);
   };
-  private onVisible = () => (document.hidden ? this.pause() : this.play());
+  private onVisible = () => (document.hidden ? this.pause() : this.wake());
+  private onFocus = () => this.wake();
   private onLost = (e: Event) => e.preventDefault();
   private listen() {
     window.addEventListener('pointermove', this.onMove, { passive: true });
     this.canvas.addEventListener('click', this.onClick);
     this.canvas.addEventListener('webglcontextlost', this.onLost);
     document.addEventListener('visibilitychange', this.onVisible);
+    window.addEventListener('focus', this.onFocus);
   }
   private hit() {
     this.ray.setFromCamera(this.pointer, this.camera);
@@ -256,7 +271,10 @@ export class Stage {
   // ---------- public ----------
   /** Where the visitor is on the walk: 0 = first stop, 1 = second, fractions in between. */
   setProgress(p: number) {
-    this.goal = clamp(p, 0, STOPS.length - 1);
+    const goal = clamp(p, 0, STOPS.length - 1);
+    if (goal === this.goal) return;
+    this.goal = goal;
+    this.wake();
   }
   setOpening(px: number) {
     this.opening = px;
@@ -266,6 +284,7 @@ export class Stage {
     this.at = this.goal;
   }
   poke(id: string) {
+    this.wake();
     this.props.get(id)?.poke();
     this.crew.hop(id);
   }
@@ -277,13 +296,33 @@ export class Stage {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.seen = 0;
+    if (!this.ready) return;
+    // a new size clears the canvas: fill it at once, also while the model rests
+    this.pose();
+    this.renderer.render(this.scene, this.camera);
+    this.wake();
   }
-  play() {
+  /** Something happened: draw again, at full rate for a moment. */
+  private wake() {
+    if (!this.ready) return;
+    this.touched = performance.now();
+    this.play();
+  }
+  private play() {
     if (this.raf || this.dead || document.hidden) return;
-    this.last = performance.now();
+    this.last = this.tick = performance.now();
+    this.due = 0;
     const loop = (now: number) => {
+      const refresh = now - this.tick;
+      this.tick = now;
+      const idle = now - this.touched;
+      const flying = this.at !== this.goal;
+      if (!flying && idle > (document.hasFocus() ? REST : REST_AWAY)) return this.pause();
       this.raf = requestAnimationFrame(loop);
+      if (now < this.due - 1) return;
+      this.due = Math.max(now, this.due + 1000 / (flying || idle < 2500 ? BUSY : CALM));
       this.step(now);
+      this.watch(refresh);
     };
     this.raf = requestAnimationFrame(loop);
   }
@@ -318,6 +357,7 @@ export class Stage {
     this.pause();
     window.removeEventListener('pointermove', this.onMove);
     document.removeEventListener('visibilitychange', this.onVisible);
+    window.removeEventListener('focus', this.onFocus);
     this.scene.traverse(o => {
       const m = o as THREE.Mesh;
       m.geometry?.dispose();
@@ -361,10 +401,12 @@ export class Stage {
     this.flash.intensity = this.flash.intensity < 0.05 ? 0 : damp(this.flash.intensity, 0, 6.5, dt);
 
     if (dry) return;
-    if (!this.opt.low || this.frame % 2 === 0) this.renderer.shadowMap.needsUpdate = true;
+    // shadows cost as much as the picture: every second frame is enough unless the camera is on its way
+    if (this.frame % 2 === 0 || (!this.opt.low && this.at !== this.goal)) this.renderer.shadowMap.needsUpdate = true;
     this.renderer.render(this.scene, this.camera);
     this.point();
-    this.watch(raw);
+    this.times.push(raw);
+    if (this.times.length > 120) this.times.shift();
   }
 
   /** White model, coloured subject: only what the visitor is looking at shows its own colours. */
@@ -477,11 +519,9 @@ export class Stage {
     return clamp((this.opening + 22 - top) / h, -0.2, 0.6);
   }
 
-  /** Too slow for a while: render fewer pixels. It only ever steps down, so the picture never flickers between sizes. */
+  /** Screen refreshes come too slowly for a while: render fewer pixels. It only ever steps down, so the picture never flickers between sizes. */
   private watch(raw: number) {
     if (raw > 250) return;
-    this.times.push(raw);
-    if (this.times.length > 120) this.times.shift();
     if (++this.seen < 50) return;
     this.slow = raw > 19 ? this.slow + 1 : Math.max(0, this.slow - 0.5);
     if (this.slow > 24 && this.dpr > 0.8) {

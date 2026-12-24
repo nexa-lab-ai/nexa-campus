@@ -560,21 +560,39 @@ export default function Campus({
     codeOn.current = new Set();
     apply();
   }, [html, apply]);
-  // off screen (scrolled away) or in a background tab: no ticks, CSS animations paused
+  // off screen, in a background tab or behind another program: no ticks, CSS animations paused.
+  // The pointer over the map wakes it, also while another window has the focus.
   useEffect(() => {
     const el = rootRef.current;
     if (!el) return;
-    let seen = true;
-    const upd = () => setAsleep(!seen || document.hidden);
+    let seen = true,
+      over = false;
+    const upd = () => setAsleep(!seen || document.hidden || !(over || document.hasFocus()));
+    const enter = () => {
+      over = true;
+      upd();
+    };
+    const leave = () => {
+      over = false;
+      upd();
+    };
     const io = new IntersectionObserver(e => {
       seen = e[0].isIntersecting;
       upd();
     });
     io.observe(el);
     document.addEventListener('visibilitychange', upd);
+    window.addEventListener('focus', upd);
+    window.addEventListener('blur', upd);
+    el.addEventListener('pointerenter', enter);
+    el.addEventListener('pointerleave', leave);
     return () => {
       io.disconnect();
       document.removeEventListener('visibilitychange', upd);
+      window.removeEventListener('focus', upd);
+      window.removeEventListener('blur', upd);
+      el.removeEventListener('pointerenter', enter);
+      el.removeEventListener('pointerleave', leave);
     };
   }, []);
 

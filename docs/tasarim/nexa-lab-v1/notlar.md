@@ -1,6 +1,6 @@
 # NEXA LAB · Yerleşim önerisi 01
 
-Arka duvar boyunca altı özel oda ve kafe gün ışığı alır. Özel odalar haritada isim taşımaz. Mehmet ve Emirhan bursiyerdir. Atlas ve Nova kendi masalarındadır. Dört anonim ajan ayrı özel odalara yerleşir. Bu odalardaki ikinci masalar olası asistanlar için ayrılmıştır.
+Arka duvar boyunca altı özel oda ve kafe gün ışığı alır. Özel odalar haritada isim taşımaz. Altı anonim çalışan ayrı özel odalara yerleşir. Bu odalardaki ikinci masalar olası asistanlar için ayrılmıştır.
 
 İkinci sırada Görkem ve Yaver yan kapılarla birbirine açılır. Altın şerit bu geçişi gösterir. Yaver’den uzmanların standup alanına ve ortak çalışma odasına kısa bir yürüyüş vardır. Fellowship odasında altı boş masa bulunur. Mevcut araştırma ve içerik ajanlarının çalışma alanları laboratuvar ve stüdyodadır.
 

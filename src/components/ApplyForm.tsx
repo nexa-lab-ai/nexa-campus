@@ -211,7 +211,7 @@ export default function ApplyForm({
             required
             maxLength={24}
             autoComplete="tel"
-            pattern="[0-9+()\s\-]{10,24}"
+            pattern="[0-9+\(\)\s\-]{10,24}"
             placeholder="05xx xxx xx xx"
           />
         </label>

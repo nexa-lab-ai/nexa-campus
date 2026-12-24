@@ -10,7 +10,7 @@
   width: 100%;
   overflow: hidden;
   touch-action: none;
-  background: radial-gradient(1400px 900px at 50% 40%, #121838 0%, #070a16 72%);
+  background: radial-gradient(1400px 900px at 50% 40%, #17614f 0%, #0f4a3b 72%);
 }
 .campus-full .campus-view {
   cursor: grab;
@@ -47,13 +47,24 @@
 .campus-night,
 .campus-tint {
   position: absolute;
-  inset: 0;
+  inset: -4000px; /* past the edges of the stage, so the tint never ends inside the view */
   z-index: 3000;
   pointer-events: none;
   transition: opacity 20s linear;
 }
 .campus-night {
-  background: rgba(6, 8, 30, 0.3);
+  /* multiplied, so lit screens and room colours stay clean instead of turning grey */
+  background: #8a98cc;
+  mix-blend-mode: multiply;
+  opacity: var(--dark);
+}
+/* the stage is its own layer: without ground of its own the multiplied night would show as a flat colour around it */
+.campus-stage::before {
+  content: '';
+  position: absolute;
+  inset: -4000px;
+  z-index: -1;
+  background: #17614f;
   opacity: var(--dark);
 }
 .campus-tint {
@@ -709,10 +720,9 @@
   align-items: center;
   gap: 6px;
   padding: 6px 6px 6px 14px;
-  border-radius: 999px;
-  background: rgba(10, 13, 30, 0.88);
+  border-radius: 3px;
+  background: var(--paper);
   border: 1px solid var(--line);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
   transition: opacity 0.6s;
   white-space: nowrap;
 }
@@ -724,17 +734,16 @@
 .campus-photo-bar button {
   height: 34px;
   padding: 0 13px;
-  border-radius: 999px;
+  border-radius: 3px;
   border: 1px solid var(--line);
-  background: #151b3a;
+  background: #ffffff;
   color: var(--ink);
   font: 600 12px var(--sans);
   cursor: pointer;
 }
 .campus-photo-bar button[aria-pressed='true'] {
-  background: var(--teal);
-  border-color: var(--teal);
-  color: #04141a;
+  background: var(--ink);
+  color: var(--paper);
 }
 .campus-photo-bar button:disabled {
   opacity: 0.55;
@@ -747,7 +756,7 @@
   cursor: none;
 }
 .campus:fullscreen {
-  background: #070a16;
+  background: #0f4a3b;
 }
 
 /* keyboard: focusable map, key hints while it (or a character) has keyboard focus */
@@ -763,10 +772,10 @@
   z-index: 21;
   margin: 0;
   padding: 7px 12px;
-  border-radius: 12px;
-  background: rgba(10, 13, 30, 0.94);
+  border-radius: 0;
+  background: rgba(13, 40, 31, 0.94);
   border: 1px solid var(--line);
-  color: #c7cbe0;
+  color: #d3e6d6;
   font: 500 11px var(--sans);
   white-space: nowrap;
   pointer-events: none;
@@ -778,8 +787,8 @@
   margin: 0 3px 0 8px;
   padding: 1px 5px;
   border-radius: 5px;
-  border: 1px solid #39448a;
-  background: #151b3a;
+  border: 1px solid #4d8a73;
+  background: #1d4a3b;
   color: var(--ink);
   font: 600 10px var(--mono);
 }
@@ -816,7 +825,7 @@
 .sprite:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 4px;
-  border-radius: 8px;
+  border-radius: 0;
 }
 .sprite-body {
   position: absolute;
@@ -836,8 +845,8 @@
   align-items: center;
   gap: 4px;
   padding: 2px 7px;
-  border-radius: 999px;
-  background: rgba(10, 13, 30, 0.92);
+  border-radius: 3px;
+  background: rgba(13, 40, 31, 0.92);
   border: 1px solid;
   font: 700 10px var(--sans);
 }
@@ -980,7 +989,7 @@
   place-items: center;
   width: 24px;
   height: 22px;
-  border-radius: 11px 11px 11px 3px;
+  border-radius: 3px;
   background: #f4f6ff;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
   font-size: 13px;
@@ -1081,7 +1090,25 @@
   animation: routeNow 1.4s ease-in-out infinite;
 }
 
-/* overlays */
+/* overlays: sheets of the same paper as the labels in the model */
+.campus-banner,
+.campus-status,
+.campus-tools,
+.campus-zones,
+.campus-feed,
+.campus-mini,
+.campus-detail,
+.campus-photo-bar,
+.route-hud {
+  --ink: #12291f;
+  --muted: #4b6156;
+  --line: #12291f;
+  color: var(--ink);
+}
+.campus-feed b,
+.campus-banner b {
+  color: var(--ink) !important; /* people's colours are too light for paper */
+}
 .campus-banner {
   position: absolute;
   top: 14px;
@@ -1092,12 +1119,11 @@
   align-items: center;
   gap: 10px;
   padding: 9px 16px;
-  border-radius: 999px;
-  background: rgba(10, 13, 30, 0.94);
+  border-radius: 3px;
+  background: var(--paper);
   border: 1px solid;
   font-size: 13px;
   white-space: nowrap;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
 }
 .campus-banner i {
   width: 8px;
@@ -1106,7 +1132,7 @@
   animation: yhqPulse 2.4s infinite;
 }
 .campus-banner span {
-  color: #c7cbe0;
+  color: var(--ink);
 }
 .campus-status {
   position: absolute;
@@ -1124,15 +1150,15 @@
   align-items: center;
   gap: 6px;
   padding: 5px 11px;
-  border-radius: 999px;
-  background: rgba(10, 13, 30, 0.82);
+  border-radius: 3px;
+  background: var(--paper);
   border: 1px solid var(--line);
   font: 600 11px var(--mono);
-  color: #d6daf0;
+  color: var(--ink);
 }
 .campus-status i {
   font-style: normal;
-  color: var(--gold);
+  color: #9a6b00;
 }
 .campus-status small {
   color: var(--muted);
@@ -1143,10 +1169,10 @@
   display: inline-flex;
   align-items: center;
   padding: 5px 11px;
-  border-radius: 999px;
-  background: rgba(10, 13, 30, 0.88);
+  border-radius: 3px;
+  background: var(--paper);
   border: 1px solid var(--c);
-  color: var(--c);
+  color: var(--ink);
   font: 700 11px var(--mono);
   cursor: pointer;
   animation: yhqRing 3s ease-in-out infinite;
@@ -1177,15 +1203,15 @@
 .campus-tools button {
   width: 42px;
   height: 42px;
-  border-radius: 12px;
+  border-radius: 0;
   border: 1px solid var(--line);
-  background: rgba(10, 13, 30, 0.9);
+  background: var(--paper);
   color: var(--ink);
   font: 700 16px var(--sans);
   cursor: pointer;
 }
 .campus-tools button.on {
-  background: #262d5c;
+  background: var(--gold);
 }
 .campus-zones {
   position: absolute;
@@ -1195,9 +1221,9 @@
   width: 190px;
   max-height: calc(100% - 200px);
   overflow-y: auto;
-  background: rgba(10, 13, 30, 0.9);
+  background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 0;
   padding: 8px;
   display: flex;
   flex-direction: column;
@@ -1208,15 +1234,15 @@
   gap: 8px;
   border: 0;
   background: none;
-  color: #d6daf0;
+  color: var(--ink);
   font: 500 12px var(--sans);
   padding: 4px 6px;
-  border-radius: 8px;
+  border-radius: 0;
   cursor: pointer;
   text-align: left;
 }
 .campus-zones button:hover {
-  background: #1a2148;
+  background: #e4e9dd;
 }
 .campus-zones i {
   width: 8px;
@@ -1244,16 +1270,16 @@
   z-index: 20;
   width: 330px;
   max-width: calc(100% - 290px);
-  background: rgba(10, 13, 30, 0.9);
+  background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 0;
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
   gap: 5px;
   font-size: 12px;
   line-height: 1.35;
-  color: #c7cbe0;
+  color: var(--ink);
 }
 .campus-feed .eyebrow {
   padding: 0 0 2px;
@@ -1267,9 +1293,9 @@
   right: 14px;
   bottom: 14px;
   z-index: 20;
-  background: rgba(10, 13, 30, 0.92);
+  background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 0;
   padding: 8px;
 }
 .campus-mini svg {
@@ -1285,14 +1311,13 @@
   max-width: calc(100% - 96px);
   max-height: calc(100% - 190px);
   overflow-y: auto;
-  background: rgba(12, 16, 36, 0.97);
+  background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 0;
   padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
 }
 .campus-detail header {
   display: flex;
@@ -1306,6 +1331,7 @@
 .campus-detail h3 {
   margin: 0;
   font: 700 18px var(--display);
+  color: var(--ink) !important; /* the person's colour is on the swatch beside it */
 }
 .campus-detail header p {
   margin: 2px 0 0;
@@ -1315,7 +1341,7 @@
 .campus-detail header button {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: 0;
   border: 1px solid var(--line);
   background: none;
   color: var(--ink);
@@ -1325,7 +1351,7 @@
 .campus-detail .avatar {
   width: 44px;
   height: 44px;
-  border-radius: 14px;
+  border-radius: 0;
   display: grid;
   place-items: center;
   font: 700 19px var(--display);
@@ -1336,18 +1362,19 @@
   align-self: flex-start;
   font: 700 10px var(--mono);
   letter-spacing: 0.08em;
+  color: var(--ink) !important;
   border: 1px solid;
-  border-radius: 999px;
+  border-radius: 3px;
   padding: 4px 9px;
 }
 .campus-detail .now .live-meta {
   display: block;
   margin-top: 4px;
-  color: #3ddc97;
+  color: #0b6b44;
 }
 .campus-detail .now {
-  background: #151b36;
-  border-radius: 12px;
+  background: #eceee3;
+  border-radius: 0;
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
@@ -1363,7 +1390,7 @@
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
-  color: #d4d8ef;
+  color: var(--ink);
 }
 .campus-detail .chips {
   display: flex;
@@ -1383,9 +1410,9 @@
   align-items: center;
   gap: 6px;
   border: 1px solid var(--line);
-  background: #0c1126;
+  background: #ffffff;
   color: var(--ink);
-  border-radius: 999px;
+  border-radius: 3px;
   padding: 6px 10px;
   font: 600 12px var(--sans);
   cursor: pointer;
@@ -1402,23 +1429,22 @@
 .campus-detail .row button {
   flex: 1;
   height: 40px;
-  border-radius: 12px;
+  border-radius: 0;
   border: 1px solid var(--line);
-  background: #1a2045;
+  background: #e4e9dd;
   color: var(--ink);
   font: 600 13px var(--sans);
   cursor: pointer;
 }
 .campus-detail .row button.primary {
-  background: var(--teal);
-  color: #04141a;
-  border-color: var(--teal);
+  background: var(--ink);
+  color: var(--paper);
 }
 .campus-scroll::-webkit-scrollbar {
   width: 6px;
 }
 .campus-scroll::-webkit-scrollbar-thumb {
-  background: #2a3260;
+  background: #2b5e4c;
   border-radius: 3px;
 }
 
@@ -1466,7 +1492,7 @@
     flex-wrap: wrap;
     gap: 4px 8px;
     padding: 7px 12px;
-    border-radius: 14px;
+    border-radius: 0;
     font-size: 12px;
   }
   .campus-mini {

@@ -120,8 +120,7 @@ main:focus {
   gap: 10px 14px;
 }
 .mono {
-  font-family: var(--mono);
-  font-size: 0.86em;
+  font-size: 0.93em;
 }
 .muted {
   color: var(--ink-soft);
@@ -130,6 +129,10 @@ main:focus {
   max-width: 60ch;
   font-size: 19px;
   color: var(--mat-soft);
+}
+
+.kicker {
+  font-weight: 700;
 }
 
 /* headline cut to measure (components/Kesim.tsx sets the letter width of every line) */
@@ -276,7 +279,10 @@ main:focus {
   align-items: center;
   min-height: calc(100vh - var(--nav));
   min-height: calc(100svh - var(--nav));
-  padding: 48px max(28px, (100vw - 1320px) / 2);
+  --card: clamp(410px, 25vw, 520px);
+  --edge-l: max(28px, (100vw - 1320px) / 2);
+  --edge: max(176px, (100vw - 1320px) / 2);
+  padding: 48px var(--edge-l);
   pointer-events: none;
 }
 .stop > * {
@@ -284,42 +290,55 @@ main:focus {
 }
 .text-right {
   justify-content: flex-end;
-  padding-right: max(176px, (100vw - 1320px) / 2);
+  padding-right: var(--edge);
 }
+/* a label of the drawing: outlined, no shadow, tied to its object by a leader line */
 .sheet {
   position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  width: min(410px, 100%);
-  padding: 24px 28px 28px;
+  width: min(var(--card), 100%);
+  padding: 22px 28px 28px;
   background: var(--paper);
   color: var(--ink);
-  box-shadow: var(--shadow);
+  border: 2px solid var(--ink);
 }
-.wide .sheet {
-  width: min(500px, 100%);
+.stop.wide {
+  --card: clamp(500px, 31vw, 620px);
 }
-/* crop marks just outside two corners: where the sheet was cut */
-.sheet::before,
-.sheet::after {
-  content: '';
+@media (min-width: 1700px) {
+  .sheet {
+    font-size: 19px;
+  }
+}
+.shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 2px solid var(--ink);
+}
+.leader {
   position: absolute;
-  width: 18px;
-  height: 18px;
+  left: 0;
+  top: -1px;
+  height: 2px;
+  background: var(--ink);
+  transform-origin: 0 50%;
+  opacity: 0;
   pointer-events: none;
 }
-.sheet::before {
-  left: -9px;
-  top: -9px;
-  border-top: 2px solid var(--yellow);
-  border-left: 2px solid var(--yellow);
-}
-.sheet::after {
-  right: -9px;
-  bottom: -9px;
-  border-bottom: 2px solid var(--yellow);
-  border-right: 2px solid var(--yellow);
+.leader::after {
+  content: '';
+  position: absolute;
+  right: -8px;
+  top: -7px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--c);
 }
 .sheet-top {
   display: flex;
@@ -572,13 +591,23 @@ main:focus {
   object-fit: cover;
 }
 
+.still .hero {
+  flex-direction: column;
+  gap: 28px;
+}
+.still .hero .stop-still {
+  flex: none;
+  max-width: none;
+  aspect-ratio: 2 / 1;
+}
+
 /* ---------- inner pages ---------- */
 .apply,
 .page-head {
   padding-top: 72px;
 }
 .apply {
-  max-width: 860px;
+  max-width: 960px;
   padding-bottom: 110px;
 }
 .apply-head {
@@ -589,6 +618,26 @@ main:focus {
 }
 .apply-head .kesim {
   width: min(560px, 100%);
+}
+.with-photo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  align-content: center;
+  align-items: center;
+  gap: 20px 48px;
+}
+.with-photo img {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+}
+.apply-head h1:not(.kesim) {
+  max-width: 14ch;
+  font: 800 clamp(40px, 7vw, 76px) / 1.03 var(--display);
+  font-variation-settings: 'wdth' 88;
+  letter-spacing: -0.012em;
 }
 .notfound {
   display: flex;
@@ -616,6 +665,10 @@ main:focus {
   display: flex;
   flex-direction: column;
   gap: 18px;
+}
+.apply-form > .form-sub:first-child {
+  padding-top: 0;
+  border: 0;
 }
 .apply-form .program-info {
   padding: 0;
@@ -1211,8 +1264,10 @@ main:focus {
   .ruler {
     display: none;
   }
-  .text-right {
-    padding-right: 28px;
+  .stop,
+  .stop.wide {
+    --edge: 28px;
+    --card: 400px;
   }
 }
 @media (max-width: 860px) {
@@ -1229,11 +1284,13 @@ main:focus {
     padding: 47vh 16px 44px;
     padding-top: 47svh;
   }
-  .sheet,
-  .wide .sheet {
-    width: min(560px, 100%);
-    padding: 18px 20px 22px;
-    gap: 13px;
+  .stop,
+  .stop.wide {
+    --card: 560px;
+  }
+  .sheet {
+    padding: 16px 20px 22px;
+    gap: 12px;
   }
   .hero {
     justify-content: flex-start;
@@ -1263,7 +1320,10 @@ main:focus {
     max-width: 560px;
   }
   .still .hero {
-    gap: 28px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 22px;
+    padding-top: 22px;
   }
   .footer-grid,
   .arsiv-grid,
@@ -1291,6 +1351,14 @@ main:focus {
   }
 }
 @media (max-width: 640px) {
+  .with-photo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .with-photo img {
+    grid-column: 1;
+    grid-row: auto;
+    aspect-ratio: 3 / 2;
+  }
   .wrap {
     width: calc(100% - 32px);
   }
@@ -1490,7 +1558,7 @@ main:focus {
   min-width: min(340px, 80%);
   padding: 14px 18px;
   transform: translateX(-50%);
-  background: #0e1430;
+  background: var(--paper);
   border: 2px solid var(--c);
   text-align: center;
 }
@@ -1606,7 +1674,8 @@ main:focus {
     border-bottom: 1px dashed var(--ink-soft);
   }
   .campus-frame {
-    height: 72vh;
+    height: 58vh;
+    min-height: 420px;
     border-width: 6px;
   }
   .wrap-wide {

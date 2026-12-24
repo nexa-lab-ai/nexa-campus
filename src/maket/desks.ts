@@ -13,7 +13,6 @@ import {
   cyl,
   damp,
   extrude,
-  figure,
   figureOutline,
   lerp,
   mat,
@@ -24,7 +23,8 @@ import {
   seeded,
   smooth,
   type Hair,
-  type Pose
+  type Pose,
+  standee
 } from './kit';
 import { N_MARK } from './plan';
 
@@ -34,7 +34,7 @@ const TAU = Math.PI * 2;
 export function miniCampus(): Prop {
   const g = new THREE.Group();
   const turn = new THREE.Group();
-  g.add(mesh(cyl(0.95, 1, 0.1, 56), mat('#1b1c1f', { r: 0.4 }), 0, 0.05, 0));
+  g.add(mesh(cyl(0.86, 0.9, 0.1, 64), mat('#1b1c1f', { r: 0.4 }), 0, 0.05, 0));
   turn.add(mesh(box(1.5, 0.05, 0.98), mat(PAPER, { r: 0.9 }), 0, 0.125, 0));
   const rooms: THREE.Group[] = [];
   const paper = mat(PAPER, { r: 0.9 }),
@@ -44,7 +44,11 @@ export function miniCampus(): Prop {
     const b = new Batch();
     const h = 0.13,
       t = 0.022;
-    for (const [bx, bz, bw, bd] of [[0, -d / 2, w, t], [-w / 2, 0, t, d], [w / 2, 0, t, d]]) {
+    for (const [bx, bz, bw, bd] of [
+      [0, -d / 2, w, t],
+      [-w / 2, 0, t, d],
+      [w / 2, 0, t, d]
+    ]) {
       b.add(paper, boxAt(bx, 0, bz, bw, h, bd));
       b.add(ink, boxAt(bx, h, bz, bw + 0.001, 0.008, bd + 0.001));
     }
@@ -55,11 +59,18 @@ export function miniCampus(): Prop {
     rooms.push(r);
     turn.add(r);
   };
-  ['#a273ff', '#8fc3e6', '#ff7a1a', '#d5562a', '#d9b26a'].forEach((c, i) => room(-0.6 + i * 0.24, -0.33, 0.22, 0.26, c));
+  ['#a273ff', '#8fc3e6', '#ff7a1a', '#d5562a', '#d9b26a'].forEach((c, i) =>
+    room(-0.6 + i * 0.24, -0.33, 0.22, 0.26, c)
+  );
   room(0.62, -0.24, 0.22, 0.44, YELLOW);
-  ['#ffd21f', '#b57edc', '#9d8cff', '#4fa8ff', '#ff8a5b', '#4cbcff', '#5be3a0'].forEach((c, i) => room(-0.62 + i * 0.165, 0.02, 0.15, 0.2, c));
+  ['#ffd21f', '#b57edc', '#9d8cff', '#4fa8ff', '#ff8a5b', '#4cbcff', '#5be3a0'].forEach((c, i) =>
+    room(-0.62 + i * 0.165, 0.02, 0.15, 0.2, c)
+  );
   room(0.6, 0.2, 0.24, 0.24, '#e8412a');
-  const n = extrude(N_MARK.map(p => polygon(p.map(([x, y]) => [(x - 50) * 0.0034, (100 - y) * 0.0034] as [number, number]))), 0.05);
+  const n = extrude(
+    N_MARK.map(p => polygon(p.map(([x, y]) => [(x - 50) * 0.0034, (100 - y) * 0.0034] as [number, number]))),
+    0.05
+  );
   turn.add(mesh(n, mat(YELLOW, { r: 0.4 }), 0.12, 0.15, 0.32));
   turn.position.y = 0.02;
   g.add(turn);
@@ -84,7 +95,15 @@ export function miniCampus(): Prop {
 export function tree(color: string): Prop {
   const g = new THREE.Group();
   g.add(mesh(rbox(1.5, 0.1, 0.62, 0.04), mat('#3a2352', { r: 0.5 }), 0, 0.05, 0));
-  const at: [number, number][] = [[0, 1.62], [-0.46, 1.14], [0.46, 1.14], [-0.7, 0.64], [-0.24, 0.64], [0.24, 0.64], [0.7, 0.64]];
+  const at: [number, number][] = [
+    [0, 1.62],
+    [-0.46, 1.14],
+    [0.46, 1.14],
+    [-0.7, 0.64],
+    [-0.24, 0.64],
+    [0.24, 0.64],
+    [0.7, 0.64]
+  ];
   const rod = mat('#e9dcf6', { r: 0.4 });
   const link = (a: [number, number], b: [number, number]) => {
     const dx = b[0] - a[0],
@@ -153,7 +172,12 @@ export function antenna(color: string): Prop {
   // aircraft
   const plane = new THREE.Group();
   const w = mat('#ffffff', { r: 0.4 });
-  plane.add(mesh(cyl(0.028, 0.02, 0.32, 10).rotateX(Math.PI / 2), w), mesh(box(0.46, 0.012, 0.075), w, 0, 0.012, 0.02), mesh(box(0.16, 0.01, 0.045), w, 0, 0.01, -0.14), mesh(box(0.01, 0.08, 0.05), mat(color), 0, 0.045, -0.14));
+  plane.add(
+    mesh(cyl(0.028, 0.02, 0.32, 10).rotateX(Math.PI / 2), w),
+    mesh(box(0.46, 0.012, 0.075), w, 0, 0.012, 0.02),
+    mesh(box(0.16, 0.01, 0.045), w, 0, 0.01, -0.14),
+    mesh(box(0.01, 0.08, 0.05), mat(color), 0, 0.045, -0.14)
+  );
   g.add(plane);
   const rings = [0, 1, 2].map(() => {
     const m = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false });
@@ -193,8 +217,16 @@ export function antenna(color: string): Prop {
 export function shelfScan(color: string): Prop {
   const g = new THREE.Group();
   const frame = mat('#1f3148', { r: 0.5 });
-  g.add(mesh(rbox(1.75, 0.08, 0.5, 0.03), frame, 0, 0.04, -0.1), mesh(box(1.7, 0.05, 0.42), frame, 0, 0.74, -0.1), mesh(box(1.7, 0.05, 0.42), frame, 0, 1.4, -0.1));
-  g.add(mesh(box(0.05, 1.4, 0.42), frame, -0.85, 0.7, -0.1), mesh(box(0.05, 1.4, 0.42), frame, 0.85, 0.7, -0.1), mesh(box(1.7, 1.36, 0.02), mat('#dbe9fa', { r: 0.8 }), 0, 0.72, -0.3));
+  g.add(
+    mesh(rbox(1.75, 0.08, 0.5, 0.03), frame, 0, 0.04, -0.1),
+    mesh(box(1.7, 0.05, 0.42), frame, 0, 0.74, -0.1),
+    mesh(box(1.7, 0.05, 0.42), frame, 0, 1.4, -0.1)
+  );
+  g.add(
+    mesh(box(0.05, 1.4, 0.42), frame, -0.85, 0.7, -0.1),
+    mesh(box(0.05, 1.4, 0.42), frame, 0.85, 0.7, -0.1),
+    mesh(box(1.7, 1.36, 0.02), mat('#dbe9fa', { r: 0.8 }), 0, 0.72, -0.3)
+  );
   const items: { x: number; y: number; w: number; h: number; o: THREE.Object3D }[] = [];
   const cols = ['#ff5a4e', '#ffd21f', '#3fbf7f', '#ff8a3d', '#ffffff', '#e25aa8', '#39b8d8', '#ffe08a'];
   for (let r = 0; r < 2; r++)
@@ -205,9 +237,22 @@ export function shelfScan(color: string): Prop {
         h = kind === 2 ? 0.3 : 0.42;
       const m = mat(cols[r * 4 + i], { r: 0.45 });
       const o = new THREE.Group();
-      if (kind === 0) o.add(mesh(rbox(0.25, h, 0.2, 0.02), m, 0, h / 2, 0), mesh(box(0.18, 0.12, 0.01), mat('#ffffff'), 0, h * 0.55, 0.102, false));
-      else if (kind === 1) o.add(mesh(cyl(0.1, 0.1, 0.28, 20), m, 0, 0.14, 0), mesh(cyl(0.035, 0.09, 0.09, 16), m, 0, 0.32, 0), mesh(cyl(0.04, 0.04, 0.05, 14), mat('#ffffff'), 0, 0.39, 0));
-      else o.add(mesh(cyl(0.12, 0.12, h, 24), m, 0, h / 2, 0), mesh(cyl(0.122, 0.122, 0.09, 24), mat('#ffffff'), 0, h / 2, 0));
+      if (kind === 0)
+        o.add(
+          mesh(rbox(0.25, h, 0.2, 0.02), m, 0, h / 2, 0),
+          mesh(box(0.18, 0.12, 0.01), mat('#ffffff'), 0, h * 0.55, 0.102, false)
+        );
+      else if (kind === 1)
+        o.add(
+          mesh(cyl(0.1, 0.1, 0.28, 20), m, 0, 0.14, 0),
+          mesh(cyl(0.035, 0.09, 0.09, 16), m, 0, 0.32, 0),
+          mesh(cyl(0.04, 0.04, 0.05, 14), mat('#ffffff'), 0, 0.39, 0)
+        );
+      else
+        o.add(
+          mesh(cyl(0.12, 0.12, h, 24), m, 0, h / 2, 0),
+          mesh(cyl(0.122, 0.122, 0.09, 24), mat('#ffffff'), 0, h / 2, 0)
+        );
       o.position.set(x, y, -0.05);
       g.add(o);
       items.push({ x, y: y + h / 2, w: 0.32, h: h + 0.08, o });
@@ -219,7 +264,10 @@ export function shelfScan(color: string): Prop {
       l = 0.09;
     for (const sx of [-1, 1])
       for (const sy of [-1, 1])
-        b.add(mesh(box(l, s, s), lines, (sx * (it.w - l)) / 2, (sy * it.h) / 2, 0, false), mesh(box(s, l, s), lines, (sx * it.w) / 2, (sy * (it.h - l)) / 2, 0, false));
+        b.add(
+          mesh(box(l, s, s), lines, (sx * (it.w - l)) / 2, (sy * it.h) / 2, 0, false),
+          mesh(box(s, l, s), lines, (sx * it.w) / 2, (sy * (it.h - l)) / 2, 0, false)
+        );
     b.position.set(it.x, it.y, 0.13);
     g.add(b);
     return b;
@@ -227,12 +275,24 @@ export function shelfScan(color: string): Prop {
   // the camera rides a rail above the desk
   const rail = mesh(cyl(0.022, 0.022, 1.9, 10).rotateZ(Math.PI / 2), mat('#c6ccd0', { r: 0.3, m: 0.8 }), 0, 1.62, 0.62);
   g.add(rail);
-  for (const x of [-0.92, 0.92]) g.add(mesh(cyl(0.022, 0.022, 1.62, 10), mat('#c6ccd0', { r: 0.3, m: 0.8 }), x, 0.81, 0.62));
+  for (const x of [-0.92, 0.92])
+    g.add(mesh(cyl(0.022, 0.022, 1.62, 10), mat('#c6ccd0', { r: 0.3, m: 0.8 }), x, 0.81, 0.62));
   const cam = new THREE.Group();
-  cam.add(mesh(rbox(0.26, 0.17, 0.34, 0.04), mat(color, { r: 0.35 })), mesh(cyl(0.065, 0.075, 0.12, 20).rotateX(Math.PI / 2), mat('#12161c', { r: 0.2 }), 0, -0.01, -0.21), mesh(ball(0.016, 8), mat('#ff3b30', { e: 1.6 }), 0.08, 0.05, 0.175, false));
+  cam.add(
+    mesh(rbox(0.26, 0.17, 0.34, 0.04), mat(color, { r: 0.35 })),
+    mesh(cyl(0.065, 0.075, 0.12, 20).rotateX(Math.PI / 2), mat('#12161c', { r: 0.2 }), 0, -0.01, -0.21),
+    mesh(ball(0.016, 8), mat('#ff3b30', { e: 1.6 }), 0.08, 0.05, 0.175, false)
+  );
   cam.position.set(0, 1.53, 0.62);
   g.add(cam);
-  const beam = mesh(new THREE.PlaneGeometry(0.012, 1.34), new THREE.MeshBasicMaterial({ color: '#ff4a3a', transparent: true, opacity: 0.85 }), 0, 0.74, 0.145, false);
+  const beam = mesh(
+    new THREE.PlaneGeometry(0.012, 1.34),
+    new THREE.MeshBasicMaterial({ color: '#ff4a3a', transparent: true, opacity: 0.85 }),
+    0,
+    0.74,
+    0.145,
+    false
+  );
   beam.receiveShadow = false;
   g.add(beam);
   let boost = 0,
@@ -300,23 +360,64 @@ export function circuit(color: string): Prop {
   });
   const pcb = new THREE.Group();
   const side = mat('#8f3514', { r: 0.6 });
-  pcb.add(mesh(box(1.9, 1.32, 0.05), [side, side, side, side, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.42 }), side] as unknown as THREE.Material));
+  pcb.add(
+    mesh(box(1.9, 1.32, 0.05), [
+      side,
+      side,
+      side,
+      side,
+      new THREE.MeshStandardMaterial({ map: tex, roughness: 0.42 }),
+      side
+    ] as unknown as THREE.Material)
+  );
   const chip = mat('#17191c', { r: 0.45 }),
     pin = mat('#d6dadd', { r: 0.3, m: 0.85 });
   const ic = (x: number, y: number, w: number, h: number, pins: number) => {
-    pcb.add(mesh(rbox(w, h, 0.09, 0.015, 2), chip, x, y, 0.075), mesh(cyl(0.02, 0.02, 0.005, 12).rotateX(Math.PI / 2), mat('#4a4f55'), x - w / 2 + 0.06, y + h / 2 - 0.06, 0.122, false));
+    pcb.add(
+      mesh(rbox(w, h, 0.09, 0.015, 2), chip, x, y, 0.075),
+      mesh(
+        cyl(0.02, 0.02, 0.005, 12).rotateX(Math.PI / 2),
+        mat('#4a4f55'),
+        x - w / 2 + 0.06,
+        y + h / 2 - 0.06,
+        0.122,
+        false
+      )
+    );
     for (let i = 0; i < pins; i++)
-      for (const s of [-1, 1]) pcb.add(mesh(box(0.028, 0.06, 0.03), pin, x - w / 2 + ((i + 0.5) * w) / pins, y + s * (h / 2 + 0.025), 0.045, false));
+      for (const s of [-1, 1])
+        pcb.add(
+          mesh(box(0.028, 0.06, 0.03), pin, x - w / 2 + ((i + 0.5) * w) / pins, y + s * (h / 2 + 0.025), 0.045, false)
+        );
   };
   ic(0.02, 0.05, 0.52, 0.52, 8);
   ic(-0.62, -0.3, 0.34, 0.2, 5);
   ic(0.62, 0.36, 0.3, 0.18, 4);
-  for (const [x, y, r, h, col] of [[-0.68, 0.36, 0.11, 0.26, '#26364f'], [-0.42, 0.42, 0.075, 0.2, '#26364f'], [0.66, -0.12, 0.09, 0.22, '#d9dde0']] as const)
+  for (const [x, y, r, h, col] of [
+    [-0.68, 0.36, 0.11, 0.26, '#26364f'],
+    [-0.42, 0.42, 0.075, 0.2, '#26364f'],
+    [0.66, -0.12, 0.09, 0.22, '#d9dde0']
+  ] as const)
     pcb.add(mesh(cyl(r, r, h, 24).rotateX(Math.PI / 2), mat(col, { r: 0.35 }), x, y, 0.025 + h / 2));
   for (let i = 0; i < 3; i++) {
     const y = -0.16 + i * -0.11;
     pcb.add(mesh(cyl(0.032, 0.032, 0.17, 12).rotateZ(Math.PI / 2), mat('#e7cfa4'), 0.42, y, 0.06));
-    [[-0.05, '#7a3b12'], [0, '#e8412a'], [0.05, '#ffd21f']].forEach(([dx, col]) => pcb.add(mesh(cyl(0.0335, 0.0335, 0.018, 12).rotateZ(Math.PI / 2), mat(col as string), 0.42 + (dx as number), y, 0.06, false)));
+    [
+      [-0.05, '#7a3b12'],
+      [0, '#e8412a'],
+      [0.05, '#ffd21f']
+    ].forEach(([dx, col]) =>
+      pcb.add(
+        mesh(
+          cyl(0.0335, 0.0335, 0.018, 12).rotateZ(Math.PI / 2),
+          mat(col as string),
+          0.42 + (dx as number),
+          y,
+          0.06,
+          false
+        )
+      )
+    );
   }
   pcb.add(mesh(rbox(0.3, 0.24, 0.12, 0.02), pin, -0.86, 0.02, 0.08));
   const leds = Array.from({ length: 8 }, (_, i) => {
@@ -328,7 +429,11 @@ export function circuit(color: string): Prop {
   pcb.rotation.x = -0.24;
   g.add(pcb);
   const wood = mat('#2b2f36', { r: 0.6 });
-  g.add(mesh(rbox(1.3, 0.09, 0.62, 0.03), wood, 0, 0.045, 0), mesh(box(0.07, 0.5, 0.07), wood, -0.4, 0.28, -0.02), mesh(box(0.07, 0.5, 0.07), wood, 0.4, 0.28, -0.02));
+  g.add(
+    mesh(rbox(1.3, 0.09, 0.62, 0.03), wood, 0, 0.045, 0),
+    mesh(box(0.07, 0.5, 0.07), wood, -0.4, 0.28, -0.02),
+    mesh(box(0.07, 0.5, 0.07), wood, 0.4, 0.28, -0.02)
+  );
   g.userData.color = color;
   let chase = 0;
   return {
@@ -338,7 +443,13 @@ export function circuit(color: string): Prop {
       chase = Math.max(0, chase - dt);
       pcb.rotation.y = damp(pcb.rotation.y, on * pointer.x * 0.4, 5, dt);
       leds.forEach((m, i) => {
-        const run = chase ? Math.max(0, 1 - Math.abs(((t * 14) % 14) - (i < 8 ? i : 0)) * 0.6, 1 - Math.abs(14 - ((t * 14) % 14) - i) * 0.6) : 0;
+        const run = chase
+          ? Math.max(
+              0,
+              1 - Math.abs(((t * 14) % 14) - (i < 8 ? i : 0)) * 0.6,
+              1 - Math.abs(14 - ((t * 14) % 14) - i) * 0.6
+            )
+          : 0;
         const idle = Math.sin(t * 2 + i * 1.7) > 0.55 ? 0.9 : 0.1;
         m.emissiveIntensity = damp(m.emissiveIntensity, chase ? run * 3.2 : idle * on + 0.1, 14, dt);
       });
@@ -350,9 +461,24 @@ export function circuit(color: string): Prop {
 export function dispatcher(color: string): Prop {
   const g = new THREE.Group();
   const dark = mat('#16324a', { r: 0.5 }),
-    tube = new THREE.MeshStandardMaterial({ color, transparent: true, opacity: 0.38, roughness: 0.15, side: THREE.DoubleSide, depthWrite: false });
+    tube = new THREE.MeshStandardMaterial({
+      color,
+      transparent: true,
+      opacity: 0.38,
+      roughness: 0.15,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
   g.add(mesh(rbox(1.9, 0.1, 0.8, 0.04), dark, 0, 0.05, 0), mesh(box(0.08, 1.5, 0.08), dark, 0, 0.85, -0.3));
-  g.add(mesh(new THREE.CylinderGeometry(0.26, 0.09, 0.26, 28, 1, true), mat(color, { r: 0.35, side: THREE.DoubleSide }), 0, 1.74, 0));
+  g.add(
+    mesh(
+      new THREE.CylinderGeometry(0.26, 0.09, 0.26, 28, 1, true),
+      mat(color, { r: 0.35, side: THREE.DoubleSide }),
+      0,
+      1.74,
+      0
+    )
+  );
   const hub = mesh(cyl(0.2, 0.2, 0.24, 32).rotateX(Math.PI / 2), mat(color, { r: 0.35 }), 0, 1.24, 0);
   const hand = mesh(box(0.06, 0.24, 0.03), mat('#ffffff', { r: 0.4 }), 0, 0, 0.135);
   hand.geometry.translate(0, -0.07, 0);
@@ -369,7 +495,12 @@ export function dispatcher(color: string): Prop {
     ]);
     g.add(mesh(new THREE.TubeGeometry(c, 28, 0.075, 14), tube, 0, 0, 0, false));
     const m = mat(tint[i], { r: 0.5 });
-    g.add(mesh(box(0.42, 0.24, 0.03), m, x, 0.22, 0.22), mesh(box(0.42, 0.24, 0.03), m, x, 0.22, -0.18), mesh(box(0.03, 0.24, 0.42), m, x - 0.2, 0.22, 0.02), mesh(box(0.03, 0.24, 0.42), m, x + 0.2, 0.22, 0.02));
+    g.add(
+      mesh(box(0.42, 0.24, 0.03), m, x, 0.22, 0.22),
+      mesh(box(0.42, 0.24, 0.03), m, x, 0.22, -0.18),
+      mesh(box(0.03, 0.24, 0.42), m, x - 0.2, 0.22, 0.02),
+      mesh(box(0.03, 0.24, 0.42), m, x + 0.2, 0.22, 0.02)
+    );
     return c;
   });
   type Ball = { o: THREE.Mesh; p: number; lane: number };
@@ -431,14 +562,18 @@ export function flag(color: string): Prop {
   const dark = mat('#13221b', { r: 0.5 });
   for (let i = 0; i < 3; i++) {
     g.add(mesh(rbox(1.15, 0.17, 0.72, 0.03), dark, 0, 0.1 + i * 0.19, 0));
-    for (let k = 0; k < 5; k++) g.add(mesh(box(0.09, 0.03, 0.01), mat('#33493f'), -0.05 + k * 0.12, 0.1 + i * 0.19, 0.362, false));
+    for (let k = 0; k < 5; k++)
+      g.add(mesh(box(0.09, 0.03, 0.01), mat('#33493f'), -0.05 + k * 0.12, 0.1 + i * 0.19, 0.362, false));
   }
   const leds = [0, 1, 2].map(i => {
     const m = ownMat(color, { e: 0.6 });
     g.add(mesh(ball(0.026, 10), m, -0.44, 0.1 + i * 0.19, 0.362, false));
     return m;
   });
-  g.add(mesh(cyl(0.026, 0.03, 1.72, 14), mat('#dfe5e1', { r: 0.3, m: 0.6 }), -0.36, 1.44, 0), mesh(ball(0.055, 16), mat(YELLOW, { r: 0.3 }), -0.36, 2.32, 0));
+  g.add(
+    mesh(cyl(0.026, 0.03, 1.72, 14), mat('#dfe5e1', { r: 0.3, m: 0.6 }), -0.36, 1.44, 0),
+    mesh(ball(0.055, 16), mat(YELLOW, { r: 0.3 }), -0.36, 2.32, 0)
+  );
   const tex = canvasTexture(512, 320, c => {
     c.fillStyle = color;
     c.fillRect(0, 0, 512, 320);
@@ -471,7 +606,13 @@ export function flag(color: string): Prop {
     H = 0.74;
   const geo = new THREE.PlaneGeometry(W, H, 16, 6).translate(W / 2, 0, 0);
   const rest = Float32Array.from(geo.attributes.position.array);
-  const cloth = mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.75, side: THREE.DoubleSide }), -0.34, 1.86, 0);
+  const cloth = mesh(
+    geo,
+    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.75, side: THREE.DoubleSide }),
+    -0.34,
+    1.86,
+    0
+  );
   g.add(cloth);
   let at = 9;
   return {
@@ -480,7 +621,14 @@ export function flag(color: string): Prop {
     update({ t, dt, on }) {
       if (at < 9) at += dt;
       // captured: down, a beat of silence, then up again
-      const y = at < 0.7 ? 1.86 - smooth(at / 0.7) * 0.72 : at < 1 ? 1.14 : at < 2.4 ? lerp(1.14, 1.86, smooth((at - 1) / 1.4)) : 1.86;
+      const y =
+        at < 0.7
+          ? 1.86 - smooth(at / 0.7) * 0.72
+          : at < 1
+            ? 1.14
+            : at < 2.4
+              ? lerp(1.14, 1.86, smooth((at - 1) / 1.4))
+              : 1.86;
       cloth.position.y = y;
       const wind = 0.5 + 0.5 * on;
       const p = geo.attributes.position as THREE.BufferAttribute;
@@ -508,7 +656,15 @@ export function emptyDesk(burst: Burst): Prop {
   const a2 = mesh(cyl(0.022, 0.022, 0.62, 10), y, 0, 0.88, 0);
   a2.rotation.z = -1.02;
   const head = new THREE.Group();
-  head.add(mesh(new THREE.CylinderGeometry(0.07, 0.2, 0.24, 28, 1, true), mat(YELLOW, { r: 0.4, side: THREE.DoubleSide }), 0, 0, 0));
+  head.add(
+    mesh(
+      new THREE.CylinderGeometry(0.07, 0.2, 0.24, 28, 1, true),
+      mat(YELLOW, { r: 0.4, side: THREE.DoubleSide }),
+      0,
+      0,
+      0
+    )
+  );
   const bulbM = ownMat('#fff6cf', { e: 1.6 });
   head.add(mesh(ball(0.085, 16), bulbM, 0, -0.07, 0, false));
   head.position.set(0.3, 1.0, 0);
@@ -535,7 +691,9 @@ export function emptyDesk(burst: Burst): Prop {
   pool.position.set(-0.4, 0.012, -0.3);
   g.add(pool);
   // dashed outline: cut here
-  const pts = figureOutline().getSpacedPoints(132).map(p => new THREE.Vector3(p.x, p.y, 0));
+  const pts = figureOutline()
+    .getSpacedPoints(132)
+    .map(p => new THREE.Vector3(p.x, p.y, 0));
   const dashes = new THREE.Group();
   const dm = mat('#e8412a', { r: 0.5, e: 0.25 });
   for (let i = 0; i < pts.length - 1; i += 2) {
@@ -560,8 +718,15 @@ export function emptyDesk(burst: Burst): Prop {
     },
     update({ t, dt, on }) {
       bulbM.emissiveIntensity = damp(bulbM.emissiveIntensity, lit * 1.8, 12, dt);
-      (pool.material as THREE.MeshBasicMaterial).opacity = damp((pool.material as THREE.MeshBasicMaterial).opacity, lit * 0.55, 12, dt);
-      dashes.children.forEach((d, i) => d.scale.setScalar(1 + 0.5 * on * Math.max(0, Math.sin(t * 2.4 - i * 0.16)) ** 6));
+      (pool.material as THREE.MeshBasicMaterial).opacity = damp(
+        (pool.material as THREE.MeshBasicMaterial).opacity,
+        lit * 0.55,
+        12,
+        dt
+      );
+      dashes.children.forEach((d, i) =>
+        d.scale.setScalar(1 + 0.5 * on * Math.max(0, Math.sin(t * 2.4 - i * 0.16)) ** 6)
+      );
     }
   };
 }
@@ -580,12 +745,19 @@ export function postbox(): Prop {
   g.add(mesh(extrude(s, 1.5, 0.03, 20).translate(0, 0, -0.75), y, 0, 1.0, 0));
   g.add(mesh(box(0.16, 1.02, 0.16), dark, 0, 0.5, 0), mesh(cyl(0.42, 0.46, 0.07, 32), dark, 0, 0.035, 0));
   g.add(mesh(rbox(0.72, 0.09, 0.04, 0.02), dark, 0, 1.72, 0.79));
-  const n = extrude(N_MARK.map(p => polygon(p.map(([a, b]) => [(a - 50) * 0.0042, (50 - b) * 0.0042] as [number, number]))), 0.03);
+  const n = extrude(
+    N_MARK.map(p => polygon(p.map(([a, b]) => [(a - 50) * 0.0042, (50 - b) * 0.0042] as [number, number]))),
+    0.03
+  );
   g.add(mesh(n, dark, 0, 1.36, 0.775));
   const arm = new THREE.Group();
   arm.position.set(0.58, 1.42, 0.2);
   const red = mat('#e8412a', { r: 0.4 });
-  arm.add(mesh(box(0.05, 0.62, 0.07), red, 0, 0.27, 0), mesh(box(0.05, 0.24, 0.34), red, 0, 0.5, 0.15), mesh(cyl(0.06, 0.06, 0.08, 16).rotateZ(Math.PI / 2), red));
+  arm.add(
+    mesh(box(0.05, 0.62, 0.07), red, 0, 0.27, 0),
+    mesh(box(0.05, 0.24, 0.34), red, 0, 0.5, 0.15),
+    mesh(cyl(0.06, 0.06, 0.08, 16).rotateZ(Math.PI / 2), red)
+  );
   g.add(arm);
   const letter = new THREE.Group();
   const env = canvasTexture(256, 160, c => {
@@ -610,7 +782,11 @@ export function postbox(): Prop {
       if (at < 9) at += dt;
       const p = at < 1.5 ? smooth(clamp(at / 1.5)) : 0;
       if (at < 1.5) {
-        letter.position.set(lerp(-1.15, 0, p), lerp(2.05, 1.72, p) + Math.sin(p * Math.PI) * 0.35, lerp(1.5, 0.62, p ** 2));
+        letter.position.set(
+          lerp(-1.15, 0, p),
+          lerp(2.05, 1.72, p) + Math.sin(p * Math.PI) * 0.35,
+          lerp(1.5, 0.62, p ** 2)
+        );
         letter.rotation.set(lerp(-0.2, -Math.PI / 2, p), 0, lerp(0.25, 0, p));
         letter.scale.setScalar(p > 0.96 ? 0.001 : 1);
       } else {
@@ -636,20 +812,29 @@ export type Person = {
   acc: string;
 };
 export function people(list: Person[], parent: THREE.Object3D) {
-  const foot = cyl(0.23, 0.23, 0.035, 28);
-  const dark = mat('#12291f', { r: 0.45 }),
-    white = mat('#ffffff', { r: 0.5 });
+  // the strut that keeps a cut-out card standing
+  const strut = extrude(
+    polygon([
+      [0.02, 0],
+      [0.34, 0],
+      [0.02, 0.62]
+    ]),
+    0.05
+  )
+    .translate(0, 0, -0.025)
+    .rotateY(Math.PI / 2);
+  const board = mat('#cfa468', { r: 0.95 });
+  const dark = mat('#12291f', { r: 0.45 });
   const figs = list.map((p, i) => {
     const o = new THREE.Group();
-    const m = mat(p.color, { r: 0.55 });
-    o.add(mesh(extrude(figure(p.pose, p.hair), 0.06, 0.008, 10).translate(0, 0, -0.03), m, 0, 0.03, 0), mesh(foot, m, 0, 0.018, 0));
+    o.add(standee(p.pose, p.hair, p.color), mesh(strut, board));
     if (p.acc === 'phones') {
-      o.add(mesh(new THREE.TorusGeometry(0.142, 0.017, 8, 28, Math.PI), dark, 0, 1.66, 0));
-      for (const s of [-1, 1]) o.add(mesh(rbox(0.05, 0.12, 0.11, 0.02, 2), dark, s * 0.14, 1.63, 0));
+      o.add(mesh(new THREE.TorusGeometry(0.142, 0.017, 8, 28, Math.PI), dark, 0, 1.63, 0));
+      for (const s of [-1, 1]) o.add(mesh(rbox(0.05, 0.12, 0.11, 0.02, 2), dark, s * 0.14, 1.6, 0));
     }
     if (p.acc === 'glasses') {
-      for (const s of [-1, 1]) o.add(mesh(new THREE.TorusGeometry(0.036, 0.009, 6, 20), dark, s * 0.045, 1.65, 0.045));
-      o.add(mesh(box(0.02, 0.008, 0.008), white, 0, 1.655, 0.045));
+      for (const s of [-1, 1]) o.add(mesh(new THREE.TorusGeometry(0.036, 0.009, 6, 20), dark, s * 0.042, 1.605, 0.045));
+      o.add(mesh(box(0.02, 0.008, 0.008), dark, 0, 1.608, 0.045));
     }
     parent.add(o);
     return { o, p, i, k: 0, jump: 0, out: 1 };
@@ -670,7 +855,14 @@ export function people(list: Person[], parent: THREE.Object3D) {
           [sx, sy, sz] = f.p.seat;
         const e = smooth(clamp(f.k));
         const walk = Math.abs(Math.sin(e * Math.PI * 7)) * 0.32 * Math.sin(e * Math.PI) + Math.sin(e * Math.PI) * 1.1;
-        f.o.position.set(lerp(dx, sx, e), lerp(0, sy, e) + walk + Math.sin(f.jump * Math.PI) * 0.45 + Math.abs(Math.sin(step * Math.PI * 3)) * 0.12 * (1 - e), lerp(dz, sz, e));
+        f.o.position.set(
+          lerp(dx, sx, e),
+          lerp(0, sy, e) +
+            walk +
+            Math.sin(f.jump * Math.PI) * 0.45 +
+            Math.abs(Math.sin(step * Math.PI * 3)) * 0.12 * (1 - e),
+          lerp(dz, sz, e)
+        );
         // cut-out figures turn a little toward the viewer at their desk and face the screen in the amphitheatre
         const face = Math.atan2(cam.x - f.o.position.x, cam.z - f.o.position.z);
         f.o.rotation.y = lerp(clamp(face, -0.7, 0.7), f.i === 0 ? 0.1 : Math.PI + 0.1, e);
@@ -701,7 +893,9 @@ export function weekScreen(): Prop {
       extra = Math.max(0, extra - dt * 0.4);
       const p = ((t * (0.07 + extra * 0.25)) % 1) * 7;
       now.position.x = -2.38 + p * 0.68;
-      cells.forEach((m, i) => (m.emissiveIntensity = damp(m.emissiveIntensity, Math.floor(p) === i ? 0.95 : 0.16 + 0.1 * on, 8, dt)));
+      cells.forEach(
+        (m, i) => (m.emissiveIntensity = damp(m.emissiveIntensity, Math.floor(p) === i ? 0.95 : 0.16 + 0.1 * on, 8, dt))
+      );
     }
   };
 }

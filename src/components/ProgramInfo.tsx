@@ -26,12 +26,11 @@ export default function ProgramInfo({ full = false }: { full?: boolean }) {
       <p className="program-lead">{PROGRAM.lab[1]}</p>
       {!full && (
         <button type="button" className="linklike" aria-expanded={open} onClick={() => setOpen(o => !o)}>
-          {open ? 'Program detaylarını gizle' : 'Programın tamamını oku →'}
+          {open ? 'Program detaylarını gizle' : 'Programın tamamını oku'}
         </button>
       )}
       {open && (
         <div className="program-more">
-          <h3>NEXA hakkında</h3>
           <p>{PROGRAM.about}</p>
           <h3>Nasıl çalışıyoruz?</h3>
           <ul>

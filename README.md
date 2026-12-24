@@ -1,19 +1,50 @@
 # NEXA Campus
 
-**Site: [nexacampus.tech](https://nexacampus.tech/)** · Ekip: [nexacampus.tech/#/ekip](https://nexacampus.tech/#/ekip) · Kampüs: [nexacampus.tech/#/lab](https://nexacampus.tech/#/lab)
+**Site: [nexacampus.tech](https://nexacampus.tech/)** · Ekip: [#/ekip](https://nexacampus.tech/#/ekip) · Canlı ofis: [#/lab](https://nexacampus.tech/#/lab) · Başvuru: [#/basvur](https://nexacampus.tech/#/basvur)
 
-NEXA'nın web sitesi ve içine gömülü canlı ofis. İki sekme var:
+NEXA'nın web sitesi. Ana sayfa, ekibin kampüsünün kartondan bir maketi: three.js ile gerçek zamanlı çiziliyor, kaydırdıkça kamera odadan odaya geçiyor. Beyaz olan her şey mimari, renkli olan her şey gerçek bir iş ya da insan.
 
-- **NEXA** — şirket: ne yaptığımız, süreç, ürünler, sponsorluk. Sağdaki pencerede kampüs canlı döner.
-- **NEXA LAB** — kampüs: ekip ve ajanların çalıştığı izometrik ofis. Sürükle, yakınlaştır, birine tıkla, takip et; görev akışlarının rotasını haritada izle.
+| Ana sayfa · 3D maket                                 | Canlı ofis                                   | Ekip                                  |
+| ---------------------------------------------------- | -------------------------------------------- | ------------------------------------- |
+| ![NEXA ana sayfası](docs/readme/nexa.jpg)            | ![İzometrik canlı ofis](docs/readme/lab.jpg) | ![Ekip sayfası](docs/readme/ekip.jpg) |
+| Beş ürün, yedi masa, NEXA-Bench ve haftalık iş akışı | Sürükle, yakınlaştır, birine tıkla, takip et | Yedi kişi ve masalarındaki objeler    |
 
-Site statik; API ya da sunucu yok. İçerik repodaki dosyalardan gelir, **commit = güncelleme**.
+Site statik; içerik repodaki dosyalardan gelir, **commit = güncelleme**.
 
-| NEXA                                       | NEXA LAB · canlı kampüs                               | Ekip                                   |
-| ------------------------------------------ | ----------------------------------------------------- | -------------------------------------- |
-| ![NEXA ana sayfası](docs/readme/nexa.jpg)  | ![NEXA LAB izometrik kampüs](docs/readme/lab.jpg)     | ![Ekip sayfası](docs/readme/ekip.jpg)  |
-| İşine özel uygulama, otomasyon ve AI ajanı | Ekip ve ajanlar aynı ofiste; gerçek zamanlı gün akışı | Kurucu, ekip, stajyerler ve fellow'lar |
+## Çalıştırma
+
+```bash
+npm install
+npm run dev
+```
+
+## Neyi nerede değiştiririm?
+
+| Ne                                     | Nerede                                                           |
+| -------------------------------------- | ---------------------------------------------------------------- |
+| Ana sayfadaki işler, masalar, metinler | `src/content/home.ts`                                            |
+| Ekip bilgileri                         | `src/content/team.json`                                          |
+| Başvuru programı                       | `src/content/program.ts`, `src/content/kayit.ts`                 |
+| Maketin durakları ve yerleşimi         | `src/maket/plan.ts`                                              |
+| Bina, ürün modelleri, masadaki objeler | `src/maket/building.ts`, `works.ts`, `desks.ts`                  |
+| Canlı ofisin odaları ve çizimi         | `tools/campus/layout.py`, `campus.py`, ardından `npm run campus` |
+
+Maket değişince geliştirme sunucusu açıkken iki komut çalışır:
+
+```bash
+node tools/screens/stills.mjs   # durak fotoğrafları: ekip sayfası, hareketi azaltılmış ve WebGL'siz görünüm
+node tools/screens/brand.mjs    # paylaşım görseli ve ikonlar
+```
+
+## Kontroller
+
+```bash
+npm run build
+npm run lint
+npm run test:routes       # canlı ofiste ulaşılamayan yer, eşyadan geçen yol var mı
+npm run test:assessment   # sınav akışı; gerçek gönderim yapmaz
+```
 
 ## Lisans
 
-[Apache 2.0](LICENSE)
+Kod [Apache 2.0](LICENSE). Bütün 3D modeller ve dokular bu repodaki kodla üretilir, dışarıdan model kullanılmaz. [three.js](https://github.com/mrdoob/three.js) MIT; Anybody, Atkinson Hyperlegible Next ve Atkinson Hyperlegible Mono yazı tipleri SIL OFL 1.1 lisanslıdır.

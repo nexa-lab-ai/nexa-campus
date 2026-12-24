@@ -2,7 +2,19 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { buildModel } from './building';
-import { antenna, circuit, dispatcher, emptyDesk, flag, miniCampus, people, postbox, shelfScan, tree, weekScreen } from './desks';
+import {
+  antenna,
+  circuit,
+  dispatcher,
+  emptyDesk,
+  flag,
+  miniCampus,
+  people,
+  postbox,
+  shelfScan,
+  tree,
+  weekScreen
+} from './desks';
 import { MAT, clamp, clearMaterials, damp, lerp, smooth } from './kit';
 import { AMFI_AT, BENCH_AT, DESK_AT, DESK_H, EMPTY_AT, PLINTH_H, POST_AT, STOPS, WORK_AT, stopIndex } from './plan';
 import { caliper, dayframe, digidaze, findthebest, solbound, spotbox, type Burst, type Prop } from './works';
@@ -15,11 +27,29 @@ export type StageOptions = {
   /** phones and small tablets: fewer pixels, smaller shadow map */
   low: boolean;
   onReady?: () => void;
+  /** every frame: where the current subject meets its label's leader line, and how settled the view is (0..1) */
+  onAnchor?: (id: string, x: number, y: number, settled: number) => void;
   /** an object was touched while it was not the current subject */
   onPick?: (id: string) => void;
 };
 
 const FOV = 30;
+/** Where a leader line touches each subject, in the subject's own space. People whose label is on their side are met themselves. */
+const ANCHOR: Record<string, [number, number, number]> = {
+  dayframe: [0.86, 0.95, 0.1],
+  spotbox: [-0.47, 0.45, 0.6],
+  digidaze: [0.88, 0.9, 0.2],
+  solbound: [-0.6, 0.9, 0],
+  findthebest: [0.96, 1, 0],
+  gorkem: [0.88, 0.05, 0],
+  tuana: [0.1, 0.8, 0.1],
+  mustafa: [0.96, 0.9, 0],
+  sedat: [0.58, 0.3, 0],
+  bench: [-2.4, 0.3, 0.3],
+  hafta: [-2.6, 1.2, 0],
+  basvur: [1.35, -0.05, 0.3],
+  iletisim: [-0.52, 1.35, 0.3]
+};
 const WEEK = stopIndex('hafta');
 
 export class Stage {
@@ -27,10 +57,11 @@ export class Stage {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 220);
-  private sun = new THREE.DirectionalLight('#fff6e6', 3.1);
+  private sun = new THREE.DirectionalLight('#fff7ea', 2.8);
   private flash = new THREE.PointLight('#ffffff', 0, 26, 1.6);
   private props = new Map<string, Prop>();
   private crew!: ReturnType<typeof people>;
+  private anchors = new Map<string, THREE.Object3D>();
   private ray = new THREE.Raycaster();
   private pointer = new THREE.Vector2();
   private look = new THREE.Vector2();
@@ -63,7 +94,9 @@ export class Stage {
       antialias: true,
       powerPreference: 'high-performance'
     }));
-    this.dpr = Math.min(window.devicePixelRatio || 1, opt.low ? 1.5 : 1.75);
+    // sharpness budget: about 2.8 million pixels a frame, which integrated graphics can fill at 60 fps
+    const budget = Math.max(1, Math.sqrt(2.8e6 / Math.max(1, host.clientWidth * host.clientHeight)));
+    this.dpr = Math.min(window.devicePixelRatio || 1, 1.5, budget);
     r.toneMapping = THREE.NeutralToneMapping;
     r.toneMappingExposure = 1;
     r.shadowMap.enabled = true;
@@ -79,7 +112,7 @@ export class Stage {
     scene.environmentIntensity = 0.32;
     pm.dispose();
     // the mat throws a little green back up at the white board
-    scene.add(new THREE.HemisphereLight('#f4f8ff', '#7fb39a', 1.25));
+    scene.add(new THREE.HemisphereLight('#f4f6ff', '#a3b59c', 1.2));
     const map = opt.low ? 1024 : 2048;
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(map, map);
@@ -120,7 +153,7 @@ export class Stage {
     work('findthebest', findthebest(), 0.2);
     const desk = (id: string, p: Prop, s: number, turn = 0) =>
       put(id, p, DESK_AT[id][0], DESK_H, DESK_AT[id][1] + 0.05, s, turn);
-    desk('gorkem', miniCampus(), 1.05);
+    desk('gorkem', miniCampus(), 0.8);
     desk('gozde', tree(c('gozde')), 0.86, -0.25);
     desk('tuana', antenna(c('tuana')), 0.86);
     desk('kutay', shelfScan(c('kutay')), 0.88, -0.2);
@@ -147,12 +180,24 @@ export class Stage {
           acc: look?.acc ?? '',
           desk: [x - 1.66, z + 0.2],
           // Görkem stands by the screen; the others take the steps
-          seat: i === 0 ? [AMFI_AT[0] + 3.05, 0.22, -11.7] : [AMFI_AT[0] - 1.6 + ((i - 1) % 3) * 1.9 + row * 0.9, 0.28 * (1 + row), AMFI_AT[1] + 0.6 + row * 1.45]
+          seat:
+            i === 0
+              ? [AMFI_AT[0] + 3.05, 0.22, -11.7]
+              : [AMFI_AT[0] - 1.6 + ((i - 1) % 3) * 1.9 + row * 0.9, 0.28 * (1 + row), AMFI_AT[1] + 0.6 + row * 1.45]
         };
       }),
       this.scene
     );
     this.crew.objects.forEach(f => f.group.traverse(o => (o.userData.person = f.id)));
+    for (const s of STOPS) {
+      const at = ANCHOR[s.id];
+      const parent = at ? this.props.get(s.id)?.group : this.crew.objects.find(o => o.id === s.id)?.group;
+      if (!parent) continue;
+      const a = new THREE.Object3D();
+      a.position.set(...(at ?? ([-0.2, 1.3, 0] as const)));
+      parent.add(a);
+      this.anchors.set(s.id, a);
+    }
   }
 
   /** Compile every shader and upload every texture before showing the model, so scrolling never stutters. */
@@ -297,14 +342,21 @@ export class Stage {
       const d = Math.abs(stopIndex(id) - p);
       // near the hero everything idles; elsewhere only the current subject and its neighbours move
       const hero = clamp(1 - p);
-      if (d < 1.6 || hero > 0) prop.update?.({ t: this.time, dt, on: Math.max(clamp(1.25 - d), hero * 0.45), pointer: this.look });
+      if (d < 1.6 || hero > 0)
+        prop.update?.({ t: this.time, dt, on: Math.max(clamp(1.25 - d), hero * 0.45), pointer: this.look });
     });
-    this.crew.update({ dt }, smooth(clamp(1.25 - Math.abs(p - WEEK) * 1.25)), id => p < 0.6 || Math.abs(stopIndex(id) - p) < 0.55, this.camera.position);
+    this.crew.update(
+      { dt },
+      smooth(clamp(1.25 - Math.abs(p - WEEK) * 1.25)),
+      id => p < 0.6 || Math.abs(stopIndex(id) - p) < 0.55,
+      this.camera.position
+    );
     this.flash.intensity = this.flash.intensity < 0.05 ? 0 : damp(this.flash.intensity, 0, 6.5, dt);
 
     if (dry) return;
     if (!this.opt.low || this.frame % 2 === 0) this.renderer.shadowMap.needsUpdate = true;
     this.renderer.render(this.scene, this.camera);
+    this.point();
     this.watch(raw);
   }
 
@@ -316,7 +368,7 @@ export class Stage {
     const e = smooth(clamp((this.at - i - 0.16) / 0.68));
     const { w, h } = this.size;
     // narrow windows step back so the subject fits; the opening always fills the width
-    const fit = (s: typeof a) => (s.whole ? clamp(1.62 / (w / h), 0.62, 2.3) : clamp(1.32 / (w / h), 1, 2.3));
+    const fit = (s: typeof a) => (s.whole ? clamp(1.62 / (w / h), 0.62, 2.3) : clamp(1.32 / (w / h), 1, 2.45));
     const tall = lerp(fit(a), fit(b), e);
     const mix = (k: 0 | 1 | 2, key: 'pos' | 'tgt') => lerp(a[key][k], b[key][k], e);
     this.tgt.set(mix(0, 'tgt'), mix(1, 'tgt'), mix(2, 'tgt'));
@@ -332,7 +384,7 @@ export class Stage {
     const side = lerp(a.side * (a.shift ?? 0.2), b.side * (b.shift ?? 0.2), e);
     const portrait = w / h < 0.95;
     // phones: the card covers the lower half, so the subject moves up; the opening has its headline on top instead
-    const down = (s: typeof a) => (s.whole ? this.openingDrop() : portrait ? -0.21 : 0);
+    const down = (s: typeof a) => (s.whole ? this.openingDrop() : portrait ? -0.235 : 0);
     if (this.centred) this.camera.clearViewOffset();
     else this.camera.setViewOffset(w, h, portrait ? 0 : -side * w, -lerp(down(a), down(b), e) * h, w, h);
     const fog = this.scene.fog as THREE.Fog;
@@ -352,6 +404,16 @@ export class Stage {
     }
   }
 
+  private point() {
+    if (!this.opt.onAnchor) return;
+    const { id } = STOPS[Math.round(this.at)];
+    const a = this.anchors.get(id);
+    if (!a) return this.opt.onAnchor('', 0, 0, 0);
+    const v = a.getWorldPosition(this.corner).project(this.camera);
+    const away = Math.abs(this.at - Math.round(this.at));
+    this.opt.onAnchor(id, ((v.x + 1) / 2) * this.size.w, ((1 - v.y) / 2) * this.size.h, clamp(2.8 - away * 8));
+  }
+
   /** How far the whole model has to move down so that its back wall starts below the headline. */
   private openingDrop() {
     if (this.centred) return 0;
@@ -369,7 +431,7 @@ export class Stage {
     this.times.push(raw);
     if (this.times.length > 120) this.times.shift();
     if (++this.seen < 50) return;
-    this.slow = raw > 21 ? this.slow + 1 : Math.max(0, this.slow - 0.5);
+    this.slow = raw > 19 ? this.slow + 1 : Math.max(0, this.slow - 0.5);
     if (this.slow > 24 && this.dpr > 0.8) {
       this.dpr = Math.max(0.8, this.dpr * 0.84);
       this.slow = 0;

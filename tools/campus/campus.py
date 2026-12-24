@@ -219,14 +219,14 @@ def rug(x, y, w, d, fill, border=None):
     FLOOR.append(flat(x, y, w, d, 0.3, fill, f' stroke="{border}" stroke-width="2"' if border else ""))
 
 def walls():
-    WALLART.append(poly([P(0, 0), P(0, D), P(0, D, 140), P(0, 0, 140)], "#1a2046"))
-    WALLART.append(poly([P(0, 0), P(W, 0), P(W, 0, 140), P(0, 0, 140)], "#141a3a"))
-    WALLART.append(poly([P(0, 0), P(W, 0), P(W, 0, 6), P(0, 0, 6)], "#2a3157"))
-    WALLART.append(poly([P(0, 0), P(0, D), P(0, D, 6), P(0, 0, 6)], "#2f3762"))
+    WALLART.append(poly([P(0, 0), P(0, D), P(0, D, 140), P(0, 0, 140)], "#dfe6db"))
+    WALLART.append(poly([P(0, 0), P(W, 0), P(W, 0, 140), P(0, 0, 140)], "#eef2ea"))
+    WALLART.append(poly([P(0, 0), P(W, 0), P(W, 0, 6), P(0, 0, 6)], "#c3cec1"))
+    WALLART.append(poly([P(0, 0), P(0, D), P(0, D, 6), P(0, 0, 6)], "#b8c4b7"))
     # windows with skyline along the right wall
     for x1, x2 in L.WINDOWS:
         WINDOWS.append([x1, x2])
-        WALLART.append(plane_y(x1, x2, 0, 44, 120, "{{sky}}", ' stroke="#3a4374" stroke-width="3"'))
+        WALLART.append(plane_y(x1, x2, 0, 44, 120, "{{sky}}", ' stroke="#b8c4b7" stroke-width="3"'))
         x = x1 + 0.1
         while x < x2 - 0.3:
             bw = random.uniform(0.35, 0.8); bh = random.uniform(56, 108)
@@ -238,7 +238,7 @@ def walls():
                 WALLART.append(f'<rect class="c-w{LX.randrange(4)}" x="{X:.1f}" y="{Y:.1f}" width="2" height="2" fill="#ffd98a" opacity="{{{{cityLights}}}}"></rect>')
             x += bw + random.uniform(0.02, 0.15)
         xm = (x1 + x2) / 2
-        WALLART.append(line(P(xm, 0, 44), P(xm, 0, 120), "#3a4374", 2))
+        WALLART.append(line(P(xm, 0, 44), P(xm, 0, 120), "#b8c4b7", 2))
         # winter (c-xmas): snow along the sill, frost in the upper corners
         ps, x = [P(x1, 0, 44)], x1
         while x < x2 - 1e-6:
@@ -396,21 +396,21 @@ for aid, nm, role, col in [("forge", "Forge", "Backend", "#5b9cff"), ("kernel", 
 for r in ROSTER: ACC[r[0]] = r[4]
 
 # ---------------------------------------------------------------- floors, corridors, walls
-BASE_FLOOR = "#22264a"
+BASE_FLOOR = "#eef1e8"
 walls()
-floor_zone(0, 0, W, D, BASE_FLOOR, "grid", "#262b52", 2.0)
+floor_zone(0, 0, W, D, BASE_FLOOR, "grid", "#dfe5da", 2.0)
 for (x1, y1, x2, y2) in L.CORRIDORS:
-    floor_zone(x1, y1, x2, y2, "#2a2f58", "grid", "#2f3561", 0.5)
+    floor_zone(x1, y1, x2, y2, "#f7f8f3", "grid", "#e6ebe1", 0.5)
     if x2 - x1 > y2 - y1:
-        FLOOR.append(flat(x1 + 0.3, (y1 + y2) / 2 - 0.45, x2 - x1 - 0.6, 0.9, 0.08, "#343a6c"))
+        FLOOR.append(flat(x1 + 0.3, (y1 + y2) / 2 - 0.45, x2 - x1 - 0.6, 0.9, 0.08, "#d5e0d3"))
     else:
-        FLOOR.append(flat((x1 + x2) / 2 - 0.45, y1 + 0.3, 0.9, y2 - y1 - 0.6, 0.08, "#343a6c"))
+        FLOOR.append(flat((x1 + x2) / 2 - 0.45, y1 + 0.3, 0.9, y2 - y1 - 0.6, 0.08, "#d5e0d3"))
 ZONES = []
 for r in L.ROOMS:
     x1, y1, x2, y2 = r["rect"]
-    base = mix(BASE_FLOOR, r["color"], 0.2)
+    base = mix(BASE_FLOOR, r["color"], 0.26)
     pat = r["floor"]
-    floor_zone(x1, y1, x2, y2, base, pat, shade(base, 0.08), 0.5 if pat == "checker" else 1.0)
+    floor_zone(x1, y1, x2, y2, base, pat, shade(base, -0.06), 0.5 if pat == "checker" else 1.0)
     ZONES.append((r["name"], r["color"], [x1, y1, x2, y2]))
 
 def wall_lines():

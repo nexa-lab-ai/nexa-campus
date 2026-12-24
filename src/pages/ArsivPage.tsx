@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import Kesim from '../components/Kesim';
 import Kvkk from '../components/Kvkk';
 import Taahhutname from '../components/Taahhutname';
 import { CONTACT } from '../content/site';
@@ -26,15 +27,8 @@ export default function ArsivPage() {
   return (
     <section className="apply wrap arsiv">
       <header className="apply-head">
-        <span className="kicker">
-          {ARSIV.title} · {KAYIT.term}
-        </span>
-        <h1>
-          Ne yapmak
-          <br />
-          <span className="grad">istiyorsun?</span>
-        </h1>
-        <p className="lead">Kayıt, başvuru ya da sınav: birini seç, ilgili form açılsın.</p>
+        <Kesim as="h1" max={104} lines={['Kayıt, başvuru', 've sınav']} />
+        <p className="lead">{KAYIT.term} için kabul kaydı, başvuru formları ve değerlendirme testleri.</p>
       </header>
 
       <nav className="arsiv-grid arsiv-choices" aria-label="Arşiv bölümleri">
@@ -48,7 +42,7 @@ export default function ArsivPage() {
           >
             <b>{c.title}</b>
             <span>{c.text}</span>
-            <span className="arsiv-go">{section === c.id ? 'Açık ↓' : 'Seç →'}</span>
+            <span className="arsiv-go">{section === c.id ? 'Aşağıda açık' : 'Aç'}</span>
           </a>
         ))}
       </nav>
@@ -57,8 +51,7 @@ export default function ArsivPage() {
         {section === 'kayit' &&
           (KAYIT.active ? (
             <div className="arsiv-form">
-              <p className="form-sub">Kayıt · kabul alanlar için</p>
-              <h2>Kayıt formu</h2>
+              <h2>Kabul alanlar için kayıt formu</h2>
               <p className="lead">
                 Bilgilerini yaz, kendini tanıt, rolünü işaretle; KVKK ve Taahhütname'yi onayla. Son gün:{' '}
                 <b>{KAYIT.deadline}</b>. Formu doldurmayanların yeri boş sayılır.
@@ -75,10 +68,9 @@ export default function ArsivPage() {
             <div className="arsiv-grid two">
               {ARSIV.apply.map(a => (
                 <a key={a.href} className="arsiv-card" href={a.href} style={{ ['--c' as string]: a.color }}>
-                  <span className="mono arsiv-no">BAŞVURU</span>
                   <b>{a.title}</b>
                   <span>{a.text}</span>
-                  <span className="arsiv-go">Başvur →</span>
+                  <span className="arsiv-go">Başvur</span>
                 </a>
               ))}
             </div>
@@ -92,10 +84,9 @@ export default function ArsivPage() {
             <div className="arsiv-grid two">
               {ARSIV.tests.map(t => (
                 <a key={t.href} className="arsiv-card" href={t.href} style={{ ['--c' as string]: 'var(--gold)' }}>
-                  <span className="mono arsiv-no">TEST</span>
                   <b>{t.title}</b>
                   <span>{t.text}</span>
-                  <span className="arsiv-go">Teste git →</span>
+                  <span className="arsiv-go">Teste git</span>
                 </a>
               ))}
             </div>
@@ -218,7 +209,7 @@ function KayitForm() {
           required
           maxLength={24}
           autoComplete="tel"
-          pattern="[0-9+()\s\-]{10,24}"
+          pattern="[0-9+\(\)\s\-]{10,24}"
           placeholder="05xx xxx xx xx"
         />
       </label>

@@ -54,7 +54,17 @@ const near = (at: [number, number], y: number, side: -1 | 1, k = 1): Pick<Stop, 
 });
 
 export const STOPS: Stop[] = [
-  { id: 'giris', group: 'giris', pos: [-9.5, 30, 48], tgt: [0, 0, 1], side: 1, shift: 0, whole: true, sun: 55, cover: 27 },
+  {
+    id: 'giris',
+    group: 'giris',
+    pos: [-9.5, 30, 48],
+    tgt: [0, 0, 1],
+    side: 1,
+    shift: 0,
+    whole: true,
+    sun: 55,
+    cover: 27
+  },
   { id: 'dayframe', group: 'isler', ...near(WORK_AT.dayframe, PLINTH_H, -1), sun: 50 },
   { id: 'spotbox', group: 'isler', ...near(WORK_AT.spotbox, PLINTH_H, 1), sun: 60 },
   { id: 'digidaze', group: 'isler', ...near(WORK_AT.digidaze, PLINTH_H, -1), sun: 50 },

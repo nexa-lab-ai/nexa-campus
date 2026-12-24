@@ -485,7 +485,10 @@ export default function Campus({
   const fit = useCallback(
     (anim: false | 'ease' = false) => {
       const v = vsize();
-      centerOn(SW / 2, SH / 2 + 10, Math.min(v.w / SW, v.h / SH) * (full ? 1.02 : 1.12), anim);
+      // the list of rooms covers the left edge on wide screens: fit the campus into what is left
+      const panel = full && v.w > 1000 ? 210 : 0;
+      const s = Math.min((v.w - panel) / SW, v.h / SH) * (full ? 1.02 : 1.12);
+      centerOn(SW / 2 - panel / 2 / s, SH / 2 + 10, s, anim);
     },
     [centerOn, full]
   );
@@ -1246,10 +1249,10 @@ export default function Campus({
                 <polygon
                   key={i}
                   points={z.pts.map(p => p.join(',')).join(' ')}
-                  fill={z.base ? '#121830' : z.color}
-                  fillOpacity={z.base ? 1 : 0.18}
-                  stroke={z.color}
-                  strokeOpacity={0.55}
+                  fill={z.base ? '#dfe4d6' : z.color}
+                  fillOpacity={z.base ? 1 : 0.4}
+                  stroke="#12291f"
+                  strokeOpacity={0.5}
                   strokeWidth="0.8"
                 />
               ))}
@@ -1274,8 +1277,8 @@ export default function Campus({
                 width="10"
                 height="10"
                 fill="none"
-                stroke="#fff"
-                strokeWidth="1.2"
+                stroke="#b92c17"
+                strokeWidth="2"
                 rx="2"
               />
             </svg>
@@ -1385,18 +1388,11 @@ export default function Campus({
                     ×
                   </button>
                 </header>
-                <span
-                  className="badge"
-                  style={{ color: live ? '#3ddc97' : '#9aa2c9', borderColor: live ? '#3ddc97' : '#9aa2c9' }}
-                >
-                  {lv
-                    ? 'CANLI · Claude Code'
-                    : offline
-                      ? 'ÇEVRİMDIŞI · simülasyon'
-                      : live
-                        ? 'CANLI · yerel Yaver'
-                        : 'COMMIT · team.json'}
-                </span>
+                {(lv || offline || live) && (
+                  <span className="badge" style={{ borderColor: live ? '#0b6b44' : '#4b6156' }}>
+                    {lv ? 'CANLI · Claude Code' : offline ? 'ÇEVRİMDIŞI · simülasyon' : 'CANLI · yerel Yaver'}
+                  </span>
+                )}
                 <div className="now">
                   <small>Şu an · {zi >= 0 ? ZONES[zi].name : 'Koridor'}</small>
                   <span>{engine.statusOf(sel)}</span>

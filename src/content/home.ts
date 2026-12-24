@@ -10,6 +10,8 @@ export type Work = {
   text: string;
   note?: string;
   link?: { href: string; label: string };
+  /** what the real screen in public/isler/<id>.webp shows; taken from the live product, its store page or its public repository */
+  shot?: string;
   /** what the object does when touched */
   poke: string;
 };
@@ -24,6 +26,7 @@ export const WORKS: Work[] = [
     live: true,
     text: 'Görevler, rutinler ve kendi belirlediğin ölçümler tek haftalık görünümde duruyor. Görkem kendi haftasını da bununla planlıyor.',
     link: { href: 'https://dayframe-sigma.vercel.app', label: 'Dayframe’i aç' },
+    shot: 'Dayframe’in açılış ekranı: Günlerini planla. Temponu kur.',
     poke: 'Günü başlat'
   },
   {
@@ -35,6 +38,7 @@ export const WORKS: Work[] = [
     live: true,
     text: 'Haritada gerçek bir noktaya fotoğraf kutusu bırakıyorsun. Yakındaki biri kutuyu buluyor, istek gönderiyor ve sohbet başlıyor.',
     link: { href: 'https://apps.apple.com/tr/app/spotbox-drop-your-photos/id6749022005', label: 'App Store’da gör' },
+    shot: 'SpotBox’ın haritası: kırmızı, mavi ve sarı fotoğraf kutuları',
     poke: 'Tavşanı zıplat'
   },
   {
@@ -57,6 +61,7 @@ export const WORKS: Work[] = [
     text: 'Dört kişilik ekibini Ay’da ya da Mars’ta 30 gün hayatta tutuyorsun. Oyundaki güneş fırtınaları NASA’nın DONKI kayıtlarından geliyor.',
     note: 'Görkem ve Gözde’nin yer aldığı LoversGG takımı, METU NASA Space Apps 2026 için yaptı ve Ankara’da ilk 10’a girdi. Resmî bir NASA ürünü değildir.',
     link: { href: 'https://solbound.vercel.app', label: 'Solbound’u oyna' },
+    shot: 'Solbound’dan bir an: Mars’taki üs, enerji, oksijen, su ve yiyecek göstergeleri',
     poke: 'Kalkış yap'
   },
   {
@@ -69,6 +74,7 @@ export const WORKS: Work[] = [
     text: 'Aynı ürünün fiyatını pazaryerleri arasında karşılaştırıyor, sahte yorum ihtimalini işaretliyor ve Gemini ile alım önerisi veriyor.',
     note: 'Görkem, Mayıs 2026’daki BTK Hackathon’un e-ticaret kategorisi için geliştirdi.',
     link: { href: 'https://github.com/gorkemergune/find-the-best', label: 'Kodu incele' },
+    shot: 'FindTheBest’in karşılaştırma ekranı: dört telefonun fiyatı, puanı ve güven oranı',
     poke: 'Fiyatları karıştır'
   }
 ];
@@ -82,8 +88,8 @@ export const DESKS: Record<string, { text: string; object: string; poke: string 
     poke: 'Odaları kaldır'
   },
   gozde: {
-    // team.json: okul ve yetkinlikler. Biyografi boş: kendisi doldurana kadar boş kalır.
-    text: 'Muğla Sıtkı Koçman Üniversitesi’nde bilgisayar mühendisliği okuyor. Python ve Java yazıyor, Figma’yla arayüz çiziyor, veri yapıları ve algoritma çalışıyor.',
+    // gozdekcr.github.io/portfolio (LoversGG, Space Apps) + team.json yetkinlikler. Ekip sayfasındaki biyografisi boş: kendisi doldurana kadar boş kalır.
+    text: 'METU NASA Space Apps’te Solbound’u yapan takımdaydı. Python, Java ve Figma kullanıyor; veri yapıları ve algoritma çalışıyor.',
     object: 'İkili arama ağacı',
     poke: 'Ağacı sırayla gez'
   },

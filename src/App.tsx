@@ -68,7 +68,11 @@ export default function App() {
   );
   return (
     <div className={'site tab-' + tab}>
-      <a className="skip" href="#icerik" onClick={e => (e.preventDefault(), document.getElementById('icerik')?.focus())}>
+      <a
+        className="skip"
+        href="#icerik"
+        onClick={e => (e.preventDefault(), document.getElementById('icerik')?.focus())}
+      >
         İçeriğe geç
       </a>
       <header className="nav">

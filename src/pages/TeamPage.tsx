@@ -33,7 +33,7 @@ function Row({ person }: { person: Person }) {
         </p>
         <h2>{person.name}</h2>
         {p?.school && <p className="fine">{p.school}</p>}
-        <p>{p?.bio || DESKS[person.id].text}</p>
+        {p?.bio && <p>{p.bio}</p>}
         {p?.skills.length ? (
           <p className="fine">
             <b>Kullandıkları:</b> {p.skills.join(', ')}
@@ -88,7 +88,9 @@ export default function TeamPage() {
       </section>
       <section className="wrap page-end">
         <Kesim max={72} lines={['Sekizinci masa boş']} />
-        <p className="lead">Fellowship alana yeni girenler için, staj sektördeki projelerde çalışmak isteyenler için.</p>
+        <p className="lead">
+          Fellowship alana yeni girenler için, staj sektördeki projelerde çalışmak isteyenler için.
+        </p>
         <div className="row">
           <FormLink kind="apply" className="btn">
             Başvur

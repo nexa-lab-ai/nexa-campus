@@ -4,6 +4,34 @@ import { PEOPLE, colorOf } from '../content/team';
 
 export type ModelHandle = { progress: (p: number) => void; opening: (px: number) => void; poke: (id: string) => void };
 
+/** The line from the label's edge to its object, as on a technical drawing. x and y are canvas pixels. */
+function drawLeader(el: HTMLElement | null, id: string, x: number, y: number, settled: number) {
+  if (!el) return;
+  const card = id && settled > 0 ? document.querySelector(`#durak-${id} .sheet`) : null;
+  const box = el.parentElement!.getBoundingClientRect();
+  const r = card?.getBoundingClientRect();
+  if (!r) {
+    el.style.opacity = '0';
+    return;
+  }
+  const [left, right, top, bottom] = [r.left - box.left, r.right - box.left, r.top - box.top, r.bottom - box.top];
+  let x0: number, y0: number, clear: boolean;
+  if (x > left && x < right) {
+    // the label lies below its object (phones): the line drops straight down to it
+    x0 = Math.min(Math.max(x, left + 24), right - 24);
+    y0 = top;
+    clear = top - y > 24;
+  } else {
+    x0 = left > x ? left : right;
+    y0 = Math.min(Math.max(y, top + 26), bottom - 26);
+    clear = Math.abs(x - x0) > 24;
+  }
+  el.style.opacity = clear ? String(settled) : '0';
+  el.style.width = Math.hypot(x - x0, y - y0) + 'px';
+  el.style.transform = `translate(${x0}px, ${y0}px) rotate(${Math.atan2(y - y0, x - x0)}rad)`;
+  el.style.setProperty('--c', getComputedStyle(card!.parentElement!).getPropertyValue('--c') || '#ffd21f');
+}
+
 /** The live 3D model behind the page. Loaded on demand; `onFail` switches the page to still pictures. */
 export default function Model({
   ref,
@@ -20,6 +48,7 @@ export default function Model({
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const [ready, setReady] = useState(false);
+  const line = useRef<HTMLElement>(null);
   const cb = useRef({ start, onPick, onFail });
   useEffect(() => {
     cb.current = { start, onPick, onFail };
@@ -44,6 +73,7 @@ export default function Model({
           colors: Object.fromEntries(PEOPLE.map(p => [p.id, colorOf(p.id)])),
           looks: Object.fromEntries(PEOPLE.map(p => [p.id, p.avatar])),
           onReady: () => setReady(true),
+          onAnchor: (id, x, y, settled) => drawLeader(line.current, id, x, y, settled),
           onPick: id => cb.current.onPick(id)
         });
         const from = cb.current.start();
@@ -62,5 +92,9 @@ export default function Model({
     };
   }, []);
 
-  return <div ref={host} className={'model' + (ready ? ' ready' : '')} aria-hidden="true" />;
+  return (
+    <div ref={host} className={'model' + (ready ? ' ready' : '')} aria-hidden="true">
+      <i ref={line} className="leader" />
+    </div>
+  );
 }

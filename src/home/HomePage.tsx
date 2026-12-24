@@ -59,6 +59,7 @@ function StopSection({
 export default function HomePage({ start }: { start?: string }) {
   const calm = useMedia('(prefers-reduced-motion: reduce)');
   const narrow = useMedia('(max-width: 860px)');
+  const title = narrow ? 62 : 92;
   const [failed, setFailed] = useState(() => !webgl());
   const still = calm || failed;
   const root = useRef<HTMLDivElement>(null);
@@ -115,7 +116,9 @@ export default function HomePage({ start }: { start?: string }) {
       // far jumps cut straight there; a smooth scroll past ten rooms would only be a blur
       const near = Math.abs(r.top) < innerHeight * 3.2;
       const nav = document.querySelector('.nav')?.clientHeight ?? 0;
-      const top = scrollY + r.top - nav + Math.max(0, (r.height - innerHeight + nav) / 2);
+      // phones: start at the top of the section, where the object is; the text follows below
+      const over = matchMedia('(max-width: 860px)').matches ? 0 : Math.max(0, (r.height - innerHeight + nav) / 2);
+      const top = scrollY + r.top - nav + over;
       window.scrollTo({ top, behavior: smooth && near && !calm ? 'smooth' : 'instant' });
     },
     [calm]
@@ -134,7 +137,12 @@ export default function HomePage({ start }: { start?: string }) {
   return (
     <div ref={root} className={'walk' + (still ? ' still' : '')}>
       {!still && (
-        <Model ref={model} start={() => ({ at: measure(), opening: opening() })} onPick={id => go(DESKS[id] || stopIndex(id) >= 0 ? id : 'giris')} onFail={() => setFailed(true)} />
+        <Model
+          ref={model}
+          start={() => ({ at: measure(), opening: opening() })}
+          onPick={id => go(DESKS[id] || stopIndex(id) >= 0 ? id : 'giris')}
+          onFail={() => setFailed(true)}
+        />
       )}
       <Ruler here={here} onGo={go} />
 
@@ -143,17 +151,16 @@ export default function HomePage({ start }: { start?: string }) {
           as="h1"
           id="baslik-giris"
           max={narrow ? 96 : 176}
-          vh={narrow ? 0.085 : 0.15}
+          vh={narrow ? 0.07 : 0.118}
           lines={
             narrow
-              ? ['Uygulama,', 'otomasyon', 've yapay zekâ', 'ajanı yapıyoruz']
-              : ['Uygulama, otomasyon', 've yapay zekâ ajanı yapıyoruz']
+              ? ['Uygulama,', 'otomasyon ve', 'yapay zekâ', 'ajanı yapıyoruz']
+              : ['Uygulama, otomasyon ve', 'yapay zekâ ajanı yapıyoruz']
           }
         />
         <div className="hero-row">
           <p className="hero-lead">
-            NEXA yedi kişilik bir ekip. Kendi ürünlerimizi çıkarıyor, senin işin için yazılım geliştiriyoruz. İstanbul’dan
-            yönetiliyor, uzaktan çalışıyoruz.
+            NEXA yedi kişilik bir ekip. Kendi ürünlerimizi çıkarıyor, senin işin için yazılım geliştiriyoruz.
           </p>
           <p className="legend">
             <i aria-hidden="true" />
@@ -168,7 +175,15 @@ export default function HomePage({ start }: { start?: string }) {
             </button>
           </div>
         </div>
-        {still && <img className="stop-still" src={`${base}maket/giris.webp`} alt="NEXA kampüsünün maketi" width={1200} height={900} />}
+        {still && (
+          <img
+            className="stop-still"
+            src={`${base}maket/giris.webp`}
+            alt="NEXA kampüsünün maketi"
+            width={1600}
+            height={800}
+          />
+        )}
       </section>
 
       {WORKS.map(w => (
@@ -177,7 +192,17 @@ export default function HomePage({ start }: { start?: string }) {
             <span>{w.kind}</span>
             <span className={'state' + (w.live ? ' live' : '')}>{w.status}</span>
           </p>
-          <Kesim id={'baslik-' + w.id} max={92} lines={[w.name]} />
+          <Kesim id={'baslik-' + w.id} max={title} lines={[w.name]} />
+          {w.shot && (
+            <img
+              className="shot"
+              src={`${base}isler/${w.id}.webp`}
+              alt={w.shot}
+              width={960}
+              height={442}
+              loading="lazy"
+            />
+          )}
           <p>{w.text}</p>
           {w.note && <p className="fine">{w.note}</p>}
           <div className="row">
@@ -199,7 +224,7 @@ export default function HomePage({ start }: { start?: string }) {
               <span className="who">{p.role || teamOf(p.team).one}</span>
               <span>{p.school.split(' · ')[0]}</span>
             </p>
-            <Kesim id={'baslik-' + p.id} max={92} lines={[firstName(p)]} />
+            <Kesim id={'baslik-' + p.id} max={title} lines={[firstName(p)]} />
             <p>{d.text}</p>
             <p className="on-desk">
               <span>Masasında</span> {d.object}
@@ -219,7 +244,7 @@ export default function HomePage({ start }: { start?: string }) {
           <span>Ortak iş, açık kaynak</span>
           <span className="state live">GitHub’da</span>
         </p>
-        <Kesim id="baslik-bench" max={92} lines={['NEXA-Bench']} />
+        <Kesim id="baslik-bench" max={title} lines={['NEXA-Bench']} />
         <p>
           Dil, görsel ve video modellerini kendi sorularımızla ölçüyoruz. Beş kişi beş alan yazıyor; her soru, incelenen
           bir pull request ile ekleniyor.
@@ -244,7 +269,7 @@ export default function HomePage({ start }: { start?: string }) {
         <p className="sheet-top">
           <span>Nasıl çalışıyoruz</span>
         </p>
-        <Kesim id="baslik-hafta" max={84} lines={['Cuma görev,', 'pazar demo']} />
+        <Kesim id="baslik-hafta" max={narrow ? 58 : 84} lines={['Cuma görev,', 'pazar demo']} />
         <dl className="week-list">
           {WEEK.map(w => (
             <div key={w.day}>
@@ -260,7 +285,7 @@ export default function HomePage({ start }: { start?: string }) {
           <span>Başvuru</span>
           <span className={'state' + (open ? ' live' : '')}>{open ? 'Açık' : 'Sıradaki dönem için'}</span>
         </p>
-        <Kesim id="baslik-basvur" max={92} lines={['Bu masa boş']} />
+        <Kesim id="baslik-basvur" max={title} lines={['Bu masa boş']} />
         <p>
           {open
             ? `Son başvuru günü ${dateTR(PROGRAM.deadline)}. Sonuçlar ${dateTR(PROGRAM.results)} tarihinde e-postayla gelir.`
@@ -288,7 +313,7 @@ export default function HomePage({ start }: { start?: string }) {
         <p className="sheet-top">
           <span>İletişim</span>
         </p>
-        <Kesim id="baslik-iletisim" max={84} lines={['Ne lazım,', 'bize yaz']} />
+        <Kesim id="baslik-iletisim" max={narrow ? 58 : 84} lines={['Ne lazım,', 'bize yaz']} />
         <ol className="steps">
           {STEPS.map(s => (
             <li key={s.title}>

@@ -5,8 +5,8 @@ import { TEAMS } from '../content/team';
 import { NAMES, ORDER, ZONES, type Category } from '../campus/engine';
 
 const Campus = lazy(() => import('../campus/Campus'));
-const FILTERS: { id: Category | 'all'; label: string; color: string }[] = [
-  { id: 'all', label: 'Tüm ofis', color: '#ffffff' },
+const FILTERS: { id: Category | 'all'; label: string; color?: string }[] = [
+  { id: 'all', label: 'Tüm ofis' },
   ...TEAMS.map(t => ({ id: t.id, label: t.label, color: t.color })),
   { id: 'asistan', label: 'Ajanlar', color: '#9d8cff' }
 ];
@@ -68,7 +68,7 @@ export default function LabPage() {
                 className={filter === f.id ? 'on' : ''}
                 onClick={() => setFilter(f.id)}
               >
-                <i style={{ background: f.color }} />
+                {f.color && <i style={{ background: f.color }} />}
                 {f.label}
               </button>
             ))}

@@ -1,6 +1,5 @@
 import { useEffect, type CSSProperties } from 'react';
 import FormLink from '../components/FormLink';
-import Kesim from '../components/Kesim';
 import { DESKS } from '../content/home';
 import { PEOPLE, colorOf, firstName, profile, teamOf, type Links, type Person } from '../content/team';
 
@@ -28,11 +27,9 @@ function Row({ person }: { person: Person }) {
         />
       </figure>
       <div className="member-text">
-        <p className="sheet-top">
-          <span className="who">{p?.role || teamOf(person.team).one}</span>
-        </p>
         <h2>{person.name}</h2>
-        {p?.school && <p className="fine">{p.school}</p>}
+        <p className="who">{p?.role || teamOf(person.team).one}</p>
+        {p?.school && <p className="fine">{p.school.replaceAll(' · ', ', ')}</p>}
         {p?.bio && <p>{p.bio}</p>}
         {p?.skills.length ? (
           <p className="fine">
@@ -74,7 +71,7 @@ export default function TeamPage() {
     <>
       <section className="wrap page-head">
         <div className="apply-head">
-          <Kesim as="h1" max={110} lines={['Yedi kişi,', 'yedi masa']} />
+          <h1 className="title">Yedi kişilik bir ekip</h1>
           <p className="lead">
             Bir kurucu, {count('fellow')} fellow ve {count('stajyer')} stajyer. Fotoğraflar maketten: herkesin masasında
             kendi işinden bir obje duruyor.
@@ -87,7 +84,7 @@ export default function TeamPage() {
         ))}
       </section>
       <section className="wrap page-end">
-        <Kesim max={72} lines={['Sekizinci masa boş']} />
+        <h2 className="title">Sekizinci masa boş</h2>
         <p className="lead">
           Fellowship alana yeni girenler için, staj sektördeki projelerde çalışmak isteyenler için.
         </p>

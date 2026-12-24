@@ -84,8 +84,9 @@ room("warroom", "War room", (50, 14, 62, 21), "#ff6b6b", [door("right", 16.0, 17
 room("studyo", "İçerik stüdyosu", (50, 21, 62, 27), "#ff5a8a", [door("bottom", 55.2, 56.8), door("right", 23.4, 25.0)])
 # Ön sıra y 29..44: proje odaları (2x3 oda), oyun, spor, lab
 BX = [(0, 9), (9, 18), (18, 27)]
-PROJECTS = [("dayframe", "Dayframe", "#a273ff"), ("spotbox", "SpotBox", "#8fc3e6"), ("digidaze", "DigiDaze", "#ff9a4d"),
-            ("solbound", "Solbound", "#e8683a"), ("findthebest", "FindTheBest", "#e0bd74"), ("bench", "NEXA-Bench", "#6fd3b0")]
+PROJECTS = [("uygulama", "Uygulama atölyesi", "#a273ff"), ("otomasyon", "Otomasyon atölyesi", "#8fc3e6"),
+            ("ajan", "Ajan atölyesi", "#ff9a4d"), ("prototip", "Prototip atölyesi", "#e8683a"),
+            ("tasarim", "Tasarım atölyesi", "#e0bd74"), ("bench", "NEXA-Bench", "#6fd3b0")]
 for i, (pid, zname, color) in enumerate(PROJECTS):
     x0, x1 = BX[i % 3]
     y0, y1 = (29, 35.5) if i < 3 else (37.5, 44)

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import Logo from './components/Logo';
-import Kesim from './components/Kesim';
 import HomePage from './home/HomePage';
 import LabPage from './pages/LabPage';
 import TeamPage from './pages/TeamPage';
@@ -13,8 +12,8 @@ import FormLink from './components/FormLink';
 import { CONTACT } from './content/site';
 
 type Tab = 'nexa' | 'lab' | 'ekip' | 'basvur' | 'iletisim' | 'test' | 'arsiv' | 'yok';
-/** Shortcuts into the walk on the home page: #/isler opens it at the first product. */
-const HOME_AT: Record<string, string> = { isler: 'dayframe', nasil: 'hafta' };
+/** Shortcuts into the walk on the home page: #/isler opens it at the first service. */
+const HOME_AT: Record<string, string> = { isler: 'uygulama', nasil: 'hafta' };
 const segment = () => (location.hash.startsWith('#/') ? location.hash.slice(2).split(/[/?]/) : ['']);
 const tabFromHash = (): Tab => {
   const [seg, sub] = segment();
@@ -80,7 +79,7 @@ export default function App() {
           <Logo />
         </a>
         <nav className="nav-links" aria-label="Bölümler">
-          {link('#/isler', 'İşler', seg === 'isler')}
+          {link('#/isler', 'Hizmetler', seg === 'isler')}
           {link('#/ekip', 'Ekip', tab === 'ekip')}
           {link('#/lab', 'Canlı ofis', tab === 'lab')}
           {link('#/basvur', 'Başvur', tab === 'basvur')}
@@ -102,7 +101,7 @@ export default function App() {
           <ArsivPage key={hash} />
         ) : tab === 'yok' ? (
           <section className="wrap notfound">
-            <Kesim as="h1" lines={['Bu oda', 'makette yok']} />
+            <h1 className="title">Bu sayfa bulunamadı</h1>
             <p className="lead">Aradığın bölüm taşınmış ya da hiç olmamış olabilir.</p>
             <div className="row">
               <a className="btn" href="#/">
@@ -129,7 +128,7 @@ export default function App() {
           </div>
           <nav aria-label="Site haritası">
             <h2>Site</h2>
-            <a href="#/isler">İşler</a>
+            <a href="#/isler">Hizmetler</a>
             <a href="#/ekip">Ekip</a>
             <a href="#/lab">Canlı ofis</a>
             <a href="#/arsiv">Arşiv: kayıt, başvuru, sınav</a>

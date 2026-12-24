@@ -31,7 +31,7 @@
       "team": "fellow",
       "role": "",
       "school": "Muğla Sıtkı Koçman Üniversitesi · Bilgisayar Mühendisliği · 2. sınıf",
-      "bio": "",
+      "bio": "Son dönemde ağırlıklı olarak yapay zekâ ve yazılım geliştirme üzerine çalışıyor; üretmeyi ve yaptığı işin sonucunu görmeyi seviyor. Mesajları, konuşma kayıtlarını ve belgeleri düzenli veriye çeviren yapay zekâ araçları geliştiriyor. LoversGG takımıyla METU NASA Space Apps’e katıldı. Bu dönem ekiple proje geliştirip yeni yetkinlikler kazanmayı hedefliyor.",
       "focus": "",
       "skills": ["Python", "Java", "OOP", "Figma", "Veri yapıları"],
       "links": {
@@ -78,12 +78,12 @@
       "name": "Kutay Necdet Şen",
       "team": "fellow",
       "role": "",
-      "school": "İstanbul Beykent Üniversitesi · Bilgisayar Mühendisliği",
-      "bio": "Full-stack web ve mobil uygulama geliştiriyor. YOLO, OCR ve NER modellerini birleştiren görsel tabanlı ürün tanıma ve akıllı perakende simülasyon sistemini ve Flux-door web platformunun yönetim panelini geliştirdi. Atez Yazılım Teknolojileri’nde Node.js, LoopBack 4, TypeScript ve PostgreSQL ile REST API stajı yaptı.",
+      "school": "İstanbul Beykent Üniversitesi · Bilgisayar Mühendisliği · 4. sınıf",
+      "bio": "Full-stack web ve mobil uygulama geliştiriyor. YOLO, OCR ve NER modellerini birleştirip ürünü görüntüden tanıyan bir akıllı perakende simülasyonu, işletmeler için misafir kayıt ve otomasyon sistemleri ve Flux-door web platformunun yönetim panelini geliştirdi. Atez Yazılım Teknolojileri’nde Node.js, LoopBack 4, TypeScript ve PostgreSQL ile REST API stajı yaptı.",
       "focus": "",
       "skills": ["Python", "JavaScript", "TypeScript", "Node.js", "PostgreSQL", "Docker"],
       "links": {
-        "linkedin": "",
+        "linkedin": "https://www.linkedin.com/in/kutaynecdet%C5%9Fen/",
         "github": "https://github.com/007Kutay",
         "portfolio": "",
         "email": ""

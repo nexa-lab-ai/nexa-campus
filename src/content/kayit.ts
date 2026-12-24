@@ -6,7 +6,7 @@
 export type Role = 'fellow-1' | 'fellow-2' | 'stajyer';
 
 export const KAYIT = {
-  active: true,
+  active: false,
   term: 'NEXA Lab 2. Ekip Alımı',
   deadline: '9 Aralık 2026 Çarşamba 23.59',
   roles: [
@@ -55,7 +55,9 @@ export const ARSIV = {
     {
       id: 'kayit',
       title: 'Kayıt',
-      text: 'Kabul aldıysan: tek form. Bilgilerin, rolün, KVKK ve Taahhütname.',
+      text: KAYIT.active
+        ? 'Kabul aldıysan: tek form. Bilgilerin, rolün, KVKK ve Taahhütname.'
+        : 'Bu dönemin kabul kaydı tamamlandı, form kapalı.',
       color: 'var(--mint)'
     },
     {

@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import FormLink from '../components/FormLink';
-import Kesim from '../components/Kesim';
 import { CONTACT } from '../content/site';
-import { BENCH, DESKS, STEPS, WEEK, WORKS } from '../content/home';
+import { BENCH, DESKS, SERVICES, STEPS, WEEK } from '../content/home';
 import { PROGRAM, dateTR, isOpen } from '../content/program';
 import { PEOPLE, colorOf, firstName, teamOf } from '../content/team';
 import { STOPS, stopIndex } from '../maket/plan';
 import { useMedia } from '../lib/useMedia';
 import Model, { type ModelHandle } from './Model';
-import Ruler from './Ruler';
+import StopIndex from './StopIndex';
 
 const webgl = (() => {
   let ok: boolean | undefined;
@@ -58,8 +57,6 @@ function StopSection({
 
 export default function HomePage({ start }: { start?: string }) {
   const calm = useMedia('(prefers-reduced-motion: reduce)');
-  const narrow = useMedia('(max-width: 860px)');
-  const title = narrow ? 62 : 92;
   const [failed, setFailed] = useState(() => !webgl());
   const still = calm || failed;
   const root = useRef<HTMLDivElement>(null);
@@ -80,9 +77,9 @@ export default function HomePage({ start }: { start?: string }) {
     return at.length - 1;
   }, []);
 
-  /** Lower edge of the opening text, measured from the top of the model's canvas at scroll 0. */
+  /** Lower edge of the opening text, measured from the top of the model's canvas at scroll 0. Phones put the model below it. */
   const opening = useCallback(() => {
-    const row = root.current?.querySelector('.hero-row');
+    const row = root.current?.querySelector('.hero-more');
     return row ? row.getBoundingClientRect().bottom - (root.current?.getBoundingClientRect().top ?? 0) : 0;
   }, []);
 
@@ -95,6 +92,13 @@ export default function HomePage({ start }: { start?: string }) {
         const p = measure();
         model.current?.progress(p);
         model.current?.opening(opening());
+        // beside the model there is room for the text only while the model stands still
+        const more = root.current?.querySelector<HTMLElement>('.hero-more');
+        if (more) {
+          const seen = still || innerWidth <= 860 ? 1 : Math.max(0, 1 - p * 5);
+          more.style.opacity = String(seen);
+          more.style.visibility = seen ? '' : 'hidden';
+        }
         setHere(Math.round(p));
       });
     };
@@ -106,7 +110,7 @@ export default function HomePage({ start }: { start?: string }) {
       window.removeEventListener('scroll', on);
       window.removeEventListener('resize', on);
     };
-  }, [measure, opening]);
+  }, [measure, opening, still]);
 
   const go = useCallback(
     (id: string, smooth = true) => {
@@ -144,34 +148,23 @@ export default function HomePage({ start }: { start?: string }) {
           onFail={() => setFailed(true)}
         />
       )}
-      <Ruler here={here} onGo={go} />
+      <StopIndex here={here} onGo={go} />
 
       <section id={sectionId('giris')} data-stop="giris" className="stop hero" aria-labelledby="baslik-giris">
-        <Kesim
-          as="h1"
-          id="baslik-giris"
-          max={narrow ? 96 : 176}
-          vh={narrow ? 0.07 : 0.118}
-          lines={
-            narrow
-              ? ['Uygulama,', 'otomasyon ve', 'yapay zekâ', 'ajanı yapıyoruz']
-              : ['Uygulama, otomasyon ve', 'yapay zekâ ajanı yapıyoruz']
-          }
-        />
-        <div className="hero-row">
-          <p className="hero-lead">
-            NEXA yedi kişilik bir ekip. Kendi ürünlerimizi çıkarıyor, senin işin için yazılım geliştiriyoruz.
-          </p>
-          <p className="legend">
-            <i aria-hidden="true" />
-            Aşağıdaki maketin beyazı mimari, renkleri gerçek: yaptığımız işler ve onları yapan insanlar.
+        <h1 id="baslik-giris" className="title">
+          İşine özel uygulama, otomasyon ve yapay zekâ ajanı
+        </h1>
+        <div className="hero-more">
+          <p>
+            Yedi kişilik bir ekibiz. İşinin nasıl yürüdüğünü birlikte çıkarıyor, yazılımını kuruyor ve her hafta çalışan
+            bir parça teslim ediyoruz.
           </p>
           <div className="row">
             <FormLink kind="contact" preset="proje" className="btn">
               Projeni anlat
             </FormLink>
-            <button type="button" className="btn ghost" onClick={() => go('dayframe')}>
-              Makete gir
+            <button type="button" className="btn ghost" onClick={() => go('uygulama')}>
+              Neler yapıyoruz
             </button>
           </div>
         </div>
@@ -179,37 +172,33 @@ export default function HomePage({ start }: { start?: string }) {
           <img
             className="stop-still"
             src={`${base}maket/giris.webp`}
-            alt="NEXA kampüsünün maketi"
+            alt="NEXA kampüsünün beyaz maketi: dört iş masası, yedi kişinin masası, ölçüm odası ve amfi"
             width={1600}
             height={800}
           />
         )}
       </section>
 
-      {WORKS.map(w => (
+      {SERVICES.map(w => (
         <StopSection key={w.id} id={w.id} still={still}>
-          <p className="sheet-top">
-            <span>{w.kind}</span>
-            <span className={'state' + (w.live ? ' live' : '')}>{w.status}</span>
-          </p>
-          <Kesim id={'baslik-' + w.id} max={title} lines={[w.name]} />
-          {w.shot && (
-            <img
-              className="shot"
-              src={`${base}isler/${w.id}.webp`}
-              alt={w.shot}
-              width={960}
-              height={442}
-              loading="lazy"
-            />
-          )}
+          <h2 id={'baslik-' + w.id} className="title">
+            {w.name}
+          </h2>
           <p>{w.text}</p>
-          {w.note && <p className="fine">{w.note}</p>}
+          {w.uses && (
+            <p className="fine">
+              <b>Kullandıklarımız:</b> {w.uses}
+            </p>
+          )}
           <div className="row">
-            {w.link && (
-              <a className="btn ink" href={w.link.href} target="_blank" rel="noreferrer">
+            {w.link ? (
+              <a className="btn" href={w.link.href}>
                 {w.link.label}
               </a>
+            ) : (
+              <FormLink kind="contact" preset="proje" className="btn">
+                Projeni anlat
+              </FormLink>
             )}
             {poke(w.id, w.poke)}
           </div>
@@ -220,17 +209,18 @@ export default function HomePage({ start }: { start?: string }) {
         const d = DESKS[p.id];
         return (
           <StopSection key={p.id} id={p.id} still={still} color={colorOf(p.id)}>
-            <p className="sheet-top">
-              <span className="who">{p.role || teamOf(p.team).one}</span>
-              <span>{p.school.split(' · ')[0]}</span>
+            <h2 id={'baslik-' + p.id} className="title">
+              {firstName(p)}
+            </h2>
+            <p className="who">
+              {p.role || teamOf(p.team).one}, {p.school.split(' · ')[0]}
             </p>
-            <Kesim id={'baslik-' + p.id} max={title} lines={[firstName(p)]} />
             <p>{d.text}</p>
             <p className="on-desk">
               <span>Masasında</span> {d.object}
             </p>
             <div className="row">
-              <a className="btn ink" href={'#/ekip/' + p.id}>
+              <a className="btn" href={'#/ekip/' + p.id}>
                 {firstName(p)} hakkında
               </a>
               {poke(p.id, d.poke)}
@@ -240,14 +230,12 @@ export default function HomePage({ start }: { start?: string }) {
       })}
 
       <StopSection id="bench" still={still} wide>
-        <p className="sheet-top">
-          <span>Ortak iş, açık kaynak</span>
-          <span className="state live">GitHub’da</span>
-        </p>
-        <Kesim id="baslik-bench" max={title} lines={['NEXA-Bench']} />
+        <h2 id="baslik-bench" className="title">
+          NEXA-Bench
+        </h2>
         <p>
-          Dil, görsel ve video modellerini kendi sorularımızla ölçüyoruz. Beş kişi beş alan yazıyor; her soru, incelenen
-          bir pull request ile ekleniyor.
+          Ekibin açık kaynak ortak işi. Dil, görsel ve video modellerini kendi sorularımızla ölçüyoruz. Beş kişi beş
+          alan yazıyor; her soru, incelenen bir pull request ile ekleniyor.
         </p>
         <ul className="fields">
           {BENCH.fields.map(f => (
@@ -258,7 +246,7 @@ export default function HomePage({ start }: { start?: string }) {
           ))}
         </ul>
         <div className="row">
-          <a className="btn ink" href={BENCH.url} target="_blank" rel="noreferrer">
+          <a className="btn" href={BENCH.url} target="_blank" rel="noreferrer">
             Sorulara bak
           </a>
           {poke('bench', 'Sıradakini ölç')}
@@ -266,10 +254,9 @@ export default function HomePage({ start }: { start?: string }) {
       </StopSection>
 
       <StopSection id="hafta" still={still} wide>
-        <p className="sheet-top">
-          <span>Nasıl çalışıyoruz</span>
-        </p>
-        <Kesim id="baslik-hafta" max={narrow ? 58 : 84} lines={['Cuma görev,', 'pazar demo']} />
+        <h2 id="baslik-hafta" className="title">
+          Cuma görev, pazar demo
+        </h2>
         <dl className="week-list">
           {WEEK.map(w => (
             <div key={w.day}>
@@ -281,11 +268,9 @@ export default function HomePage({ start }: { start?: string }) {
       </StopSection>
 
       <StopSection id="basvur" still={still} wide>
-        <p className="sheet-top">
-          <span>Başvuru</span>
-          <span className={'state' + (open ? ' live' : '')}>{open ? 'Açık' : 'Sıradaki dönem için'}</span>
-        </p>
-        <Kesim id="baslik-basvur" max={title} lines={['Bu masa boş']} />
+        <h2 id="baslik-basvur" className="title">
+          Sıradaki masa senin olabilir
+        </h2>
         <p>
           {open
             ? `Son başvuru günü ${dateTR(PROGRAM.deadline)}. Sonuçlar ${dateTR(PROGRAM.results)} tarihinde e-postayla gelir.`
@@ -295,14 +280,14 @@ export default function HomePage({ start }: { start?: string }) {
           <div>
             <h3>Fellowship</h3>
             <p>Alana yeni girenler için. 3 ay sürer, haftada 12–20 saat ister, ücretsizdir. CV istemiyoruz.</p>
-            <FormLink kind="apply" preset="fellow" className="btn">
+            <FormLink kind="apply" preset="fellow" className="btn small">
               Fellowship’e başvur
             </FormLink>
           </div>
           <div>
             <h3>Staj</h3>
             <p>Sektördeki projelerde çalışırsın, her hafta geri dönüş alırsın. CV linki gerekir.</p>
-            <FormLink kind="apply" preset="stajyer" className="btn">
+            <FormLink kind="apply" preset="stajyer" className="btn ghost small">
               Staja başvur
             </FormLink>
           </div>
@@ -310,10 +295,9 @@ export default function HomePage({ start }: { start?: string }) {
       </StopSection>
 
       <StopSection id="iletisim" still={still} wide>
-        <p className="sheet-top">
-          <span>İletişim</span>
-        </p>
-        <Kesim id="baslik-iletisim" max={narrow ? 58 : 84} lines={['Ne lazım,', 'bize yaz']} />
+        <h2 id="baslik-iletisim" className="title">
+          Bir proje nasıl ilerliyor
+        </h2>
         <ol className="steps">
           {STEPS.map(s => (
             <li key={s.title}>
@@ -335,10 +319,10 @@ export default function HomePage({ start }: { start?: string }) {
             adresine yaz.
           </p>
           <div className="row">
-            <FormLink kind="contact" preset="sponsorluk" className="btn ink">
+            <FormLink kind="contact" preset="sponsorluk" className="btn ghost">
               Sponsorluk
             </FormLink>
-            <FormLink kind="contact" preset="isbirligi" className="btn ink">
+            <FormLink kind="contact" preset="isbirligi" className="btn ghost">
               İşbirliği
             </FormLink>
           </div>

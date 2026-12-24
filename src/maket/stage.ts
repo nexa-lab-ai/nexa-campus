@@ -15,32 +15,35 @@ import {
   tree,
   weekScreen
 } from './desks';
-import { MAT, clamp, clearMaterials, damp, lerp, smooth } from './kit';
+import { GROUND, clamp, clearMaterials, damp, inkable, lerp, smooth } from './kit';
 import { AMFI_AT, BENCH_AT, DESK_AT, DESK_H, EMPTY_AT, PLINTH_H, POST_AT, STOPS, WORK_AT, stopIndex } from './plan';
-import { caliper, dayframe, digidaze, findthebest, solbound, spotbox, type Burst, type Prop } from './works';
+import { agent, application, automation, caliper, prototype, type Burst, type Prop } from './works';
 
 export type StageOptions = {
   /** person id -> colour */
   colors: Record<string, string>;
-  /** person id -> hair and accessory chosen in the profile form */
-  looks: Record<string, { style: string; acc: string }>;
+  /** person id -> hair chosen in the profile form */
+  hair: Record<string, string>;
   /** phones and small tablets: fewer pixels, smaller shadow map */
   low: boolean;
   onReady?: () => void;
   /** every frame: where the current subject meets its label's leader line, and how settled the view is (0..1) */
   onAnchor?: (id: string, x: number, y: number, settled: number) => void;
+  /** opening only: the object that is in colour right now, and where its name tag goes */
+  onTag?: (id: string, x: number, y: number, show: number) => void;
   /** an object was touched while it was not the current subject */
   onPick?: (id: string) => void;
 };
 
-const FOV = 30;
+const LENS = 30;
+/** Seconds each object stays in colour while nobody is pointing at the model. */
+const TURN = 2.6;
 /** Where a leader line touches each subject, in the subject's own space. People whose label is on their side are met themselves. */
 const ANCHOR: Record<string, [number, number, number]> = {
-  dayframe: [0.86, 0.95, 0.1],
-  spotbox: [-0.47, 0.45, 0.6],
-  digidaze: [0.88, 0.9, 0.2],
-  solbound: [-0.6, 0.9, 0],
-  findthebest: [0.96, 1, 0],
+  uygulama: [1.12, 0.8, 0.5],
+  otomasyon: [-1.18, 0.47, 0.3],
+  ajan: [1.08, 0.05, 0.1],
+  prototip: [-1.06, 0.75, 0],
   gorkem: [0.88, 0.05, 0],
   tuana: [0.1, 0.8, 0.1],
   mustafa: [0.96, 0.9, 0],
@@ -56,12 +59,15 @@ export class Stage {
   readonly canvas = document.createElement('canvas');
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
-  private camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 220);
-  private sun = new THREE.DirectionalLight('#fff7ea', 2.8);
+  private camera = new THREE.PerspectiveCamera(LENS, 1, 0.8, 700);
+  private sun = new THREE.DirectionalLight('#fff6ea', 3.3);
   private flash = new THREE.PointLight('#ffffff', 0, 26, 1.6);
   private props = new Map<string, Prop>();
   private crew!: ReturnType<typeof people>;
   private anchors = new Map<string, THREE.Object3D>();
+  /** how much of its own colour each object shows (kit.ts, inkable) */
+  private inks: { id: string; dial: { value: number }; at: THREE.Object3D; person: boolean }[] = [];
+  private pointed = -99;
   private ray = new THREE.Raycaster();
   private pointer = new THREE.Vector2();
   private look = new THREE.Vector2();
@@ -105,14 +111,13 @@ export class Stage {
     host.appendChild(this.canvas);
 
     const { scene } = this;
-    scene.background = new THREE.Color(MAT);
-    scene.fog = new THREE.Fog(MAT, 62, 120);
+    scene.background = new THREE.Color(GROUND);
+    scene.fog = new THREE.Fog(GROUND, 62, 120);
     const pm = new THREE.PMREMGenerator(r);
     scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.32;
+    scene.environmentIntensity = 0.24;
     pm.dispose();
-    // the mat throws a little green back up at the white board
-    scene.add(new THREE.HemisphereLight('#f4f6ff', '#a3b59c', 1.2));
+    scene.add(new THREE.HemisphereLight('#e9f0fa', '#a9a8a6', 0.98));
     const map = opt.low ? 1024 : 2048;
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(map, map);
@@ -146,11 +151,10 @@ export class Stage {
       this.props.set(id, prop);
     };
     const work = (id: string, p: Prop, turn = 0) => put(id, p, WORK_AT[id][0], PLINTH_H, WORK_AT[id][1], 1, turn);
-    work('dayframe', dayframe(), 0.2);
-    work('spotbox', spotbox(), -0.3);
-    work('digidaze', digidaze(burst), 0.26);
-    work('solbound', solbound(burst));
-    work('findthebest', findthebest(), 0.2);
+    work('uygulama', application(), 0.24);
+    work('otomasyon', automation(), -0.24);
+    work('ajan', agent(), 0.1);
+    work('prototip', prototype(), -0.22);
     const desk = (id: string, p: Prop, s: number, turn = 0) =>
       put(id, p, DESK_AT[id][0], DESK_H, DESK_AT[id][1] + 0.05, s, turn);
     desk('gorkem', miniCampus(), 0.8);
@@ -170,14 +174,13 @@ export class Stage {
     this.crew = people(
       ids.map((id, i) => {
         const [x, z] = DESK_AT[id];
-        const look = this.opt.looks[id];
+        const hair = this.opt.hair[id];
         const row = i > 3 ? 1 : 0;
         return {
           id,
           color: c(id),
           pose: (['show', 'hold', 'pocket', 'walk', 'pocket', 'hold', 'wave'] as const)[i],
-          hair: look?.style === 'long' || look?.style === 'short' ? look.style : 'short',
-          acc: look?.acc ?? '',
+          hair: hair === 'long' ? 'long' : 'short',
           desk: [x - 1.66, z + 0.2],
           // Görkem stands by the screen; the others take the steps
           seat:
@@ -189,6 +192,8 @@ export class Stage {
       this.scene
     );
     this.crew.objects.forEach(f => f.group.traverse(o => (o.userData.person = f.id)));
+    this.props.forEach((p, id) => this.inks.push({ id, dial: inkable(p.group), at: p.group, person: false }));
+    this.crew.objects.forEach(f => this.inks.push({ id: f.id, dial: inkable(f.group), at: f.group, person: true }));
     for (const s of STOPS) {
       const at = ANCHOR[s.id];
       const parent = at ? this.props.get(s.id)?.group : this.crew.objects.find(o => o.id === s.id)?.group;
@@ -220,6 +225,7 @@ export class Stage {
   private onMove = (e: PointerEvent) => {
     this.pointer.set((e.clientX / this.size.w) * 2 - 1, 1 - (e.clientY / this.size.h) * 2);
     if (e.pointerType === 'mouse' && e.target === this.canvas) {
+      this.pointed = this.time;
       this.hover = this.hit();
       this.canvas.style.cursor = this.hover ? 'pointer' : '';
     }
@@ -329,7 +335,7 @@ export class Stage {
   private step(now: number, dry = false) {
     const raw = now - this.last;
     this.last = now;
-    const dt = Math.min(raw / 1000, 0.05);
+    const dt = Math.min(Math.max(raw, 0) / 1000, 0.05);
     this.time += dt;
     this.frame++;
     this.at = Math.abs(this.goal - this.at) < 0.0004 ? this.goal : damp(this.at, this.goal, 7, dt);
@@ -351,6 +357,7 @@ export class Stage {
       id => p < 0.6 || Math.abs(stopIndex(id) - p) < 0.55,
       this.camera.position
     );
+    this.colour(p, dt);
     this.flash.intensity = this.flash.intensity < 0.05 ? 0 : damp(this.flash.intensity, 0, 6.5, dt);
 
     if (dry) return;
@@ -360,6 +367,50 @@ export class Stage {
     this.watch(raw);
   }
 
+  /** White model, coloured subject: only what the visitor is looking at shows its own colours. */
+  private colour(p: number, dt: number) {
+    const opening = this.centred ? 0 : clamp(1 - p * 2.5);
+    const meet = smooth(clamp(1.25 - Math.abs(p - WEEK) * 1.25));
+    let lit = '';
+    if (opening) {
+      // on phones the ends of the model run off the screen: those objects sit this one out
+      const tour = this.inks.filter(
+        k =>
+          !k.person &&
+          k.id !== 'basvur' &&
+          k.id !== 'iletisim' &&
+          k.id !== 'hafta' &&
+          Math.abs(k.at.getWorldPosition(this.corner).project(this.camera).x) < 0.92
+      );
+      if (this.time - this.pointed < 5) {
+        // the object nearest to the pointer, if it is close enough
+        let best = 110;
+        for (const k of tour) {
+          const v = k.at.getWorldPosition(this.corner).project(this.camera);
+          const d = Math.hypot(((v.x - this.pointer.x) / 2) * this.size.w, ((v.y - this.pointer.y) / 2) * this.size.h);
+          if (d < best) [best, lit] = [d, k.id];
+        }
+      } else if (tour.length) lit = tour[Math.floor(this.time / TURN) % tour.length].id;
+    }
+    for (const k of this.inks) {
+      const here = clamp(1.35 - Math.abs(stopIndex(k.id) - p) * 1.7) * (1 - opening);
+      const goal = Math.max(here, k.person ? meet : 0, k.id === lit ? opening : 0);
+      k.dial.value = damp(k.dial.value, goal, goal > k.dial.value ? 5 : 3, dt);
+    }
+    if (!this.opt.onTag) return;
+    const tagged = this.inks.find(k => !k.person && k.id === lit);
+    if (!tagged) return this.opt.onTag('', 0, 0, 0);
+    const v = tagged.at.getWorldPosition(this.corner);
+    v.y += 2.1;
+    v.project(this.camera);
+    this.opt.onTag(
+      lit,
+      ((v.x + 1) / 2) * this.size.w,
+      ((1 - v.y) / 2) * this.size.h,
+      opening * smooth(clamp(tagged.dial.value * 1.4 - 0.4))
+    );
+  }
+
   private pose() {
     const i = Math.min(Math.floor(this.at), STOPS.length - 2);
     const a = STOPS[i],
@@ -367,14 +418,15 @@ export class Stage {
     // dwell at each stop, travel in between
     const e = smooth(clamp((this.at - i - 0.16) / 0.68));
     const { w, h } = this.size;
-    // narrow windows step back so the subject fits; the opening always fills the width
-    const fit = (s: typeof a) => (s.whole ? clamp(1.62 / (w / h), 0.62, 2.3) : clamp(1.32 / (w / h), 1, 2.45));
+    // narrow windows step back so the subject fits
+    const fit = (s: typeof a) => (s.whole ? clamp(1.714 / (w / h), 0.94, 2.15) : clamp(1.32 / (w / h), 1, 2.45));
     const tall = lerp(fit(a), fit(b), e);
     const mix = (k: 0 | 1 | 2, key: 'pos' | 'tgt') => lerp(a[key][k], b[key][k], e);
     this.tgt.set(mix(0, 'tgt'), mix(1, 'tgt'), mix(2, 'tgt'));
     const hop = Math.hypot(a.tgt[0] - b.tgt[0], a.tgt[2] - b.tgt[2]);
     const lift = Math.sin(e * Math.PI) * Math.min(5, hop * 0.17);
     const c = this.camera.position.set(mix(0, 'pos'), mix(1, 'pos') + lift, mix(2, 'pos') + lift * 0.5);
+    this.camera.fov = lerp(a.lens ?? LENS, b.lens ?? LENS, e);
     const far = c.distanceTo(this.tgt);
     c.sub(this.tgt).multiplyScalar(tall).add(this.tgt);
     const sway = far * 0.028;
@@ -384,7 +436,7 @@ export class Stage {
     const side = lerp(a.side * (a.shift ?? 0.2), b.side * (b.shift ?? 0.2), e);
     const portrait = w / h < 0.95;
     // phones: the card covers the lower half, so the subject moves up; the opening has its headline on top instead
-    const down = (s: typeof a) => (s.whole ? this.openingDrop() : portrait ? -0.235 : 0);
+    const down = (s: typeof a) => (portrait ? (s.whole ? this.openingDrop() : -0.235) : (s.drop ?? 0));
     if (this.centred) this.camera.clearViewOffset();
     else this.camera.setViewOffset(w, h, portrait ? 0 : -side * w, -lerp(down(a), down(b), e) * h, w, h);
     const fog = this.scene.fog as THREE.Fog;
@@ -395,7 +447,7 @@ export class Stage {
     const az = (lerp(a.sun ?? 55, b.sun ?? 55, e) * Math.PI) / 180;
     const cover = lerp(a.cover ?? 7, b.cover ?? 7, e) * (tall > 1.2 ? 1.2 : 1) + Math.sin(e * Math.PI) * 3;
     this.sun.target.position.copy(this.tgt);
-    this.sun.position.set(-Math.cos(az) * 46, 52, Math.sin(az) * 34).add(this.tgt);
+    this.sun.position.set(-Math.cos(az) * 46, lerp(a.high ?? 52, b.high ?? 52, e), Math.sin(az) * 34).add(this.tgt);
     const s = this.sun.shadow.camera;
     if (Math.abs(s.right - cover) > 0.02) {
       s.left = s.bottom = -cover;
@@ -414,7 +466,7 @@ export class Stage {
     this.opt.onAnchor(id, ((v.x + 1) / 2) * this.size.w, ((1 - v.y) / 2) * this.size.h, clamp(2.8 - away * 8));
   }
 
-  /** How far the whole model has to move down so that its back wall starts below the headline. */
+  /** Phones: how far the whole model has to move down so that its back wall starts below the opening text. */
   private openingDrop() {
     if (this.centred) return 0;
     const { h } = this.size;
@@ -422,7 +474,7 @@ export class Stage {
     this.camera.updateMatrixWorld();
     let top = h;
     for (const x of [-21, 21]) top = Math.min(top, ((1 - this.corner.set(x, 2.2, -13).project(this.camera).y) / 2) * h);
-    return clamp((this.opening + 22 - top) / h, 0, 0.5);
+    return clamp((this.opening + 22 - top) / h, -0.2, 0.6);
   }
 
   /** Too slow for a while: render fewer pixels. It only ever steps down, so the picture never flickers between sizes. */

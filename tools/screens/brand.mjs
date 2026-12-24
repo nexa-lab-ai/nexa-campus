@@ -34,8 +34,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   await page.goto(base + '?fps', { waitUntil: 'networkidle' });
   await page.addStyleTag({
-    content: `.nav nav,.nav .btn,.ruler,.hero-row > :not(.hero-lead){display:none!important}
-      .hero{padding-top:14px!important} .hero-lead{max-width:none!important;font-size:25px!important}`
+    content: `.nav nav,.nav .btn,.index,.tag,.hero-more{display:none!important}
+      .hero{padding-top:10px!important} .hero .title{font-size:58px!important}`
   });
   await page.waitForFunction(() => document.querySelector('.model.ready'));
   await page.evaluate(() => window.dispatchEvent(new window.Event('resize')));

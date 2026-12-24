@@ -1,6 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import type { Stage } from '../maket/stage';
 import { PEOPLE, colorOf } from '../content/team';
+import { nameOf, objectOf } from './names';
 
 export type ModelHandle = { progress: (p: number) => void; opening: (px: number) => void; poke: (id: string) => void };
 
@@ -29,7 +30,23 @@ function drawLeader(el: HTMLElement | null, id: string, x: number, y: number, se
   el.style.opacity = clear ? String(settled) : '0';
   el.style.width = Math.hypot(x - x0, y - y0) + 'px';
   el.style.transform = `translate(${x0}px, ${y0}px) rotate(${Math.atan2(y - y0, x - x0)}rad)`;
-  el.style.setProperty('--c', getComputedStyle(card!.parentElement!).getPropertyValue('--c') || '#ffd21f');
+  el.style.setProperty('--c', getComputedStyle(card!.parentElement!).getPropertyValue('--c') || '#171b1d');
+}
+
+/** Opening: the name of the object that is in colour, floating over it. */
+function drawTag(el: HTMLElement | null, id: string, x: number, y: number, show: number) {
+  if (!el) return;
+  el.style.opacity = String(show);
+  if (!id || !show) return;
+  if (el.dataset.id !== id) {
+    el.dataset.id = id;
+    el.children[0].textContent = nameOf(id);
+    el.children[1].textContent = objectOf(id);
+  }
+  // never past the edge of the window
+  const half = el.offsetWidth / 2 + 8;
+  x = Math.min(Math.max(x, half), innerWidth - half);
+  el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
 }
 
 /** The live 3D model behind the page. Loaded on demand; `onFail` switches the page to still pictures. */
@@ -49,6 +66,7 @@ export default function Model({
   const stage = useRef<Stage | null>(null);
   const [ready, setReady] = useState(false);
   const line = useRef<HTMLElement>(null);
+  const tag = useRef<HTMLParagraphElement>(null);
   const cb = useRef({ start, onPick, onFail });
   useEffect(() => {
     cb.current = { start, onPick, onFail };
@@ -71,9 +89,10 @@ export default function Model({
         const s = new m.Stage(el, {
           low,
           colors: Object.fromEntries(PEOPLE.map(p => [p.id, colorOf(p.id)])),
-          looks: Object.fromEntries(PEOPLE.map(p => [p.id, p.avatar])),
+          hair: Object.fromEntries(PEOPLE.map(p => [p.id, p.avatar.style])),
           onReady: () => setReady(true),
           onAnchor: (id, x, y, settled) => drawLeader(line.current, id, x, y, settled),
+          onTag: (id, x, y, show) => drawTag(tag.current, id, x, y, show),
           onPick: id => cb.current.onPick(id)
         });
         const from = cb.current.start();
@@ -95,6 +114,10 @@ export default function Model({
   return (
     <div ref={host} className={'model' + (ready ? ' ready' : '')} aria-hidden="true">
       <i ref={line} className="leader" />
+      <p ref={tag} className="tag">
+        <b />
+        <span />
+      </p>
     </div>
   );
 }

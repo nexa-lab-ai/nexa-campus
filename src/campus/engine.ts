@@ -180,8 +180,15 @@ export function shortName(id: string) {
   const m = NAMES[id];
   return m.kind === 'agent' ? displayName(id) : m.name.split(' ')[0];
 }
-/** One shared room per project (tools/campus/layout.py, PROJECTS): the campus room list shows them as one wing. */
-export const PROJECT_ZONES = new Set(['Dayframe', 'SpotBox', 'DigiDaze', 'Solbound', 'FindTheBest', 'NEXA-Bench']);
+/** One shared room per kind of work (tools/campus/layout.py, PROJECTS): the campus room list shows them as one wing. */
+export const PROJECT_ZONES = new Set([
+  'Uygulama atölyesi',
+  'Otomasyon atölyesi',
+  'Ajan atölyesi',
+  'Prototip atölyesi',
+  'Tasarım atölyesi',
+  'NEXA-Bench'
+]);
 const wingZones = ZONES.filter(z => PROJECT_ZONES.has(z.name));
 const wingRect = [0, 1, 2, 3].map(k => (k < 2 ? Math.min : Math.max)(...wingZones.map(z => z.r[k])));
 export const PROJECT_WING = {
@@ -424,7 +431,7 @@ export const ROOMS: Record<string, { name: string; zone: string; seats: string[]
     ['focus', 'Araştırma okuma saati', 'Kütüphane'],
     ['nexa', 'Stajyer toplantısı', 'NEXA stajyer odası'],
     ['fellow', 'Fellowship köşesi', 'Fellowship & genel'],
-    ['dayframe', 'Dayframe odası', 'Dayframe'],
+    ['uygulama', 'Uygulama atölyesi', 'Uygulama atölyesi'],
     ['bench', 'NEXA-Bench odası', 'NEXA-Bench']
   ].map(([id, name, zone]) => [id, { name, zone, seats: meetingSeats(id) }])
 );
@@ -461,7 +468,7 @@ const EVENTS: { title: string; room: string; ids: () => string[]; color: string;
     ids: () => ['tensor', 'gradient', 'sigma', 'quark', 'neuron'],
     color: '#7ee0ff'
   },
-  { title: 'Dayframe arayüz incelemesi', room: 'dayframe', ids: () => ['pixel', 'patch'], color: '#a273ff' },
+  { title: 'Uygulama arayüz incelemesi', room: 'uygulama', ids: () => ['pixel', 'patch'], color: '#a273ff' },
   { title: 'NEXA-Bench soru incelemesi', room: 'bench', ids: () => ['sigma', 'neuron'], color: '#6fd3b0' },
   {
     title: 'Fellow mentorluğu',

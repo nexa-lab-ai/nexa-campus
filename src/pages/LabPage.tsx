@@ -1,5 +1,4 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import Kesim from '../components/Kesim';
 import { MISSIONS } from '../content/site';
 import { TEAMS } from '../content/team';
 import { NAMES, ORDER, ZONES, type Category } from '../campus/engine';
@@ -49,7 +48,7 @@ export default function LabPage() {
   return (
     <>
       <section className="wrap page-head lab-head">
-        <Kesim as="h1" max={104} lines={['Canlı ofis']} />
+        <h1 className="title">Canlı ofis</h1>
         <p className="lead">
           {ORDER.length - agentsCount} kişi, {agentsCount} ajan ve {ZONES.length} oda. Haritayı sürükle, tekerlekle
           yakınlaştır, birine tıkla. Buradaki yürüyüşler ve toplantılar simülasyondur; “canlı” etiketi görünen ajan o

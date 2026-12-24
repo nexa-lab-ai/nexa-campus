@@ -1,81 +1,47 @@
 // Ana sayfadaki yürüyüşün metinleri. Sıra, src/maket/plan.ts içindeki STOPS ile aynıdır.
 // Kural: her cümle doğrulanabilir bir bilgi verir; kaynağı yanında yazar. Kaynağı olmayan sayı, müşteri ya da ödül yazılmaz.
 
-export type Work = {
-  id: 'dayframe' | 'spotbox' | 'digidaze' | 'solbound' | 'findthebest';
+export type Service = {
+  id: 'uygulama' | 'otomasyon' | 'ajan' | 'prototip';
   name: string;
-  kind: string;
-  status: string;
-  live: boolean;
   text: string;
-  note?: string;
+  /** araçlar: team.json'daki yetkinliklerden */
+  uses?: string;
   link?: { href: string; label: string };
-  /** what the real screen in public/isler/<id>.webp shows; taken from the live product, its store page or its public repository */
-  shot?: string;
   /** what the object does when touched */
   poke: string;
 };
 
-export const WORKS: Work[] = [
+/** Ne yapıyoruz: NEXA'nın kendi hizmet tanımları (sitenin ilk sürümündeki "Ne yapıyoruz" bölümü). Ürün adı ve müşteri adı yazılmaz. */
+export const SERVICES: Service[] = [
   {
-    // gorkemergune.com uygulama listesi, dayframe-sigma.vercel.app
-    id: 'dayframe',
-    name: 'Dayframe',
-    kind: 'Haftalık planlayıcı, web',
-    status: 'Yayında',
-    live: true,
-    text: 'Görevler, rutinler ve kendi belirlediğin ölçümler tek haftalık görünümde duruyor. Görkem kendi haftasını da bununla planlıyor.',
-    link: { href: 'https://dayframe-sigma.vercel.app', label: 'Dayframe’i aç' },
-    shot: 'Dayframe’in açılış ekranı: Günlerini planla. Temponu kur.',
-    poke: 'Günü başlat'
+    id: 'uygulama',
+    name: 'Uygulama',
+    text: 'İşinin akışına göre tasarlanan web ve mobil uygulamalar yapıyoruz. Hazır şablon kullanmıyoruz.',
+    uses: 'React, TypeScript, Node.js, PostgreSQL, C# ve .NET',
+    poke: 'Katmanlarını topla'
   },
   {
-    // App Store sayfası (id6749022005), gorkemergune.com
-    id: 'spotbox',
-    name: 'SpotBox',
-    kind: 'Sosyal harita, iOS',
-    status: 'App Store’da',
-    live: true,
-    text: 'Haritada gerçek bir noktaya fotoğraf kutusu bırakıyorsun. Yakındaki biri kutuyu buluyor, istek gönderiyor ve sohbet başlıyor.',
-    link: { href: 'https://apps.apple.com/tr/app/spotbox-drop-your-photos/id6749022005', label: 'App Store’da gör' },
-    shot: 'SpotBox’ın haritası: kırmızı, mavi ve sarı fotoğraf kutuları',
-    poke: 'Tavşanı zıplat'
+    id: 'otomasyon',
+    name: 'Otomasyon',
+    text: 'Tekrarlayan işleri, e-postaları, tabloları ve programlar arası bağlantıları kendi kendine çalışan akışlara çeviriyoruz.',
+    uses: 'Python, Node.js ve yapay zekâ araçları',
+    poke: 'Bandı hızlandır'
   },
   {
-    // DigiDaze deposunun README'si, gorkemergune.com (durum: geliştiriliyor)
-    id: 'digidaze',
-    name: 'DigiDaze',
-    kind: 'Fotoğraf uygulaması, iPhone',
-    status: 'Geliştiriliyor',
-    live: false,
-    text: 'Galerideki sıradan bir fotoğrafı flaşlı kompakt kamerayla çekilmiş gibi gösteriyor. Tek kuralı var: fotoğraftaki kişi aynı kalıyor.',
-    poke: 'Flaşı patlat'
+    // Yaver: team.json (Görkem) + canlı ofisteki kadro
+    id: 'ajan',
+    name: 'Yapay zekâ ajanı',
+    text: 'Takvimini, dosyalarını ve ekibini bilen, gelen işi doğru kişiye yönlendiren asistanlar kuruyoruz. Kendi ekibimizde bu işi Yaver yapıyor.',
+    link: { href: '#/lab/yaver', label: 'Yaver’i canlı ofiste gör' },
+    poke: 'İş ver'
   },
   {
-    // github.com/gorkemergune/solbound README, Görkem'in ve Gözde'nin portföyleri (Ankara, ilk 10)
-    id: 'solbound',
-    name: 'Solbound',
-    kind: 'Hayatta kalma oyunu, web',
-    status: 'Tarayıcıda oynanıyor',
-    live: true,
-    text: 'Dört kişilik ekibini Ay’da ya da Mars’ta 30 gün hayatta tutuyorsun. Oyundaki güneş fırtınaları NASA’nın DONKI kayıtlarından geliyor.',
-    note: 'Görkem ve Gözde’nin yer aldığı LoversGG takımı, METU NASA Space Apps 2026 için yaptı ve Ankara’da ilk 10’a girdi. Resmî bir NASA ürünü değildir.',
-    link: { href: 'https://solbound.vercel.app', label: 'Solbound’u oyna' },
-    shot: 'Solbound’dan bir an: Mars’taki üs, enerji, oksijen, su ve yiyecek göstergeleri',
-    poke: 'Kalkış yap'
-  },
-  {
-    // github.com/gorkemergune/find-the-best README, gorkemergune.com yarışmalar
-    id: 'findthebest',
-    name: 'FindTheBest',
-    kind: 'Fiyat karşılaştırma, web prototipi',
-    status: 'Kodu açık',
-    live: false,
-    text: 'Aynı ürünün fiyatını pazaryerleri arasında karşılaştırıyor, sahte yorum ihtimalini işaretliyor ve Gemini ile alım önerisi veriyor.',
-    note: 'Görkem, Mayıs 2026’daki BTK Hackathon’un e-ticaret kategorisi için geliştirdi.',
-    link: { href: 'https://github.com/gorkemergune/find-the-best', label: 'Kodu incele' },
-    shot: 'FindTheBest’in karşılaştırma ekranı: dört telefonun fiyatı, puanı ve güven oranı',
-    poke: 'Fiyatları karıştır'
+    id: 'prototip',
+    name: 'Prototip',
+    text: 'Fikrini birkaç haftada denenebilir bir ürüne çeviriyoruz. Kullanıcıyla test ediyor, sonuca göre büyütüyoruz.',
+    uses: 'Figma, React ve Python',
+    poke: 'Baştan göster'
   }
 ];
 
@@ -83,13 +49,13 @@ export const WORKS: Work[] = [
 export const DESKS: Record<string, { text: string; object: string; poke: string }> = {
   gorkem: {
     // team.json biyografisi, gorkemergune.com (rol tanımı)
-    text: 'NEXA’yı kurdu. Ekibi seçiyor, haftalık işi yürütüyor; ürünleri, Yaver ajan altyapısını ve bu siteyi geliştiriyor.',
-    object: 'Bu maketin maketi',
+    text: 'NEXA’yı kurdu. Ekibi seçiyor, haftalık işi yürütüyor; Yaver ajan altyapısını ve bu siteyi geliştiriyor.',
+    object: 'Bu kampüsün küçük bir modeli',
     poke: 'Odaları kaldır'
   },
   gozde: {
-    // gozdekcr.github.io/portfolio (LoversGG, Space Apps) + team.json yetkinlikler. Ekip sayfasındaki biyografisi boş: kendisi doldurana kadar boş kalır.
-    text: 'METU NASA Space Apps’te Solbound’u yapan takımdaydı. Python, Java ve Figma kullanıyor; veri yapıları ve algoritma çalışıyor.',
+    // gozdekcr.github.io/portfolio (About, Learning path) + team.json yetkinlikler
+    text: 'Mesajları, konuşma kayıtlarını ve belgeleri düzenli veriye çeviren yapay zekâ araçları geliştiriyor. Python yazıyor, veri yapıları ve algoritma çalışıyor.',
     object: 'İkili arama ağacı',
     poke: 'Ağacı sırayla gez'
   },

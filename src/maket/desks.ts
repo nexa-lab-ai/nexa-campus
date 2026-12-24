@@ -24,7 +24,8 @@ import {
   smooth,
   type Hair,
   type Pose,
-  standee
+  INK,
+  person
 } from './kit';
 import { N_MARK } from './plan';
 
@@ -38,7 +39,7 @@ export function miniCampus(): Prop {
   turn.add(mesh(box(1.5, 0.05, 0.98), mat(PAPER, { r: 0.9 }), 0, 0.125, 0));
   const rooms: THREE.Group[] = [];
   const paper = mat(PAPER, { r: 0.9 }),
-    ink = mat('#12291f', { r: 0.9 });
+    ink = mat(INK, { r: 0.9 });
   const room = (x: number, z: number, w: number, d: number, col: string) => {
     const r = new THREE.Group();
     const b = new Batch();
@@ -59,9 +60,7 @@ export function miniCampus(): Prop {
     rooms.push(r);
     turn.add(r);
   };
-  ['#a273ff', '#8fc3e6', '#ff7a1a', '#d5562a', '#d9b26a'].forEach((c, i) =>
-    room(-0.6 + i * 0.24, -0.33, 0.22, 0.26, c)
-  );
+  for (let i = 0; i < 4; i++) room(-0.57 + i * 0.3, -0.33, 0.28, 0.26, i % 2 ? '#8b9396' : INK);
   room(0.62, -0.24, 0.22, 0.44, YELLOW);
   ['#ffd21f', '#b57edc', '#9d8cff', '#4fa8ff', '#ff8a5b', '#4cbcff', '#5be3a0'].forEach((c, i) =>
     room(-0.62 + i * 0.165, 0.02, 0.15, 0.2, c)
@@ -559,7 +558,7 @@ export function dispatcher(color: string): Prop {
 // ---------- Sedat: the captured flag on a small server ----------
 export function flag(color: string): Prop {
   const g = new THREE.Group();
-  const dark = mat('#13221b', { r: 0.5 });
+  const dark = mat(INK, { r: 0.5 });
   for (let i = 0; i < 3; i++) {
     g.add(mesh(rbox(1.15, 0.17, 0.72, 0.03), dark, 0, 0.1 + i * 0.19, 0));
     for (let k = 0; k < 5; k++)
@@ -695,7 +694,7 @@ export function emptyDesk(burst: Burst): Prop {
     .getSpacedPoints(132)
     .map(p => new THREE.Vector3(p.x, p.y, 0));
   const dashes = new THREE.Group();
-  const dm = mat('#e8412a', { r: 0.5, e: 0.25 });
+  const dm = mat(YELLOW, { r: 0.5, e: 0.25 });
   for (let i = 0; i < pts.length - 1; i += 2) {
     const a = pts[i],
       b = pts[i + 1];
@@ -735,7 +734,7 @@ export function emptyDesk(burst: Burst): Prop {
 export function postbox(): Prop {
   const g = new THREE.Group();
   const y = mat(YELLOW, { r: 0.38 }),
-    dark = mat('#1b2b23', { r: 0.6 });
+    dark = mat(INK, { r: 0.6 });
   const s = new THREE.Shape();
   s.moveTo(-0.52, 0);
   s.lineTo(0.52, 0);
@@ -763,7 +762,7 @@ export function postbox(): Prop {
   const env = canvasTexture(256, 160, c => {
     c.fillStyle = '#ffffff';
     c.fillRect(0, 0, 256, 160);
-    c.strokeStyle = '#17614f';
+    c.strokeStyle = INK;
     c.lineWidth = 6;
     c.strokeRect(6, 6, 244, 148);
     c.beginPath();
@@ -809,33 +808,11 @@ export type Person = {
   pose: Pose;
   /** from the person's own avatar choice in team.json */
   hair: Hair;
-  acc: string;
 };
 export function people(list: Person[], parent: THREE.Object3D) {
-  // the strut that keeps a cut-out card standing
-  const strut = extrude(
-    polygon([
-      [0.02, 0],
-      [0.34, 0],
-      [0.02, 0.62]
-    ]),
-    0.05
-  )
-    .translate(0, 0, -0.025)
-    .rotateY(Math.PI / 2);
-  const board = mat('#cfa468', { r: 0.95 });
-  const dark = mat('#12291f', { r: 0.45 });
   const figs = list.map((p, i) => {
     const o = new THREE.Group();
-    o.add(standee(p.pose, p.hair, p.color), mesh(strut, board));
-    if (p.acc === 'phones') {
-      o.add(mesh(new THREE.TorusGeometry(0.142, 0.017, 8, 28, Math.PI), dark, 0, 1.63, 0));
-      for (const s of [-1, 1]) o.add(mesh(rbox(0.05, 0.12, 0.11, 0.02, 2), dark, s * 0.14, 1.6, 0));
-    }
-    if (p.acc === 'glasses') {
-      for (const s of [-1, 1]) o.add(mesh(new THREE.TorusGeometry(0.036, 0.009, 6, 20), dark, s * 0.042, 1.605, 0.045));
-      o.add(mesh(box(0.02, 0.008, 0.008), dark, 0, 1.608, 0.045));
-    }
+    o.add(person(p.pose, p.hair, p.color), mesh(cyl(0.2, 0.2, 0.025, 28), mat(p.color, { r: 0.7 }), 0, 0.0125, 0));
     parent.add(o);
     return { o, p, i, k: 0, jump: 0, out: 1 };
   });
@@ -874,10 +851,10 @@ export function people(list: Person[], parent: THREE.Object3D) {
 // ---------- the screen of the amphitheatre: the week as seven cells, Friday brief to Sunday demo ----------
 export function weekScreen(): Prop {
   const g = new THREE.Group();
-  g.add(mesh(rbox(5.2, 2.5, 0.12, 0.04), mat('#12291f', { r: 0.6 }), 0, 1.25, 0));
+  g.add(mesh(rbox(5.2, 2.5, 0.12, 0.04), mat(INK, { r: 0.6 }), 0, 1.25, 0));
   const cells = Array.from({ length: 7 }, (_, i) => {
     const big = i === 0 || i === 2;
-    const m = ownMat(big ? YELLOW : '#8fd0b4', { r: 0.6, e: 0.15 });
+    const m = ownMat(big ? YELLOW : '#a9b1b4', { r: 0.6, e: 0.15 });
     const h = big ? 1.9 : 0.9;
     const o = mesh(box(0.56, h, 0.05), m, -2.04 + i * 0.68, 0.28 + h / 2, 0.075, false);
     g.add(o);

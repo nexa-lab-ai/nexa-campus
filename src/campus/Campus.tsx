@@ -1251,7 +1251,7 @@ export default function Campus({
                   points={z.pts.map(p => p.join(',')).join(' ')}
                   fill={z.base ? '#dfe4d6' : z.color}
                   fillOpacity={z.base ? 1 : 0.4}
-                  stroke="#12291f"
+                  stroke="#171b1d"
                   strokeOpacity={0.5}
                   strokeWidth="0.8"
                 />

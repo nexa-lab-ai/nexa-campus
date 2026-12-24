@@ -1,16 +1,16 @@
-// The scale model's plan: where every room, desk and camera stop is. 1 unit = 1 square on the cutting mat.
-// x runs right, z runs toward the viewer, y is up. The board's top surface is y = 0; the mat lies at y = -BOARD_T.
+// The scale model's plan: where every room, desk and camera stop is. 1 unit is about a metre.
+// x runs right, z runs toward the viewer, y is up. The board's top surface is y = 0; the backdrop lies at y = -BOARD_T.
 export const BOARD = { w: 44, d: 28 };
 export const BOARD_T = 0.6;
 export const DESK_H = 0.78;
 export const PLINTH_H = 0.7;
 
+/** Plinths in the workshop, one per kind of work. */
 export const WORK_AT: Record<string, [number, number]> = {
-  dayframe: [-18.4, -8.8],
-  spotbox: [-13.6, -8.8],
-  digidaze: [-8.8, -8.8],
-  solbound: [-4, -8.8],
-  findthebest: [0.8, -8.8]
+  uygulama: [-17.6, -8.8],
+  otomasyon: [-11.8, -8.8],
+  ajan: [-6, -8.8],
+  prototip: [-0.2, -8.8]
 };
 /** Desks of the seven people, in walking order. */
 export const DESK_AT: Record<string, [number, number]> = {
@@ -38,10 +38,16 @@ export type Stop = {
   side: -1 | 0 | 1;
   /** how far the subject is pushed to its side, as a share of the viewport width */
   shift?: number;
-  /** the opening: seen whole, below the headline (Stage.setOpening) */
+  /** the opening: the whole model, seen through a long lens like a drawing. On phones it sits below the text. */
   whole?: boolean;
-  /** sun direction in degrees: 0 = from the left, 180 = from the right */
+  /** how far the subject is pushed down, as a share of the viewport height */
+  drop?: number;
+  /** vertical field of view in degrees */
+  lens?: number;
+  /** sun direction in degrees: 0 = from the left, 180 = from the right, negative = from behind the building */
   sun?: number;
+  /** height of the sun: lower means longer shadows */
+  high?: number;
   /** half size of the area the sun shadow covers */
   cover?: number;
 };
@@ -57,27 +63,29 @@ export const STOPS: Stop[] = [
   {
     id: 'giris',
     group: 'giris',
-    pos: [-9.5, 30, 48],
-    tgt: [0, 0, 1],
+    pos: [-74, 94, 106],
+    tgt: [0, 0, 0],
     side: 1,
-    shift: 0,
+    shift: 0.14,
+    drop: 0.035,
+    lens: 12,
     whole: true,
-    sun: 55,
-    cover: 27
+    sun: -38,
+    high: 36,
+    cover: 28
   },
-  { id: 'dayframe', group: 'isler', ...near(WORK_AT.dayframe, PLINTH_H, -1), sun: 50 },
-  { id: 'spotbox', group: 'isler', ...near(WORK_AT.spotbox, PLINTH_H, 1), sun: 60 },
-  { id: 'digidaze', group: 'isler', ...near(WORK_AT.digidaze, PLINTH_H, -1), sun: 50 },
-  { id: 'solbound', group: 'isler', ...near(WORK_AT.solbound, PLINTH_H, 1), sun: 60 },
-  { id: 'findthebest', group: 'isler', ...near(WORK_AT.findthebest, PLINTH_H, -1), sun: 50 },
-  { id: 'gorkem', group: 'ekip', ...near(DESK_AT.gorkem, DESK_H, -1), sun: 60 },
-  { id: 'gozde', group: 'ekip', ...near(DESK_AT.gozde, DESK_H, 1), sun: 60 },
-  { id: 'tuana', group: 'ekip', ...near(DESK_AT.tuana, DESK_H, -1), sun: 55 },
-  { id: 'kutay', group: 'ekip', ...near(DESK_AT.kutay, DESK_H, 1), sun: 60 },
-  { id: 'mustafa', group: 'ekip', ...near(DESK_AT.mustafa, DESK_H, -1), sun: 55 },
-  { id: 'kaan', group: 'ekip', ...near(DESK_AT.kaan, DESK_H, 1), sun: 60 },
-  { id: 'sedat', group: 'ekip', ...near(DESK_AT.sedat, DESK_H, -1), sun: 55 },
-  { id: 'bench', group: 'bench', ...near(BENCH_AT, 0.6, 1, 1.42), sun: 60, cover: 9 },
+  { id: 'uygulama', group: 'isler', ...near(WORK_AT.uygulama, PLINTH_H, -1), sun: 42, high: 44 },
+  { id: 'otomasyon', group: 'isler', ...near(WORK_AT.otomasyon, PLINTH_H, 1), sun: 42, high: 44 },
+  { id: 'ajan', group: 'isler', ...near(WORK_AT.ajan, PLINTH_H, -1), sun: 42, high: 44 },
+  { id: 'prototip', group: 'isler', ...near(WORK_AT.prototip, PLINTH_H, 1), sun: 42, high: 44 },
+  { id: 'gorkem', group: 'ekip', ...near(DESK_AT.gorkem, DESK_H, -1), sun: 42, high: 44 },
+  { id: 'gozde', group: 'ekip', ...near(DESK_AT.gozde, DESK_H, 1), sun: 42, high: 44 },
+  { id: 'tuana', group: 'ekip', ...near(DESK_AT.tuana, DESK_H, -1), sun: 42, high: 44 },
+  { id: 'kutay', group: 'ekip', ...near(DESK_AT.kutay, DESK_H, 1), sun: 42, high: 44 },
+  { id: 'mustafa', group: 'ekip', ...near(DESK_AT.mustafa, DESK_H, -1), sun: 42, high: 44 },
+  { id: 'kaan', group: 'ekip', ...near(DESK_AT.kaan, DESK_H, 1), sun: 42, high: 44 },
+  { id: 'sedat', group: 'ekip', ...near(DESK_AT.sedat, DESK_H, -1), sun: 42, high: 44 },
+  { id: 'bench', group: 'bench', ...near(BENCH_AT, 0.6, 1, 1.42), sun: 42, high: 44, cover: 9 },
   {
     id: 'hafta',
     group: 'hafta',
@@ -97,7 +105,16 @@ export const STOPS: Stop[] = [
     sun: 128,
     cover: 9
   },
-  { id: 'iletisim', group: 'iletisim', pos: [18.2, 3.7, 18.6], tgt: [13.5, 1.15, 10.4], side: 1, sun: 80, cover: 11 }
+  {
+    id: 'iletisim',
+    group: 'iletisim',
+    pos: [9.8, 3.7, 18.8],
+    tgt: [13.5, 1.15, 10.4],
+    side: 1,
+    sun: 42,
+    high: 44,
+    cover: 11
+  }
 ];
 export const stopIndex = (id: string) => STOPS.findIndex(s => s.id === id);
 

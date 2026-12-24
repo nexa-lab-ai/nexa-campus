@@ -1,5 +1,4 @@
 import ContactForm from '../components/ContactForm';
-import Kesim from '../components/Kesim';
 import type { Topic } from '../lib/forms';
 
 export default function ContactPage() {
@@ -7,7 +6,7 @@ export default function ContactPage() {
   return (
     <section className="apply wrap">
       <header className="apply-head with-photo">
-        <Kesim as="h1" max={104} lines={['Ne lazım,', 'bize yaz']} />
+        <h1 className="title">Bize yaz</h1>
         <p className="lead">
           Proje, işbirliği, sponsorluk ya da hata bildirimi. Form doğrudan ekibin e-postasına düşer.
         </p>

@@ -22,11 +22,12 @@ export const ROOM_INFO: Record<string, string> = {
   'War room':
     'Operasyon ekranları; DevOps ve güvenlik ajanlarının masaları. Süren işler ve acil konular burada takip edilir.',
   'İçerik stüdyosu': 'Podcast masası, yeşil perde ve kamera; içerik ajanlarının metin, kurgu ve video masaları.',
-  Dayframe: 'Haftalık planlayıcı Dayframe’in proje odası. Masaların sabit sahibi yok; o hafta üzerinde çalışan oturur.',
-  SpotBox: 'Haritaya fotoğraf kutusu bırakılan iOS uygulaması SpotBox’ın proje odası.',
-  DigiDaze: 'Fotoğrafı flaşlı kompakt kamera görünümüne çeviren DigiDaze’in proje odası. Uygulama geliştiriliyor.',
-  Solbound: 'NASA Space Apps için yapılan hayatta kalma oyunu Solbound’un proje odası.',
-  FindTheBest: 'Fiyat karşılaştırma prototipi FindTheBest’in proje odası.',
+  'Uygulama atölyesi':
+    'Web ve mobil uygulamaların ortak çalışma odası. Masaların sabit sahibi yok; o hafta üzerinde çalışan oturur.',
+  'Otomasyon atölyesi': 'Tekrarlayan işleri akışa çeviren otomasyonların odası.',
+  'Ajan atölyesi': 'Yaver’in ve ekibin kullandığı yapay zekâ ajanlarının geliştirildiği oda.',
+  'Prototip atölyesi': 'Yeni fikirlerin tıklanabilir ilk sürümünün yapıldığı oda.',
+  'Tasarım atölyesi': 'Arayüz çizimleri ve kullanıcı denemeleri burada.',
   'NEXA-Bench': 'Ekibin ortak kıyaslama projesi NEXA-Bench’in odası. Sorular burada incelenir.',
   'Oyun alanı':
     'Masa tenisi, langırt, hava hokeyi, arcade makineleri, akvaryum ve TV köşesi. Fıstık’ın kedi ağacı burada.',

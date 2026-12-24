@@ -1,5 +1,4 @@
 import ApplyForm from '../components/ApplyForm';
-import Kesim from '../components/Kesim';
 import ProgramInfo from '../components/ProgramInfo';
 import { PROGRAM } from '../content/program';
 
@@ -8,7 +7,7 @@ export default function ApplyPage() {
   return (
     <section className="apply wrap">
       <header className="apply-head with-photo">
-        <Kesim as="h1" max={104} lines={['Bu masa', 'boş duruyor']} />
+        <h1 className="title">Ekibe başvur</h1>
         <p className="lead">
           {PROGRAM.title}: üç aylık Fellowship ya da staj. İkisi de uzaktan ve haftalık teslimle ilerler.
         </p>

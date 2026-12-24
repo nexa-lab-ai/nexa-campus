@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import Kesim from '../components/Kesim';
 import Kvkk from '../components/Kvkk';
 import Taahhutname from '../components/Taahhutname';
 import { CONTACT } from '../content/site';
@@ -27,8 +26,12 @@ export default function ArsivPage() {
   return (
     <section className="apply wrap arsiv">
       <header className="apply-head">
-        <Kesim as="h1" max={104} lines={['Kayıt, başvuru', 've sınav']} />
-        <p className="lead">{KAYIT.term} için kabul kaydı, başvuru formları ve değerlendirme testleri.</p>
+        <h1 className="title">Kayıt, başvuru ve sınav</h1>
+        <p className="lead">
+          {KAYIT.active
+            ? `${KAYIT.term} için kabul kaydı, başvuru formları ve değerlendirme testleri.`
+            : 'Başvuru formları ve değerlendirme testleri. Kabul kaydı bu dönem için kapandı.'}
+        </p>
       </header>
 
       <nav className="arsiv-grid arsiv-choices" aria-label="Arşiv bölümleri">
@@ -42,7 +45,9 @@ export default function ArsivPage() {
           >
             <b>{c.title}</b>
             <span>{c.text}</span>
-            <span className="arsiv-go">{section === c.id ? 'Aşağıda açık' : 'Aç'}</span>
+            <span className="arsiv-go">
+              {c.id === 'kayit' && !KAYIT.active ? 'Kapalı' : section === c.id ? 'Aşağıda açık' : 'Aç'}
+            </span>
           </a>
         ))}
       </nav>
@@ -59,7 +64,14 @@ export default function ArsivPage() {
               <KayitForm />
             </div>
           ) : (
-            <p className="lead">Kayıt formu bu dönem için kapandı. Bir sorun varsa {CONTACT.email} adresine yaz.</p>
+            <div className="paper closed" role="status">
+              <h2>Kayıt formu kapandı</h2>
+              <p>
+                {KAYIT.term} kaydı {KAYIT.deadline} itibarıyla sona erdi. Bir sorun varsa{' '}
+                <a href={`mailto:${CONTACT.email}?subject=${encodeURIComponent('Kayıt')}`}>{CONTACT.email}</a> adresine
+                yaz.
+              </p>
+            </div>
           ))}
 
         {section === 'basvuru' && (

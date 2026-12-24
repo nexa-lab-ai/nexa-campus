@@ -1,12 +1,12 @@
 {
   "name": "NEXA",
   "short_name": "NEXA",
-  "description": "NEXA yedi kişilik bir ekip: uygulama, otomasyon ve yapay zekâ ajanı geliştiriyor. İşleri, ekibi ve başvuruyu 3D bir maketin içinde gez.",
+  "description": "NEXA yedi kişilik bir ekip: uygulama, otomasyon ve yapay zekâ ajanı geliştiriyor. Hizmetleri, ekibi ve başvuruyu 3D bir maketin içinde gez.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#17614f",
-  "theme_color": "#17614f",
+  "background_color": "#ced3d4",
+  "theme_color": "#ced3d4",
   "lang": "tr",
   "icons": [
     {

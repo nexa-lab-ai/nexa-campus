@@ -32,7 +32,7 @@ import { N_MARK } from './plan';
 const TAU = Math.PI * 2;
 
 // ---------- Görkem: the model of this model ----------
-export function miniCampus(): Prop {
+export function miniCampus(team: string[]): Prop {
   const g = new THREE.Group();
   const turn = new THREE.Group();
   g.add(mesh(cyl(0.86, 0.9, 0.1, 64), mat('#1b1c1f', { r: 0.4 }), 0, 0.05, 0));
@@ -55,16 +55,16 @@ export function miniCampus(): Prop {
     }
     b.build(r);
     r.children.forEach(c => (c.matrixAutoUpdate = true));
-    r.add(mesh(box(0.1, 0.17, 0.1), mat(col, { r: 0.4 }), 0, 0.085, 0));
+    const s = Math.min(0.1, w * 0.68);
+    r.add(mesh(box(s, 0.17, s), mat(col, { r: 0.4 }), 0, 0.085, 0));
     r.position.set(x, 0.15, z);
     rooms.push(r);
     turn.add(r);
   };
   for (let i = 0; i < 4; i++) room(-0.57 + i * 0.3, -0.33, 0.28, 0.26, i % 2 ? '#8b9396' : INK);
   room(0.62, -0.24, 0.22, 0.44, YELLOW);
-  ['#ffd21f', '#b57edc', '#9d8cff', '#4fa8ff', '#ff8a5b', '#4cbcff', '#5be3a0'].forEach((c, i) =>
-    room(-0.62 + i * 0.165, 0.02, 0.15, 0.2, c)
-  );
+  const step = 1.15 / team.length;
+  team.forEach((c, i) => room(-0.7 + (i + 0.5) * step, 0.02, step * 0.9, 0.2, c));
   room(0.6, 0.2, 0.24, 0.24, '#e8412a');
   const n = extrude(
     N_MARK.map(p => polygon(p.map(([x, y]) => [(x - 50) * 0.0034, (100 - y) * 0.0034] as [number, number]))),
@@ -799,7 +799,7 @@ export function postbox(): Prop {
   };
 }
 
-// ---------- the seven people: coloured figures that walk to the amphitheatre for the Sunday demo ----------
+// ---------- the team: coloured figures that walk to the amphitheatre for the Sunday demo ----------
 export type Person = {
   id: string;
   color: string;

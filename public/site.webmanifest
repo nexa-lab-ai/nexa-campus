@@ -1,7 +1,7 @@
 {
   "name": "NEXA",
   "short_name": "NEXA",
-  "description": "NEXA yedi kişilik bir ekip: uygulama, otomasyon ve yapay zekâ ajanı geliştiriyor. Hizmetleri, ekibi ve başvuruyu 3D bir maketin içinde gez.",
+  "description": "NEXA on kişilik bir ekip: uygulama, otomasyon ve yapay zekâ ajanı geliştiriyor. Hizmetleri, ekibi ve başvuruyu 3D bir maketin içinde gez.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

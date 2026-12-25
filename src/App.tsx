@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import Logo from './components/Logo';
-import HomePage from './home/HomePage';
+import HomePage from './pages/HomePage';
 import LabPage from './pages/LabPage';
 import TeamPage from './pages/TeamPage';
 import ApplyPage from './pages/ApplyPage';
@@ -10,6 +10,7 @@ import ArsivPage from './pages/ArsivPage';
 import FormModal from './components/FormModal';
 import FormLink from './components/FormLink';
 import { CONTACT } from './content/site';
+import { TEAM_SIZE } from './content/team';
 
 type Tab = 'nexa' | 'lab' | 'ekip' | 'basvur' | 'iletisim' | 'test' | 'arsiv' | 'yok';
 /** Shortcuts into the walk on the home page: #/isler opens it at the first service. */
@@ -124,7 +125,7 @@ export default function App() {
         <div className="wrap footer-grid">
           <div>
             <Logo />
-            <p>Uygulama, otomasyon ve yapay zekâ ajanı geliştiren yedi kişilik ekip. İstanbul.</p>
+            <p>Uygulama, otomasyon ve yapay zekâ ajanı geliştiren {TEAM_SIZE} kişilik ekip. İstanbul.</p>
           </div>
           <nav aria-label="Site haritası">
             <h2>Site</h2>

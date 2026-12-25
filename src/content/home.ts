@@ -1,4 +1,4 @@
-// Ana sayfadaki yürüyüşün metinleri. Sıra, src/maket/plan.ts içindeki STOPS ile aynıdır.
+// Ana sayfadaki yürüyüşün metinleri. Sıra, src/maket/plan.ts içindeki HOME ile aynıdır.
 // Kural: her cümle doğrulanabilir bir bilgi verir; kaynağı yanında yazar. Kaynağı olmayan sayı, müşteri ya da ödül yazılmaz.
 
 export type Service = {
@@ -45,49 +45,24 @@ export const SERVICES: Service[] = [
   }
 ];
 
-/** Ekip durakları: kısa metin, masadaki obje ve dokununca ne yaptığı. Uzun biyografi team.json'dan, Ekip sayfasında. */
-export const DESKS: Record<string, { text: string; object: string; poke: string }> = {
-  gorkem: {
-    // team.json biyografisi, gorkemergune.com (rol tanımı)
-    text: 'NEXA’yı kurdu. Ekibi seçiyor, haftalık işi yürütüyor; Yaver ajan altyapısını ve bu siteyi geliştiriyor.',
-    object: 'Bu kampüsün küçük bir modeli',
-    poke: 'Odaları kaldır'
-  },
-  gozde: {
-    // gozdekcr.github.io/portfolio (About, Learning path) + team.json yetkinlikler
-    text: 'Mesajları, konuşma kayıtlarını ve belgeleri düzenli veriye çeviren yapay zekâ araçları geliştiriyor. Python yazıyor, veri yapıları ve algoritma çalışıyor.',
-    object: 'İkili arama ağacı',
-    poke: 'Ağacı sırayla gez'
-  },
-  tuana: {
-    text: 'TEKNOFEST takımı Kozmos Havacılık’ta haberleşme sistemlerinden ve yer istasyonu arayüzlerinden sorumluydu. Demiryolu arıza tespit sistemiyle UDHAM Ar-Ge Teşvik Ödülü aldı.',
-    object: 'Uçağı izleyen yer istasyonu anteni',
-    poke: 'Sinyal gönder'
-  },
-  kutay: {
-    text: 'YOLO, OCR ve NER modellerini birleştirip raftaki ürünü görüntüden tanıyan bir perakende simülasyonu geliştirdi. Node.js ve PostgreSQL ile REST API stajı yaptı.',
-    object: 'Raf tarayan kamera',
-    poke: 'Taramayı hızlandır'
-  },
-  mustafa: {
-    // team.json biyografisi + github.com/nexa-lab-ai/nexa-bench README
-    text: 'Elektrik-elektronik okuyor, Java ve Python ile yazılıma geçiyor. NEXA-Bench’in elektrik ve elektronik hesap sorularını o yazıyor.',
-    object: 'Devre kartı',
-    poke: 'LED’leri yak'
-  },
-  kaan: {
-    text: 'İşi birden çok yapay zekâ aracına dağıtan masaüstü ajanı Mixen’i geliştiriyor. Yapay zekâ araçları için ortak hafıza Ortak Beyin de onun projesi.',
-    object: 'İş dağıtıcı: tek giriş, üç araç',
-    poke: 'İş yağdır'
-  },
-  sedat: {
-    text: 'C# ve .NET ile çalışıyor, CTF etkinlikleriyle siber güvenliğe ilerliyor. React ve TypeScript ile bir Pomodoro uygulaması geliştirdi.',
-    object: 'CTF bayrağı',
-    poke: 'Bayrağı kap'
-  }
+/** Ekip sayfası: herkesin masasındaki obje (kendi işinden seçildi) ve dokununca ne yaptığı. Biyografiler team.json'da. */
+export const DESKS: Record<string, { object: string; poke: string }> = {
+  gorkem: { object: 'Bu kampüsün küçük bir modeli', poke: 'Odaları kaldır' },
+  gozde: { object: 'İkili arama ağacı', poke: 'Ağacı sırayla gez' },
+  tuana: { object: 'Uçağı izleyen yer istasyonu anteni', poke: 'Sinyal gönder' },
+  kutay: { object: 'Raf tarayan kamera', poke: 'Taramayı hızlandır' },
+  mustafa: { object: 'Devre kartı', poke: 'LED’leri yak' },
+  // github.com/elifnaztopcu/Ne-izlesek-
+  elif: { object: 'Üç film öneren klaket', poke: 'Üç film çek' },
+  // github.com/duygukrkrt/saklica
+  duygu: { object: 'Unutulan notları geri getiren kart kutusu', poke: 'Sıradaki kartı çıkar' },
+  // istatistik bölümü: Galton tahtası, binom dağılımını gösterir
+  alper: { object: 'Bilyelerle çan eğrisi çizen Galton tahtası', poke: 'Bilyeleri bırak' },
+  kaan: { object: 'İş dağıtıcı: tek giriş, üç araç', poke: 'İş yağdır' },
+  sedat: { object: 'CTF bayrağı', poke: 'Bayrağı kap' }
 };
 
-/** github.com/nexa-lab-ai/nexa-bench README'sindeki alan tablosu. */
+/** github.com/nexa-lab-ai/nexa-bench README'sindeki alan tablosu. id: soruları yazan kişi; ana sayfada yalnız rengi görünür. */
 export const BENCH = {
   url: 'https://github.com/nexa-lab-ai/nexa-bench',
   fields: [

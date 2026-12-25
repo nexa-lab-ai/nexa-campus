@@ -12,12 +12,10 @@ const browser = await chromium.launch({
   args: ['--use-angle=default', '--enable-gpu', '--ignore-gpu-blocklist']
 });
 const page = await browser.newPage({ viewport: { width: 1200, height: 960 }, deviceScaleFactor: 1 });
-await page.goto(url, { waitUntil: 'load' });
-await page.waitForSelector('.model.ready');
 /** The opening shows the whole model, so it gets a wide frame; every other stop is 4:3. */
 const size = id => (id === 'giris' ? [1600, 800] : [1200, 900]);
-const stops = await page.$$eval('[data-stop]', s => s.map(x => x.dataset.stop));
-for (const id of stops) {
+const done = new Set();
+const shoot = async id => {
   const [w, h] = size(id);
   await page.setViewportSize({ width: w, height: h + 60 });
   await page.waitForTimeout(150);
@@ -37,5 +35,15 @@ for (const id of stops) {
   );
   writeFileSync(new URL(id + '.webp', out), Buffer.from(webp, 'base64'));
   console.log(id, Math.round((webp.length * 0.75) / 1024) + ' KB');
+};
+// two walks: the home page and the team page
+for (const hash of ['#/', '#/ekip']) {
+  await page.goto('about:blank');
+  await page.goto(url + hash, { waitUntil: 'load' });
+  await page.waitForSelector('.model.ready');
+  for (const id of await page.$$eval('[data-stop]', s => s.map(x => x.dataset.stop))) {
+    if (!done.has(id)) await shoot(id);
+    done.add(id);
+  }
 }
 await browser.close();

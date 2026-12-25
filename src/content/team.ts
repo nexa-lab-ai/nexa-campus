@@ -13,6 +13,8 @@ export type Links = { linkedin?: string; github?: string; portfolio?: string; em
 export type Person = {
   id: string;
   name: string;
+  /** what everyone calls them, when it is more than the first word of the name */
+  short?: string;
   team: Team;
   role: string;
   school: string;
@@ -29,9 +31,20 @@ export type Person = {
 };
 export const PEOPLE = TEAM.people as Person[];
 /** Each person's colour in the model: their own choice from the profile form, or the campus colour when left empty. */
-const FALLBACK: Record<string, string> = { gorkem: '#ffd21f', kutay: '#2f5bea' };
+const FALLBACK: Record<string, string> = {
+  gorkem: '#ffd21f',
+  kutay: '#2f5bea',
+  elif: '#e5484d',
+  duygu: '#12a594',
+  alper: '#86ad1e'
+};
 export const colorOf = (id: string) => PEOPLE.find(p => p.id === id)?.avatar.color || FALLBACK[id] || '#ffffff';
-export const firstName = (p: Person) => p.name.split(' ')[0];
+export const firstName = (p: Person) => p.short ?? p.name.split(' ')[0];
+
+const WORDS = 'sıfır bir iki üç dört beş altı yedi sekiz dokuz on'.split(' ');
+/** 7 -> "yedi", 12 -> "on iki": headcounts in running text always follow team.json. */
+export const inWords = (n: number) => (n <= 10 ? WORDS[n] : n < 20 ? 'on ' + WORDS[n - 10] : String(n));
+export const TEAM_SIZE = inWords(PEOPLE.length);
 
 const NOTES = TEAM.notes as Record<string, string[]>;
 

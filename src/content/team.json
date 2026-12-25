@@ -122,6 +122,79 @@
       "consent": true
     },
     {
+      "id": "elif",
+      "name": "Elif Naz Topçu",
+      "short": "Elif Naz",
+      "team": "fellow",
+      "role": "",
+      "school": "İstinye Üniversitesi · Yazılım Mühendisliği · 2. sınıf",
+      "bio": "Yapay zekâ ve doğal dil işleme üzerine çalışıyor. Ragnroll takımıyla katılım bankacılığı kampanyalarını toplayıp soruları yanıtlayan bir dil modeli platformu geliştirdi; takım TEKNOFEST 2026 finalinde Türkiye 7.’si oldu. Ruh hâline göre üç film öneren Ne İzlesek? uygulaması yayında.",
+      "focus": "",
+      "skills": ["Python", "C++", "JavaScript", "SQL", "React", "pandas", "scikit-learn"],
+      "links": {
+        "linkedin": "https://www.linkedin.com/in/elifnaztopcu",
+        "github": "https://github.com/elifnaztopcu",
+        "portfolio": "https://beautiful-pavlova-2e7ac6.netlify.app/",
+        "email": ""
+      },
+      "photo": "",
+      "avatar": {
+        "style": "",
+        "acc": "",
+        "color": ""
+      },
+      "hangout": "",
+      "consent": true
+    },
+    {
+      "id": "duygu",
+      "name": "Duygu Karakurt",
+      "team": "fellow",
+      "role": "",
+      "school": "Kastamonu Üniversitesi · Bilgisayar Mühendisliği · 2. sınıf",
+      "bio": "Siber güvenlik ve web geliştirme üzerine çalışıyor, Siber Vatan Programı’nda eğitim alıyor. Kaydedilip unutulan link ve notları seçilen gün geri getiren Saklıca’yı yayınladı. Oltalama adreslerini tanıyan bir araç ve bir hackathonda takımıyla şehirdeki erişim engellerini fotoğraftan raporlayan EngelRadar’ı geliştirdi.",
+      "focus": "",
+      "skills": ["Python", "JavaScript", "TypeScript", "React", "C#", "Siber güvenlik"],
+      "links": {
+        "linkedin": "https://www.linkedin.com/in/duygukarakurt",
+        "github": "https://github.com/duygukrkrt",
+        "portfolio": "https://duygukrkrt.github.io/",
+        "email": ""
+      },
+      "photo": "",
+      "avatar": {
+        "style": "",
+        "acc": "",
+        "color": ""
+      },
+      "hangout": "",
+      "consent": true
+    },
+    {
+      "id": "alper",
+      "name": "Alper Şahin",
+      "team": "fellow",
+      "role": "",
+      "school": "Yıldız Teknik Üniversitesi · İstatistik ve Bilgisayar Mühendisliği · 3. sınıf",
+      "bio": "İstatistik ile yazılımın kesiştiği yerde, veri bilimi ve makine öğrenmesi üzerine çalışıyor. ASA DataQuest 2026’da takımıyla Birleşmiş Milletler nüfus verisini inceleyip Türkiye’nin yaşlanma hızını dokuz ülkeyle karşılaştırdı. Yazılan rüyadaki temalara göre kitap, film ve şarkı öneren DreamPath’i geliştirdi.",
+      "focus": "",
+      "skills": ["Python", "R", "C/C++", "MySQL", "pandas", "NumPy"],
+      "links": {
+        "linkedin": "https://www.linkedin.com/in/alper-%C5%9Fahin-8284312b4/",
+        "github": "https://github.com/alpersahin13",
+        "portfolio": "https://alpersahin13.github.io/",
+        "email": ""
+      },
+      "photo": "",
+      "avatar": {
+        "style": "",
+        "acc": "",
+        "color": ""
+      },
+      "hangout": "",
+      "consent": true
+    },
+    {
       "id": "kaan",
       "name": "Kaan Yunus Akgöz",
       "team": "stajyer",

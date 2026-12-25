@@ -3,6 +3,7 @@ import { PEOPLE, firstName } from '../content/team';
 
 const OTHER: Record<string, string> = {
   giris: 'Başlangıç',
+  ekip: 'Tüm ekip',
   bench: 'NEXA-Bench',
   hafta: 'Haftalık düzen',
   basvur: 'Başvuru',

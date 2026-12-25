@@ -15,11 +15,14 @@ import {
   tree,
   weekScreen
 } from './desks';
-import { GROUND, clamp, clearMaterials, damp, inkable, lerp, smooth } from './kit';
-import { AMFI_AT, BENCH_AT, DESK_AT, DESK_H, EMPTY_AT, PLINTH_H, POST_AT, STOPS, WORK_AT, stopIndex } from './plan';
+import { bellBoard, cardBox, clapper } from './fellows';
+import { GROUND, clamp, clearMaterials, damp, inkable, lerp, smooth, type Pose } from './kit';
+import { AMFI_AT, BENCH_AT, DESK_AT, DESK_H, EMPTY_AT, PLINTH_H, POST_AT, WORK_AT, type Stop } from './plan';
 import { agent, application, automation, caliper, prototype, type Burst, type Prop } from './works';
 
 export type StageOptions = {
+  /** the walk: camera stops in order, the overview first */
+  stops: Stop[];
   /** person id -> colour */
   colors: Record<string, string>;
   /** person id -> hair chosen in the profile form */
@@ -53,13 +56,25 @@ const ANCHOR: Record<string, [number, number, number]> = {
   gorkem: [0.88, 0.05, 0],
   tuana: [0.1, 0.8, 0.1],
   mustafa: [0.96, 0.9, 0],
-  sedat: [0.58, 0.3, 0],
-  bench: [-2.4, 0.3, 0.3],
+  duygu: [0.7, 0.3, 0.2],
+  kaan: [0.95, 0.24, 0.1],
+  bench: [2.4, 0.3, 0.3],
   hafta: [-2.6, 1.2, 0],
   basvur: [1.35, -0.05, 0.3],
   iletisim: [-0.52, 1.35, 0.3]
 };
-const WEEK = stopIndex('hafta');
+const POSE: Record<string, Pose> = {
+  gorkem: 'show',
+  gozde: 'hold',
+  tuana: 'pocket',
+  kutay: 'walk',
+  mustafa: 'pocket',
+  elif: 'show',
+  duygu: 'hold',
+  alper: 'walk',
+  kaan: 'hold',
+  sedat: 'wave'
+};
 
 export class Stage {
   readonly canvas = document.createElement('canvas');
@@ -69,6 +84,7 @@ export class Stage {
   private sun = new THREE.DirectionalLight('#fff6ea', 3.3);
   private flash = new THREE.PointLight('#ffffff', 0, 26, 1.6);
   private props = new Map<string, Prop>();
+  private stops: Stop[];
   private crew!: ReturnType<typeof people>;
   private anchors = new Map<string, THREE.Object3D>();
   /** how much of its own colour each object shows (kit.ts, inkable) */
@@ -106,6 +122,7 @@ export class Stage {
     private host: HTMLElement,
     private opt: StageOptions
   ) {
+    this.stops = opt.stops;
     const r = (this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
       antialias: true,
@@ -146,6 +163,12 @@ export class Stage {
     this.warmUp();
   }
 
+  /** Place of an object on this walk; far away from every stop when it is only scenery here. */
+  private index(id: string) {
+    const i = this.stops.findIndex(s => s.id === id);
+    return i < 0 ? -99 : i;
+  }
+
   private furnish() {
     const c = (id: string) => this.opt.colors[id] ?? '#ffffff';
     const burst: Burst = (at, power, color = '#ffffff') => {
@@ -168,13 +191,16 @@ export class Stage {
     work('prototip', prototype(), -0.22);
     const desk = (id: string, p: Prop, s: number, turn = 0) =>
       put(id, p, DESK_AT[id][0], DESK_H, DESK_AT[id][1] + 0.05, s, turn);
-    desk('gorkem', miniCampus(), 0.8);
+    desk('gorkem', miniCampus(Object.keys(DESK_AT).map(c)), 0.8);
     desk('gozde', tree(c('gozde')), 0.86, -0.25);
     desk('tuana', antenna(c('tuana')), 0.86);
     desk('kutay', shelfScan(c('kutay')), 0.88, -0.2);
-    desk('mustafa', circuit(c('mustafa')), 0.95, 0.22);
+    desk('mustafa', circuit(c('mustafa')), 0.95, -0.22);
+    desk('elif', clapper(c('elif')), 0.9, -0.16);
+    desk('duygu', cardBox(c('duygu')), 0.95, -0.24);
+    desk('alper', bellBoard(c('alper')), 0.9, -0.2);
     desk('kaan', dispatcher(c('kaan')), 0.82, -0.2);
-    desk('sedat', flag(c('sedat')), 0.82, 0.1);
+    desk('sedat', flag(c('sedat')), 0.82, -0.1);
     // blocks follow the contributors of NEXA-Bench: Sedat, Tuana, Kaan, Mustafa, Kutay
     put('bench', caliper(['sedat', 'tuana', 'kaan', 'mustafa', 'kutay'].map(c)), BENCH_AT[0], 0.6, BENCH_AT[1] + 0.1);
     put('hafta', weekScreen(), AMFI_AT[0], 0.22, -12.35);
@@ -186,18 +212,22 @@ export class Stage {
       ids.map((id, i) => {
         const [x, z] = DESK_AT[id];
         const hair = this.opt.hair[id];
-        const row = i > 3 ? 1 : 0;
+        const row = Math.floor((i - 1) / 3);
         return {
           id,
           color: c(id),
-          pose: (['show', 'hold', 'pocket', 'walk', 'pocket', 'hold', 'wave'] as const)[i],
+          pose: POSE[id],
           hair: hair === 'long' ? 'long' : 'short',
           desk: [x - 1.66, z + 0.2],
           // Görkem stands by the screen; the others take the steps
           seat:
             i === 0
               ? [AMFI_AT[0] + 3.05, 0.22, -11.7]
-              : [AMFI_AT[0] - 1.6 + ((i - 1) % 3) * 1.9 + row * 0.9, 0.28 * (1 + row), AMFI_AT[1] + 0.6 + row * 1.45]
+              : [
+                  AMFI_AT[0] - 1.6 + ((i - 1) % 3) * 1.9 + (row % 2) * 0.9,
+                  0.28 * (1 + row),
+                  AMFI_AT[1] + 0.6 + row * 1.45
+                ]
         };
       }),
       this.scene
@@ -205,7 +235,7 @@ export class Stage {
     this.crew.objects.forEach(f => f.group.traverse(o => (o.userData.person = f.id)));
     this.props.forEach((p, id) => this.inks.push({ id, dial: inkable(p.group), at: p.group, person: false }));
     this.crew.objects.forEach(f => this.inks.push({ id: f.id, dial: inkable(f.group), at: f.group, person: true }));
-    for (const s of STOPS) {
+    for (const s of this.stops) {
       const at = ANCHOR[s.id];
       const parent = at ? this.props.get(s.id)?.group : this.crew.objects.find(o => o.id === s.id)?.group;
       if (!parent) continue;
@@ -247,7 +277,7 @@ export class Stage {
     this.pointer.set((e.clientX / this.size.w) * 2 - 1, 1 - (e.clientY / this.size.h) * 2);
     const id = this.hit();
     if (!id) return;
-    const here = STOPS[Math.round(this.goal)].id;
+    const here = this.stops[Math.round(this.goal)].id;
     if (id === here) this.poke(id);
     else this.opt.onPick?.(id);
   };
@@ -264,14 +294,16 @@ export class Stage {
   private hit() {
     this.ray.setFromCamera(this.pointer, this.camera);
     const groups = [...[...this.props.values()].map(p => p.group), ...this.crew.objects.map(o => o.group)];
-    const first = this.ray.intersectObjects(groups, true).find(h => h.object.visible);
-    return (first?.object.userData.id ?? first?.object.userData.person ?? '') as string;
+    const first = this.ray.intersectObjects(groups, true).find(h => h.object.visible)?.object.userData;
+    const id = (first?.id ?? first?.person ?? '') as string;
+    // scenery of the other walk cannot be picked
+    return this.index(id) < 0 ? '' : id;
   }
 
   // ---------- public ----------
   /** Where the visitor is on the walk: 0 = first stop, 1 = second, fractions in between. */
   setProgress(p: number) {
-    const goal = clamp(p, 0, STOPS.length - 1);
+    const goal = clamp(p, 0, this.stops.length - 1);
     if (goal === this.goal) return;
     this.goal = goal;
     this.wake();
@@ -346,7 +378,7 @@ export class Stage {
   still(id: string, seconds = 3) {
     this.pause();
     this.centred = true;
-    this.jump(stopIndex(id));
+    this.jump(this.index(id));
     this.pointer.set(0.1, 0);
     let now = this.last;
     for (let i = 0; i < seconds * 30; i++) this.step((now += 33), i < seconds * 30 - 1);
@@ -385,7 +417,7 @@ export class Stage {
     this.pose();
     const p = this.at;
     this.props.forEach((prop, id) => {
-      const d = Math.abs(stopIndex(id) - p);
+      const d = Math.abs(this.index(id) - p);
       // near the hero everything idles; elsewhere only the current subject and its neighbours move
       const hero = clamp(1 - p);
       if (d < 1.6 || hero > 0)
@@ -393,8 +425,8 @@ export class Stage {
     });
     this.crew.update(
       { dt },
-      smooth(clamp(1.25 - Math.abs(p - WEEK) * 1.25)),
-      id => p < 0.6 || Math.abs(stopIndex(id) - p) < 0.55,
+      this.meeting(p),
+      id => p < 0.6 || Math.abs(this.index(id) - p) < 0.55,
       this.camera.position
     );
     this.colour(p, dt);
@@ -402,26 +434,30 @@ export class Stage {
 
     if (dry) return;
     // shadows cost as much as the picture: every second frame is enough unless the camera is on its way
-    if (this.frame % 2 === 0 || (!this.opt.low && this.at !== this.goal)) this.renderer.shadowMap.needsUpdate = true;
+    if (this.centred || this.frame % 2 === 0 || (!this.opt.low && this.at !== this.goal))
+      this.renderer.shadowMap.needsUpdate = true;
     this.renderer.render(this.scene, this.camera);
     this.point();
     this.times.push(raw);
     if (this.times.length > 120) this.times.shift();
   }
 
+  /** How far everyone is on the way to the Sunday demo in the amphitheatre. */
+  private meeting = (p: number) => smooth(clamp(1.25 - Math.abs(p - this.index('hafta')) * 1.25));
+
   /** White model, coloured subject: only what the visitor is looking at shows its own colours. */
   private colour(p: number, dt: number) {
-    const opening = this.centred ? 0 : clamp(1 - p * 2.5);
-    const meet = smooth(clamp(1.25 - Math.abs(p - WEEK) * 1.25));
+    const first = clamp(1 - p * 2.5);
+    const opening = this.centred ? 0 : first;
+    const all = this.stops[0].lit ? first : 0;
+    const meet = this.meeting(p);
     let lit = '';
     if (opening) {
       // on phones the ends of the model run off the screen: those objects sit this one out
       const tour = this.inks.filter(
         k =>
           !k.person &&
-          k.id !== 'basvur' &&
-          k.id !== 'iletisim' &&
-          k.id !== 'hafta' &&
+          this.stops[this.index(k.id)]?.tour &&
           Math.abs(k.at.getWorldPosition(this.corner).project(this.camera).x) < 0.92
       );
       if (this.time - this.pointed < 5) {
@@ -435,8 +471,9 @@ export class Stage {
       } else if (tour.length) lit = tour[Math.floor(this.time / TURN) % tour.length].id;
     }
     for (const k of this.inks) {
-      const here = clamp(1.35 - Math.abs(stopIndex(k.id) - p) * 1.7) * (1 - opening);
-      const goal = Math.max(here, k.person ? meet : 0, k.id === lit ? opening : 0);
+      const i = this.index(k.id);
+      const here = clamp(1.35 - Math.abs(i - p) * 1.7) * (1 - opening);
+      const goal = Math.max(here, k.person ? meet : 0, k.id === lit ? opening : 0, this.stops[i]?.tour ? all : 0);
       k.dial.value = damp(k.dial.value, goal, goal > k.dial.value ? 5 : 3, dt);
     }
     if (!this.opt.onTag) return;
@@ -454,9 +491,9 @@ export class Stage {
   }
 
   private pose() {
-    const i = Math.min(Math.floor(this.at), STOPS.length - 2);
-    const a = STOPS[i],
-      b = STOPS[i + 1];
+    const i = Math.min(Math.floor(this.at), this.stops.length - 2);
+    const a = this.stops[i],
+      b = this.stops[i + 1];
     // dwell at each stop, travel in between
     const e = smooth(clamp((this.at - i - 0.16) / 0.68));
     const { w, h } = this.size;
@@ -471,12 +508,16 @@ export class Stage {
     this.camera.fov = lerp(a.lens ?? LENS, b.lens ?? LENS, e);
     const far = c.distanceTo(this.tgt);
     c.sub(this.tgt).multiplyScalar(tall).add(this.tgt);
+    const portrait = w / h < 0.95;
+    const straight = portrait ? lerp(+!!a.straight, +!!b.straight, e) : 0;
+    // the person stands left of the desk, so the middle of the pair is a little to the left too
+    this.tgt.x -= straight * 0.35;
+    c.x = lerp(c.x, this.tgt.x, straight);
     const sway = far * 0.028;
     c.x += this.look.x * sway;
     c.y += this.look.y * sway * 0.6;
     this.camera.lookAt(this.tgt);
     const side = lerp(a.side * (a.shift ?? 0.2), b.side * (b.shift ?? 0.2), e);
-    const portrait = w / h < 0.95;
     // phones: the card covers the lower half, so the subject moves up; the opening has its headline on top instead
     const down = (s: typeof a) => (portrait ? (s.whole ? this.openingDrop() : -0.235) : (s.drop ?? 0));
     if (this.centred) this.camera.clearViewOffset();
@@ -500,7 +541,7 @@ export class Stage {
 
   private point() {
     if (!this.opt.onAnchor) return;
-    const { id } = STOPS[Math.round(this.at)];
+    const { id } = this.stops[Math.round(this.at)];
     const a = this.anchors.get(id);
     if (!a) return this.opt.onAnchor('', 0, 0, 0);
     const v = a.getWorldPosition(this.corner).project(this.camera);

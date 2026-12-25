@@ -274,8 +274,9 @@ for oid, p in zip(["forge", "kernel", "patch", "socket", "pixel", "palette"], po
     station(oid, "fellowship", *p, setup="dual")
 for oid, p in zip(["gozde", "tuana", "kutay", "mustafa", "ledger", "signal"], podB):
     station(oid, "fellowship", *p, setup="dual")
-for p in podC:  # yeni fellow'lar için boş masalar
-    station(None, "fellowship", *p, setup="single")
+# son üç masa yeni fellow'lar için boş
+for oid, p in zip(["elif", "duygu", "alper", None, None, None], podC):
+    station(oid, "fellowship", *p, setup="dual" if oid else "single")
 F("round_table", "fellowship", 47.6, 23.6, 1.1, 1.1, 26)
 chair("meet:fellow:0", "fellowship", 46.7, 23.6, "+x")
 chair("meet:fellow:1", "fellowship", 48.5, 23.6, "-x")

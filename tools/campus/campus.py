@@ -383,6 +383,7 @@ NEXA = [("kaan", "Kaan", "#38d9c0"), ("sedat", "Sedat", "#c792ff")]
 for pid, nm, col in NEXA:
     ROSTER.append((pid, nm, "NEXA stajyer ekibi", "nexa", col, "human", pid, "commit"))
 FELLOWS = [("gozde", "Gözde Kacar", "#ff7ec8"), ("tuana", "Tuana", "#ff8fa3"), ("kutay", "Kutay", "#4fa8ff"), ("mustafa", "Mustafa", "#ffcf5c")]
+FELLOWS += [("elif", "Elif Naz", "#ff6b6b"), ("duygu", "Duygu", "#2cc7b0"), ("alper", "Alper", "#b4d455")]
 for pid, nm, col in FELLOWS:
     ROSTER.append((pid, nm, "NEXA Fellow", "genel", col, "human", pid, "commit"))
 for aid, nm, role, col in [("forge", "Forge", "Backend", "#5b9cff"), ("kernel", "Kernel", "Systems", "#5b9cff"), ("patch", "Patch", "QA", "#5b9cff"),
@@ -1159,7 +1160,9 @@ STYLES = ["short", "long", "bun", "curly", "cap", "short", "long", "curly"]
 ACCS = ["none", "none", "glasses", "phones", "none", "glasses"]
 rnd = random.Random(42)
 LOOK = {}
-for r in ROSTER:
+# newest members draw last, so everyone else keeps the look they had
+NEWEST = ("elif", "duygu", "alper")
+for r in sorted(ROSTER, key=lambda r: r[0] in NEWEST):
     LOOK[r[0]] = {"skin": rnd.choice(SKINS), "hair": rnd.choice(HAIRS), "style": rnd.choice(STYLES), "acc": rnd.choice(ACCS)}
 LOOK["gorkem"] = {"skin": "#e8c29d", "hair": "#2b1d14", "style": "short", "acc": "none"}
 LOOK["yaver"] = {"skin": "#f0d2b4", "hair": "#2a2140", "style": "bun", "acc": "phones"}

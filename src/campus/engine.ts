@@ -138,6 +138,7 @@ type TeamEntry = {
   id: string;
   team?: string;
   name?: string;
+  short?: string;
   consent?: boolean;
   avatar?: { style?: string; acc?: string; color?: string };
   hangout?: string;
@@ -145,8 +146,10 @@ type TeamEntry = {
   assistantName?: string;
 };
 const TEAM_OF: Record<string, string> = {};
+const SHORT: Record<string, string> = {};
 for (const p of (TEAM as { people: TeamEntry[] }).people) {
   if (p.team) TEAM_OF[p.id] = p.team;
+  if (p.short) SHORT[p.id] = p.short;
   if (!NAMES[p.id] || !p.consent) continue;
   if (p.name) NAMES[p.id].name = p.name;
   const a = p.avatar || {};
@@ -178,7 +181,7 @@ export function displayName(id: string) {
 }
 export function shortName(id: string) {
   const m = NAMES[id];
-  return m.kind === 'agent' ? displayName(id) : m.name.split(' ')[0];
+  return m.kind === 'agent' ? displayName(id) : (SHORT[id] ?? m.name.split(' ')[0]);
 }
 /** One shared room per kind of work (tools/campus/layout.py, PROJECTS): the campus room list shows them as one wing. */
 export const PROJECT_ZONES = new Set([

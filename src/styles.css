@@ -215,7 +215,7 @@ main:focus {
   text-underline-offset: 7px;
 }
 
-/* ---------- the walk through the model (home page) ---------- */
+/* ---------- the walk through the model (home page and team page) ---------- */
 .model {
   position: fixed;
   inset: var(--nav) 0 0;
@@ -306,13 +306,9 @@ main:focus {
   font-size: 15.5px;
   color: var(--ink-soft);
 }
-.fine b,
-.on-desk span {
+.fine b {
   font-weight: 600;
   color: var(--ink);
-}
-.on-desk span::after {
-  content: ':';
 }
 .poke {
   min-height: 46px;
@@ -389,28 +385,44 @@ main:focus {
   display: grid;
 }
 .fields li,
-.week-list > div {
+.week-list > div,
+.roster > div {
   display: grid;
   grid-template-columns: 104px 1fr;
   gap: 14px;
   padding: 10px 0;
   border-top: 1px solid var(--rule);
 }
-.fields b {
-  display: flex;
+.fields li {
+  grid-template-columns: 10px 1fr;
   align-items: center;
-  gap: 9px;
-  font-weight: 600;
 }
-.fields b::before {
+.fields li::before {
   content: '';
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: var(--c);
 }
-.week-list dt {
+.week-list dt,
+.roster dt {
   font-weight: 600;
+}
+.roster dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+.roster button {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.roster button:hover {
+  text-decoration-thickness: 2.5px;
 }
 .paths {
   display: grid;
@@ -1384,47 +1396,10 @@ main:focus {
 }
 
 /* ---------- team ---------- */
-.members {
-  background: var(--paper);
-  color: var(--ink);
-  border-radius: var(--r);
-  box-shadow: var(--shadow);
-}
-.member {
-  display: grid;
-  grid-template-columns: 5fr 6fr;
-  scroll-margin: 90px;
-}
-.member + .member {
-  border-top: 1px solid var(--rule);
-}
-.member figure {
-  background: var(--ground);
-}
-.member img {
-  width: 100%;
-  height: 100%;
-  min-height: 300px;
-  object-fit: cover;
-}
-.member-text {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 12px;
-  padding: 32px 36px;
-}
-.member h2 {
-  font-size: 32px;
-  font-weight: 560;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
 .member-links {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 20px;
-  margin-top: 4px;
 }
 .member-links a {
   padding: 4px 0;
@@ -1434,24 +1409,6 @@ main:focus {
 }
 .member-links a:hover {
   text-decoration-thickness: 3px;
-}
-.page-end {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding: 90px 0 110px;
-}
-@media (max-width: 860px) {
-  .member {
-    grid-template-columns: 1fr;
-  }
-  .member img {
-    min-height: 0;
-    aspect-ratio: 4 / 3;
-  }
-  .member-text {
-    padding: 22px 20px 28px;
-  }
 }
 
 /* ---------- canlı ofis: the campus keeps its own dark palette inside its frame ---------- */

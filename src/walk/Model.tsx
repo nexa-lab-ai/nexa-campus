@@ -1,4 +1,5 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
+import type { Stop } from '../maket/plan';
 import type { Stage } from '../maket/stage';
 import { PEOPLE, colorOf } from '../content/team';
 import { nameOf, objectOf } from './names';
@@ -43,20 +44,24 @@ function drawTag(el: HTMLElement | null, id: string, x: number, y: number, show:
     el.children[0].textContent = nameOf(id);
     el.children[1].textContent = objectOf(id);
   }
-  // never past the edge of the window
+  // never past the edge of the window, nor under a label standing beside the model
   const half = el.offsetWidth / 2 + 8;
-  x = Math.min(Math.max(x, half), innerWidth - half);
+  const card = document.querySelector('[data-stop] .sheet')?.getBoundingClientRect();
+  const from = card && innerWidth > 860 && card.right < innerWidth * 0.6 && card.top < innerHeight ? card.right : 0;
+  x = Math.min(Math.max(x, from + half), innerWidth - half);
   el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
 }
 
 /** The live 3D model behind the page. Loaded on demand; `onFail` switches the page to still pictures. */
 export default function Model({
   ref,
+  stops,
   start,
   onPick,
   onFail
 }: {
   ref: Ref<ModelHandle>;
+  stops: Stop[];
   /** current position on the walk and the lower edge of the headline, read once the model is ready */
   start: () => { at: number; opening: number };
   onPick: (id: string) => void;
@@ -87,6 +92,7 @@ export default function Model({
         if (off) return;
         const low = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
         const s = new m.Stage(el, {
+          stops,
           low,
           colors: Object.fromEntries(PEOPLE.map(p => [p.id, colorOf(p.id)])),
           hair: Object.fromEntries(PEOPLE.map(p => [p.id, p.avatar.style])),
@@ -109,7 +115,7 @@ export default function Model({
       stage.current?.dispose();
       stage.current = null;
     };
-  }, []);
+  }, [stops]);
 
   return (
     <div ref={host} className={'model' + (ready ? ' ready' : '')} aria-hidden="true">

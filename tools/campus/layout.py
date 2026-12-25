@@ -3,7 +3,7 @@
 #  - [Ajan 6/7/8] -> Scholar, Chrono, Coach; Signal = topluluk
 #  - kesik kalan ortak ajanlar eklendi: Docker, Sentinel (war room), içerik ajanları (stüdyo), araştırma ajanları (lab)
 #  - War room ikiye bölündü: arkada war room, önde İçerik stüdyosu
-#  - Partner kanadı: Mehmet, Emirhan, Talha ve kimliği henüz paylaşılmamış Partner 1-3; asistan masası yalnızca Atlas ve Nova için dolu
+#  - Ön soldaki altı oda proje odası: her ürünün ve NEXA-Bench'in ortak çalışma odası; masaların sabit sahibi yok
 # Koordinatlar karo cinsinden; başlangıç arka-sol köşe; x sağ-aşağı, y sol-aşağı. Eşyalarda x/y ayak izinin MERKEZİ,
 # w/d dünya eksenlerinde genişlik/derinlik, h piksel. facing: oturanın / eşya ön yüzünün baktığı yön (+y, -y, +x, -x).
 import math
@@ -82,15 +82,15 @@ room("fellowship", "Fellowship & genel", (32, 14, 50, 27), "#b48cff",
      [door("top", 34.6, 36.1), door("top", 44.0, 45.5), door("left", 20.0, 21.5), door("bottom", 39.0, 40.5)])
 room("warroom", "War room", (50, 14, 62, 21), "#ff6b6b", [door("right", 16.0, 17.6)])
 room("studyo", "İçerik stüdyosu", (50, 21, 62, 27), "#ff5a8a", [door("bottom", 55.2, 56.8), door("right", 23.4, 25.0)])
-# Ön sıra y 29..44: NEXA Partner kanadı (2x3 oda), oyun, spor, lab
+# Ön sıra y 29..44: proje odaları (2x3 oda), oyun, spor, lab
 BX = [(0, 9), (9, 18), (18, 27)]
-PRIVATE = [("mehmet", "Mehmet Sağdıç", "atlas"), ("emirhan", "Emirhan Kocaker", "nova"),
-           ("talha", "Talha İşler", None), ("partner1", "Partner 1", None),
-           ("partner2", "Partner 2", None), ("partner3", "Partner 3", None)]
-for i, (pid, zname, _) in enumerate(PRIVATE):
+PROJECTS = [("uygulama", "Uygulama atölyesi", "#a273ff"), ("otomasyon", "Otomasyon atölyesi", "#8fc3e6"),
+            ("ajan", "Ajan atölyesi", "#ff9a4d"), ("prototip", "Prototip atölyesi", "#e8683a"),
+            ("tasarim", "Tasarım atölyesi", "#e0bd74"), ("bench", "NEXA-Bench", "#6fd3b0")]
+for i, (pid, zname, color) in enumerate(PROJECTS):
     x0, x1 = BX[i % 3]
     y0, y1 = (29, 35.5) if i < 3 else (37.5, 44)
-    room(f"oda_{pid}", zname, (x0, y0, x1, y1), "#ff8fb1", [door("top", x0 + 1.2, x0 + 2.7)], "planks")
+    room(f"oda_{pid}", zname, (x0, y0, x1, y1), color, [door("top", x0 + 1.2, x0 + 2.7)], "planks")
 room("oyun", "Oyun alanı", (29, 29, 44, 37), "#ffd166", [door("top", 35.2, 37.0), door("left", 31.0, 32.5), door("bottom", 41.0, 42.5)])
 room("amfi", "Amfi", (29, 37, 44, 44), "#f4a259", [door("top", 41.0, 42.5), door("left", 40.6, 42.1)], "planks")
 room("spor", "Spor salonu", (44, 29, 54, 44), "#4ecdc4", [door("top", 51.0, 52.5)])
@@ -274,8 +274,9 @@ for oid, p in zip(["forge", "kernel", "patch", "socket", "pixel", "palette"], po
     station(oid, "fellowship", *p, setup="dual")
 for oid, p in zip(["gozde", "tuana", "kutay", "mustafa", "ledger", "signal"], podB):
     station(oid, "fellowship", *p, setup="dual")
-for p in podC:  # yeni fellow'lar için boş masalar
-    station(None, "fellowship", *p, setup="single")
+# son üç masa yeni fellow'lar için boş
+for oid, p in zip(["elif", "duygu", "alper", None, None, None], podC):
+    station(oid, "fellowship", *p, setup="dual" if oid else "single")
 F("round_table", "fellowship", 47.6, 23.6, 1.1, 1.1, 26)
 chair("meet:fellow:0", "fellowship", 46.7, 23.6, "+x")
 chair("meet:fellow:1", "fellowship", 48.5, 23.6, "-x")
@@ -306,14 +307,14 @@ for oid, px in zip(["caption", "frame", "reel"], (57.4, 59.2, 61.0)):
     station(oid, "studyo", px, 22.2, "-y", "dual", key=nkey("studio:desk"))
 F("onair", "studyo", 59.2, 26.6, 2.2, 0.2, 40, "-y")
 
-# ============================================================ ÖZEL ODALAR (NEXA Partner'lar; her birinin kendi odası)
-for i, (pid, zname, assistant) in enumerate(PRIVATE):
+# ============================================================ PROJE ODALARI (her projenin ortak çalışma odası)
+for i, (pid, zname, color) in enumerate(PROJECTS):
     x0, _ = BX[i % 3]
     y0 = 29 if i < 3 else 37.5
     rid = f"oda_{pid}"
-    station(pid, rid, x0 + 6.4, y0 + 2.5, "+y", "triple", w=2.2, d=1.0, boss=True, key=f"seat:{pid}")
+    station(None, rid, x0 + 6.4, y0 + 2.5, "+y", "triple", w=2.2, d=1.0, boss=True, key=f"seat:{pid}")
     F("desk_lamp", rid, x0 + 7.2, y0 + 2.2, 0.2, 0.2, 14, z=26)
-    station(assistant, rid, x0 + 7.6, y0 + 5.1, "-x", "dual" if assistant else "single", key=f"seat:{pid}:as")
+    station(None, rid, x0 + 7.6, y0 + 5.1, "-x", "dual", key=f"seat:{pid}:b")
     F("round_table", rid, x0 + 3.6, y0 + 2.3, 0.9, 0.9, 26)
     chair(f"meet:{pid}:0", rid, x0 + 2.8, y0 + 2.3, "+x")
     chair(f"meet:{pid}:1", rid, x0 + 4.4, y0 + 2.3, "-x")
@@ -400,7 +401,7 @@ sign("LOUNGE", "glass", 35.8, 40.6, "#c78bd6", seasonal=True, edge_y=12, z=(68, 
 sign("BOARDROOM", "back", 42.6, 50.4, "#6aa7ff", size=16)
 sign("KÜTÜPHANE", "back", 53.6, 62.4, "#8fbf8a", size=16)
 sign("NEXA EKİP", "left", 25.5, 15.5, "#f2a65a", z=(106, 128), size=15)
-sign("NEXA PARTNER", "left", 43.0, 30.0, "#ff8fb1", z=(106, 128), size=15)
+sign("NEXA PROJELER", "left", 43.0, 30.0, "#8fd0ff", z=(106, 128), size=15)
 for txt, col, a, b, ey in [("TOPLANTI", "#5ec8d8", 14.6, 21.4, 14), ("STAJYER", "#7bd389", 22.4, 27.6, 14),
                            ("FELLOWSHIP", "#b48cff", 36.6, 43.6, 14), ("WAR ROOM", "#ff6b6b", 51.0, 56.0, 14),
                            ("STÜDYO", "#ff5a8a", 57.0, 61.0, 21), ("OYUN", "#ffd166", 37.4, 42.0, 29), ("AMFİ", "#f4a259", 30.0, 34.0, 37),

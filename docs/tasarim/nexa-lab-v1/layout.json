@@ -491,7 +491,7 @@
       "h": 26,
       "rotation": 0,
       "seasonal": false,
-      "owner": "mehmet"
+      "owner": "anonim-1"
     },
     {
       "id": "ozel-1-1",
@@ -516,7 +516,7 @@
       "h": 26,
       "rotation": 0,
       "seasonal": false,
-      "owner": "atlas"
+      "owner": null
     },
     {
       "id": "ozel-1-3",
@@ -601,7 +601,7 @@
       "h": 26,
       "rotation": 0,
       "seasonal": false,
-      "owner": "emirhan"
+      "owner": "anonim-2"
     },
     {
       "id": "ozel-2-10",
@@ -626,7 +626,7 @@
       "h": 26,
       "rotation": 0,
       "seasonal": false,
-      "owner": "nova"
+      "owner": null
     },
     {
       "id": "ozel-2-12",
@@ -711,7 +711,7 @@
       "h": 26,
       "rotation": 0,
       "seasonal": false,
-      "owner": "anonim-1"
+      "owner": "anonim-3"
     },
     {
       "id": "ozel-3-19",
@@ -821,7 +821,7 @@
       "h": 26,
       "rotation": 0,
       "seasonal": false,
-      "owner": "anonim-2"
+      "owner": "anonim-4"
     },
     {
       "id": "ozel-4-28",
@@ -931,7 +931,7 @@
       "h": 26,
       "rotation": 0,
       "seasonal": false,
-      "owner": "anonim-3"
+      "owner": "anonim-5"
     },
     {
       "id": "ozel-5-37",
@@ -1041,7 +1041,7 @@
       "h": 26,
       "rotation": 0,
       "seasonal": false,
-      "owner": "anonim-4"
+      "owner": "anonim-6"
     },
     {
       "id": "ozel-6-46",
@@ -4990,7 +4990,7 @@
   ],
   "desks": [
     {
-      "owner": "mehmet",
+      "owner": "anonim-1",
       "x": 0.55,
       "y": 0.8,
       "room": "ozel-1",
@@ -4998,7 +4998,7 @@
       "seat": "ozel-1-1-seat"
     },
     {
-      "owner": "atlas",
+      "owner": null,
       "x": 4.55,
       "y": 0.8,
       "room": "ozel-1",
@@ -5006,7 +5006,7 @@
       "seat": "ozel-1-3-seat"
     },
     {
-      "owner": "emirhan",
+      "owner": "anonim-2",
       "x": 8.55,
       "y": 0.8,
       "room": "ozel-2",
@@ -5014,7 +5014,7 @@
       "seat": "ozel-2-10-seat"
     },
     {
-      "owner": "nova",
+      "owner": null,
       "x": 12.55,
       "y": 0.8,
       "room": "ozel-2",
@@ -5022,7 +5022,7 @@
       "seat": "ozel-2-12-seat"
     },
     {
-      "owner": "anonim-1",
+      "owner": "anonim-3",
       "x": 16.55,
       "y": 0.8,
       "room": "ozel-3",
@@ -5038,7 +5038,7 @@
       "seat": "ozel-3-21-seat"
     },
     {
-      "owner": "anonim-2",
+      "owner": "anonim-4",
       "x": 24.55,
       "y": 0.8,
       "room": "ozel-4",
@@ -5054,7 +5054,7 @@
       "seat": "ozel-4-30-seat"
     },
     {
-      "owner": "anonim-3",
+      "owner": "anonim-5",
       "x": 35.55,
       "y": 0.8,
       "room": "ozel-5",
@@ -5070,7 +5070,7 @@
       "seat": "ozel-5-39-seat"
     },
     {
-      "owner": "anonim-4",
+      "owner": "anonim-6",
       "x": 43.55,
       "y": 0.8,
       "room": "ozel-6",

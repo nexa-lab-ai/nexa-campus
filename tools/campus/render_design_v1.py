@@ -36,9 +36,9 @@ def sofa(x,y,w=2.5):
         L['seats'].append(dict(id=f['id']+str(i),room=R['id'],x=sx,y=Y+y+.68,facing='+y',kind='lounge',approach=[sx,Y+y+1.5]))
 def sign(t,x,y,wall='back',season=False):
     L['signs'].append(dict(text=t,room=R['id'],wall=wall,x=X+x,y=Y+y,**{'from':X+x-1.75,'to':X+x+1.75},color=R['color'],seasonal=season))
-for i,owner in enumerate(['mehmet','emirhan','anonim-1','anonim-2','anonim-3','anonim-4']):
+for i,owner in enumerate(['anonim-1','anonim-2','anonim-3','anonim-4','anonim-5','anonim-6']):
     room('ozel-'+str(i+1),'Özel oda '+str(i+1),i*8,0,7.75,8,'#e5a67c')
-    desk(.55,.8,owner);desk(4.55,.8,['atlas','nova',None,None,None,None][i])
+    desk(.55,.8,owner);desk(4.55,.8,None)
     table(1.2,4.9,round_=True); sofa(4.1,4.15);prop('bookcase',.45,.1,2.7,.45,42)
     if i==2:sign('BURSİYERLER',3.8,0)
 room('cafe','Kafe & bar',48,0,15,8,'#faac77')
@@ -318,7 +318,7 @@ for mode,name in titles.items():
 (root/'palette.md').write_text('# NEXA LAB renk paleti\n\nGece zemini #111627, gündüz çevresi #20263B, dış duvar #454562, koridor #49516D. Ahşap #D2AD8E, lamba #FFDC98, kurucu bağlantısı #BF9861. Cam kenarlarında oda vurgusunun soluk tonu kullanılır.\n\n'+'\n'.join('- '+r['name']+' — '+r['color'] for r in L['rooms']),encoding='utf8')
 (root/'notlar.md').write_text('''# NEXA LAB · Yerleşim önerisi 01
 
-Arka duvar boyunca altı özel oda ve kafe gün ışığı alır. Özel odalar haritada isim taşımaz. Mehmet ve Emirhan bursiyerdir. Atlas ve Nova kendi masalarındadır. Dört anonim ajan ayrı özel odalara yerleşir. Bu odalardaki ikinci masalar olası asistanlar için ayrılmıştır.
+Arka duvar boyunca altı özel oda ve kafe gün ışığı alır. Özel odalar haritada isim taşımaz. Altı anonim çalışan ayrı özel odalara yerleşir. Bu odalardaki ikinci masalar olası asistanlar için ayrılmıştır.
 
 İkinci sırada Görkem ve Yaver yan kapılarla birbirine açılır. Altın şerit bu geçişi gösterir. Yaver’den uzmanların standup alanına ve ortak çalışma odasına kısa bir yürüyüş vardır. Fellowship odasında altı boş masa bulunur. Mevcut araştırma ve içerik ajanlarının çalışma alanları laboratuvar ve stüdyodadır.
 

@@ -365,7 +365,7 @@ try {
       assert.equal(await page.getAttribute('meta[name=robots]', 'content'), 'noindex, nofollow');
     }
     await page.goto(base + '#/test/baska');
-    await page.waitForSelector('text=Bu sayfa kampüste yok.');
+    await page.waitForSelector('text=Aradığın bölüm taşınmış ya da hiç olmamış olabilir.');
     assert.equal(await page.locator('meta[name=robots]').count(), 0, 'noindex only on test pages');
     for (const path of ['#/', '#/lab', '#/ekip', '#/basvur']) {
       await page.goto(base + path);

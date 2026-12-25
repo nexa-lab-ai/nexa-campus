@@ -7,7 +7,7 @@ export const PROGRAM = {
   results: '2026-12-04', // sonuçların e-postayla bildirileceği gün
   intake: 'Fellowship ve stajyer alımları belirli dönemlerde yapılır.',
   about:
-    'NEXA, her müşterinin ihtiyacına göre özel uygulamalar, yazılımlar ve yapay zekâ destekli otomasyonlar geliştiren bir girişim. Ekibimizde yeni bir dönem başlıyor ve bu yolculuğu bizimle birlikte büyütecek kişileri arıyoruz.',
+    'NEXA, her müşterinin ihtiyacına göre özel uygulamalar, yazılımlar ve yapay zekâ destekli otomasyonlar geliştiren bir girişim.',
   lab: [
     "NEXA Lab'e iki yoldan katılabilirsin: alana yeni girenler için 3 aylık Fellowship ya da sektördeki projelerde çalışan Stajyer ekibi. Fellowship, stajdan önceki hazırlık dönemidir.",
     'Staja kabul alamayanlar fellowship için kabul alabilir. En az 1 ay stajyer deneyimi olanlar senior gruba geçebilir; senior grup ekipte maaş alır.'
@@ -18,14 +18,14 @@ export const PROGRAM = {
     'Kişisel gelişim için öneriler, kaynaklar ve mentorluk'
   ],
   week: [
-    { day: 'Cuma', title: 'Ödevlendirme', text: "Yeni haftanın task'leri atanır, konular ve hedefler konuşulur." },
+    { day: 'Cuma', title: 'Ödevlendirme', text: 'Yeni haftanın görevleri dağıtılır, konular ve hedefler konuşulur.' },
     {
       day: 'Cuma – Pazar',
       title: 'Feedback',
       text: 'Geçen haftaki projen için ekipten ve mentorlardan geri bildirim alırsın.'
     },
     { day: 'Pazar', title: 'Sunum', text: 'Geçen hafta yapılan projeler ekibe sunulur.' },
-    { day: 'Pazar – Cuma', title: 'Çalışma', text: "Haftanın task'leri üzerinde çalışılır ve tamamlanır." }
+    { day: 'Pazar – Cuma', title: 'Çalışma', text: 'Haftanın görevleri yapılır.' }
   ],
   success: [
     'Görevleri zamanında ve özenle teslim edersen',

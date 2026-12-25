@@ -13,8 +13,8 @@ import {
   SPOTS,
   SW,
   ZONES,
-  PARTNER_WING,
-  PARTNER_ZONES,
+  PROJECT_WING,
+  PROJECT_ZONES,
   SCENE_VERSION,
   category,
   DAY_EVENTS,
@@ -485,7 +485,10 @@ export default function Campus({
   const fit = useCallback(
     (anim: false | 'ease' = false) => {
       const v = vsize();
-      centerOn(SW / 2, SH / 2 + 10, Math.min(v.w / SW, v.h / SH) * (full ? 1.02 : 1.12), anim);
+      // the list of rooms covers the left edge on wide screens: fit the campus into what is left
+      const panel = full && v.w > 1000 ? 210 : 0;
+      const s = Math.min((v.w - panel) / SW, v.h / SH) * (full ? 1.02 : 1.12);
+      centerOn(SW / 2 - panel / 2 / s, SH / 2 + 10, s, anim);
     },
     [centerOn, full]
   );
@@ -557,21 +560,39 @@ export default function Campus({
     codeOn.current = new Set();
     apply();
   }, [html, apply]);
-  // off screen (scrolled away) or in a background tab: no ticks, CSS animations paused
+  // off screen, in a background tab or behind another program: no ticks, CSS animations paused.
+  // The pointer over the map wakes it, also while another window has the focus.
   useEffect(() => {
     const el = rootRef.current;
     if (!el) return;
-    let seen = true;
-    const upd = () => setAsleep(!seen || document.hidden);
+    let seen = true,
+      over = false;
+    const upd = () => setAsleep(!seen || document.hidden || !(over || document.hasFocus()));
+    const enter = () => {
+      over = true;
+      upd();
+    };
+    const leave = () => {
+      over = false;
+      upd();
+    };
     const io = new IntersectionObserver(e => {
       seen = e[0].isIntersecting;
       upd();
     });
     io.observe(el);
     document.addEventListener('visibilitychange', upd);
+    window.addEventListener('focus', upd);
+    window.addEventListener('blur', upd);
+    el.addEventListener('pointerenter', enter);
+    el.addEventListener('pointerleave', leave);
     return () => {
       io.disconnect();
       document.removeEventListener('visibilitychange', upd);
+      window.removeEventListener('focus', upd);
+      window.removeEventListener('blur', upd);
+      el.removeEventListener('pointerenter', enter);
+      el.removeEventListener('pointerleave', leave);
     };
   }, []);
 
@@ -1175,26 +1196,26 @@ export default function Campus({
           <div className="campus-zones campus-scroll">
             <span className="eyebrow">Bölgeye git</span>
             {ZONES.map((z, i) => {
-              if (PARTNER_ZONES.has(z.name)) {
-                // the partner rooms are listed once, as the wing, where its first room would be
-                if (i !== PARTNER_WING.zones[0]) return null;
-                const here = engine.agents.filter(a => PARTNER_WING.zones.includes(zoneOf(a.x, a.y))).length;
+              if (PROJECT_ZONES.has(z.name)) {
+                // the project rooms are listed once, as the wing, where its first room would be
+                if (i !== PROJECT_WING.zones[0]) return null;
+                const here = engine.agents.filter(a => PROJECT_WING.zones.includes(zoneOf(a.x, a.y))).length;
                 return (
                   <button
                     type="button"
-                    key={PARTNER_WING.name}
-                    aria-label={`${PARTNER_WING.name} kanadına git`}
-                    aria-current={room !== null && PARTNER_WING.zones.includes(room) ? 'true' : undefined}
+                    key={PROJECT_WING.name}
+                    aria-label={`${PROJECT_WING.name} kanadına git`}
+                    aria-current={room !== null && PROJECT_WING.zones.includes(room) ? 'true' : undefined}
                     onClick={() =>
                       centerOn(
-                        PARTNER_WING.c[0],
-                        PARTNER_WING.c[1],
-                        Math.max(0.7, Math.min(1.3, vsize().w / (PARTNER_WING.w + 160)))
+                        PROJECT_WING.c[0],
+                        PROJECT_WING.c[1],
+                        Math.max(0.7, Math.min(1.3, vsize().w / (PROJECT_WING.w + 160)))
                       )
                     }
                   >
-                    <i style={{ background: PARTNER_WING.color }} />
-                    <span>{PARTNER_WING.name}</span>
+                    <i style={{ background: PROJECT_WING.color }} />
+                    <span>{PROJECT_WING.name}</span>
                     <small>{here || ''}</small>
                   </button>
                 );
@@ -1246,10 +1267,10 @@ export default function Campus({
                 <polygon
                   key={i}
                   points={z.pts.map(p => p.join(',')).join(' ')}
-                  fill={z.base ? '#121830' : z.color}
-                  fillOpacity={z.base ? 1 : 0.18}
-                  stroke={z.color}
-                  strokeOpacity={0.55}
+                  fill={z.base ? '#dfe4d6' : z.color}
+                  fillOpacity={z.base ? 1 : 0.4}
+                  stroke="#171b1d"
+                  strokeOpacity={0.5}
                   strokeWidth="0.8"
                 />
               ))}
@@ -1274,8 +1295,8 @@ export default function Campus({
                 width="10"
                 height="10"
                 fill="none"
-                stroke="#fff"
-                strokeWidth="1.2"
+                stroke="#b92c17"
+                strokeWidth="2"
                 rx="2"
               />
             </svg>
@@ -1385,18 +1406,11 @@ export default function Campus({
                     ×
                   </button>
                 </header>
-                <span
-                  className="badge"
-                  style={{ color: live ? '#3ddc97' : '#9aa2c9', borderColor: live ? '#3ddc97' : '#9aa2c9' }}
-                >
-                  {lv
-                    ? 'CANLI · Claude Code'
-                    : offline
-                      ? 'ÇEVRİMDIŞI · simülasyon'
-                      : live
-                        ? 'CANLI · yerel Yaver'
-                        : 'COMMIT · team.json'}
-                </span>
+                {(lv || offline || live) && (
+                  <span className="badge" style={{ borderColor: live ? '#0b6b44' : '#4b6156' }}>
+                    {lv ? 'CANLI · Claude Code' : offline ? 'ÇEVRİMDIŞI · simülasyon' : 'CANLI · yerel Yaver'}
+                  </span>
+                )}
                 <div className="now">
                   <small>Şu an · {zi >= 0 ? ZONES[zi].name : 'Koridor'}</small>
                   <span>{engine.statusOf(sel)}</span>

@@ -10,7 +10,7 @@ export const ROOM_INFO: Record<string, string> = {
     'Kahve makineleri, pastane vitrini, bar adası ve yuvarlak masalar. Robot süpürge Pırıl’ın istasyonu burada.',
   Lounge: 'Karşılıklı kanepeler ve sehpa; mola ve sohbet alanı. Yılbaşında büyük çam ağacı ve hediyeler burada.',
   Boardroom:
-    'Büyük toplantı odası: NEXA Partner buluşmaları ve genel ofis sync. Cuma günleri ödevlendirme burada; pazar sunumları amfide.',
+    'Büyük toplantı odası: genel ofis sync ve ekip toplantıları. Cuma günleri ödevlendirme burada; pazar sunumları amfide.',
   Kütüphane:
     'Sessiz okuma koltukları, raflar ve okuma masası. Araştırma okuma saati burada; Pamuk pencere önünde uyur.',
   'Görkem · ajanlar':
@@ -18,16 +18,17 @@ export const ROOM_INFO: Record<string, string> = {
   'Toplantı odası': 'Küçük toplantı odası: fellowship oryantasyonu ve NEXA × Görkem görüşmeleri.',
   'NEXA stajyer odası': 'NEXA stajyer ekibinin (Kaan, Sedat) masaları ve stajyer toplantılarının yapıldığı uzun masa.',
   'Fellowship & genel':
-    'Fellow’ların (Gözde, Tuana, Kutay, Mustafa) masaları ve ofisin ortak ajanları. Boş masalar yeni fellow’lar için; köşedeki masa mentorluk görüşmeleri için.',
+    'Fellow’ların (Gözde, Tuana, Kutay, Mustafa, Elif Naz, Duygu, Alper) masaları ve ofisin ortak ajanları. Boş masalar yeni fellow’lar için; köşedeki masa mentorluk görüşmeleri için.',
   'War room':
     'Operasyon ekranları; DevOps ve güvenlik ajanlarının masaları. Süren işler ve acil konular burada takip edilir.',
   'İçerik stüdyosu': 'Podcast masası, yeşil perde ve kamera; içerik ajanlarının metin, kurgu ve video masaları.',
-  'Mehmet Sağdıç': 'NEXA Partner Mehmet’in odası (sponsorluk & network). Asistanı Atlas ile brifingler bu masada.',
-  'Emirhan Kocaker': 'NEXA Partner Emirhan’ın odası (e-ticaret). Asistanı Nova ile brifingler bu masada.',
-  'Talha İşler': 'NEXA Partner Talha’nın odası (marketing ve yatırım).',
-  'Partner 1': 'NEXA Partner kanadındaki özel oda. Şu anda kişi bilgisi anonimdir.',
-  'Partner 2': 'NEXA Partner kanadındaki özel oda. Şu anda kişi bilgisi anonimdir.',
-  'Partner 3': 'NEXA Partner kanadındaki özel oda. Şu anda kişi bilgisi anonimdir.',
+  'Uygulama atölyesi':
+    'Web ve mobil uygulamaların ortak çalışma odası. Masaların sabit sahibi yok; o hafta üzerinde çalışan oturur.',
+  'Otomasyon atölyesi': 'Tekrarlayan işleri akışa çeviren otomasyonların odası.',
+  'Ajan atölyesi': 'Yaver’in ve ekibin kullandığı yapay zekâ ajanlarının geliştirildiği oda.',
+  'Prototip atölyesi': 'Yeni fikirlerin tıklanabilir ilk sürümünün yapıldığı oda.',
+  'Tasarım atölyesi': 'Arayüz çizimleri ve kullanıcı denemeleri burada.',
+  'NEXA-Bench': 'Ekibin ortak kıyaslama projesi NEXA-Bench’in odası. Sorular burada incelenir.',
   'Oyun alanı':
     'Masa tenisi, langırt, hava hokeyi, arcade makineleri, akvaryum ve TV köşesi. Fıstık’ın kedi ağacı burada.',
   Amfi: 'Sunum perdesi ve 24 kişilik oturma düzeni: pazar sunumları, demo günleri ve genel toplantılar burada.',

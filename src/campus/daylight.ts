@@ -99,7 +99,9 @@ export function daylight(t?: number): Daylight {
       : m < noon
         ? m < rise + 15
           ? 'şafak'
-          : 'sabah'
+          : m < 690
+            ? 'sabah'
+            : 'gündüz'
         : m < set - 60
           ? 'gündüz'
           : m < set + 20

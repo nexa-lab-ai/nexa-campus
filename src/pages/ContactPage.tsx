@@ -5,16 +5,17 @@ export default function ContactPage() {
   const initial = (location.hash.split('/')[2] || 'proje') as Topic;
   return (
     <section className="apply wrap">
-      <header className="apply-head">
-        <span className="kicker">İletişim</span>
-        <h1>
-          Projeni anlat,
-          <br />
-          <span className="grad">bize yaz.</span>
-        </h1>
+      <header className="apply-head with-photo">
+        <h1 className="title">Bize yaz</h1>
         <p className="lead">
-          Proje teklifi, işbirliği, sponsorluk ya da bir hata/şikayet — formu doldur, doğrudan ekibe ulaşsın.
+          Proje, işbirliği, sponsorluk ya da hata bildirimi. Form doğrudan ekibin e-postasına düşer.
         </p>
+        <img
+          src={import.meta.env.BASE_URL + 'maket/iletisim.webp'}
+          alt="Maketin önündeki sarı posta kutusu"
+          width={1200}
+          height={900}
+        />
       </header>
       <ContactForm initial={initial} />
     </section>

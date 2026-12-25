@@ -1,56 +1,14 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { MISSIONS, RHYTHM } from '../content/site';
-import FormLink from '../components/FormLink';
-import { FELLOW_SEATS, PEOPLE, TEAMS, profile } from '../content/team';
-import { NAMES, ORDER, OWNED, ZONES, shortName, type Category } from '../campus/engine';
+import { MISSIONS } from '../content/site';
+import { TEAMS } from '../content/team';
+import { NAMES, ORDER, ZONES, type Category } from '../campus/engine';
 
 const Campus = lazy(() => import('../campus/Campus'));
-const FILTERS: { id: Category | 'all'; label: string; color: string }[] = [
-  { id: 'all', label: 'Tüm ofis', color: '#e8ebff' },
+const FILTERS: { id: Category | 'all'; label: string; color?: string }[] = [
+  { id: 'all', label: 'Tüm ofis' },
   ...TEAMS.map(t => ({ id: t.id, label: t.label, color: t.color })),
-  { id: 'asistan', label: 'NEXA Asistanlar', color: '#9d8cff' }
+  { id: 'asistan', label: 'Ajanlar', color: '#9d8cff' }
 ];
-
-function Person({ id, onPick }: { id: string; onPick: (id: string) => void }) {
-  const m = NAMES[id],
-    p = profile(id),
-    assistant = (OWNED[id] || [])[0];
-  return (
-    <article className="person" style={{ ['--c' as string]: m.color }}>
-      <button
-        type="button"
-        className="person-main"
-        onClick={() => onPick(id)}
-        aria-label={`${m.name} — kampüste göster`}
-      >
-        <span className="person-av">
-          {m.name
-            .split(' ')
-            .map(s => s[0])
-            .join('')
-            .slice(0, 2)}
-        </span>
-        <span>
-          <b>{m.name}</b>
-          <small>{p?.role || m.role}</small>
-        </span>
-      </button>
-      {p?.bio && <p>{p.bio}</p>}
-      {assistant && id !== 'gorkem' && (
-        <button type="button" className="assistant" onClick={() => onPick(assistant)}>
-          <i style={{ background: NAMES[assistant].color }} />
-          Asistanı: <b>{shortName(assistant)}</b>
-        </button>
-      )}
-      {id === 'gorkem' && (
-        <button type="button" className="assistant" onClick={() => onPick('yaver')}>
-          <i style={{ background: NAMES.yaver.color }} />
-          Yaver + {(OWNED.gorkem || []).length - 1} uzman ajan
-        </button>
-      )}
-    </article>
-  );
-}
 
 export default function LabPage() {
   const [filter, setFilter] = useState<Category | 'all'>('all');
@@ -85,32 +43,16 @@ export default function LabPage() {
     return () => clearInterval(t);
   }, [playing, m]);
 
-  const show = (id: string) => {
-    setSelected(id);
-    document.getElementById('kampus')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-  const members = (team: string) =>
-    PEOPLE.filter(p => p.team === team)
-      .map(p => p.id)
-      .filter(id => NAMES[id]);
-  const fellows = members('fellow');
   const agentsCount = ORDER.filter(id => NAMES[id].kind === 'agent').length;
 
   return (
     <>
-      <section className="lab-hero wrap">
-        <div>
-          <span className="kicker violet">NEXA LAB · canlı kampüs</span>
-          <h1>
-            Ekip ve ajanlar
-            <br />
-            <span className="grad violet">aynı ofiste çalışıyor.</span>
-          </h1>
-        </div>
+      <section className="wrap page-head lab-head">
+        <h1 className="title">Canlı ofis</h1>
         <p className="lead">
-          {ORDER.length - agentsCount} kişi, {agentsCount} ajan, {ZONES.length} alan. Haritayı sürükle, tekerlekle
-          yakınlaştır, birine tıkla — ne yaptığını gör, istersen takip et. Toplantılar, kahve molaları ve masa tenisi
-          maçları gerçek zamanlı akıyor.
+          {ORDER.length - agentsCount} kişi, {agentsCount} ajan ve {ZONES.length} oda. Haritayı sürükle, tekerlekle
+          yakınlaştır, birine tıkla. Buradaki yürüyüşler ve toplantılar simülasyondur; “canlı” etiketi görünen ajan o
+          sırada gerçekten çalışıyordur.
         </p>
       </section>
 
@@ -125,13 +67,13 @@ export default function LabPage() {
                 className={filter === f.id ? 'on' : ''}
                 onClick={() => setFilter(f.id)}
               >
-                <i style={{ background: f.color }} />
+                {f.color && <i style={{ background: f.color }} />}
                 {f.label}
               </button>
             ))}
           </div>
-          <button type="button" className="btn small gold" onClick={() => setSelected('gorkem')}>
-            ◎ Görkem'i bul
+          <button type="button" className="btn small" onClick={() => setSelected('gorkem')}>
+            Görkem’i bul
           </button>
         </div>
         <div className="campus-frame wrap-wide">
@@ -150,7 +92,7 @@ export default function LabPage() {
                 {m.title} · {step + 1}/{m.steps.length}
               </span>
               <b>
-                {NAMES[m.steps[step].id]?.name} <small>— {m.steps[step].label}</small>
+                {NAMES[m.steps[step].id]?.name} <small>{m.steps[step].label}</small>
               </b>
               <div className="row">
                 <button
@@ -199,14 +141,10 @@ export default function LabPage() {
       </section>
 
       <section className="wrap missions">
-        <header className="section-head">
-          <span className="kicker violet">Görev akışı</span>
-          <h2>Bir iş ekipte nasıl akıyor?</h2>
-          <p className="muted">
-            Bir senaryo seç; rota kampüste kişiden ajana çizilir, kamera adım adım takip eder. Örnek akışlardır — gerçek
-            görevler commit ile eklenir.
-          </p>
-        </header>
+        <h2>Örnek bir iş nasıl dolaşır?</h2>
+        <p className="lead">
+          Bir senaryo seç: iş, ofiste kişiden ajana adım adım çizilir. Bunlar örnektir, gerçek görev kaydı değildir.
+        </p>
         <div className="mission-grid">
           <div className="mission-list">
             {MISSIONS.map(x => (
@@ -253,7 +191,7 @@ export default function LabPage() {
                 </ol>
                 <div className="row">
                   <button type="button" className="btn small ghost" onClick={() => setStep(s => Math.max(0, s - 1))}>
-                    ← Geri
+                    Geri
                   </button>
                   <button
                     type="button"
@@ -270,7 +208,7 @@ export default function LabPage() {
                     className="btn small ghost"
                     onClick={() => setStep(s => Math.min(m.steps.length - 1, s + 1))}
                   >
-                    İleri →
+                    İleri
                   </button>
                   <button
                     type="button"
@@ -287,78 +225,6 @@ export default function LabPage() {
             ) : (
               <p className="muted">Soldan bir senaryo seç.</p>
             )}
-          </div>
-        </div>
-      </section>
-
-      <section className="wrap">
-        <header className="section-head">
-          <span className="kicker violet">Ekip</span>
-          <h2>Kampüsün sakinleri.</h2>
-          <p className="muted">
-            Bir karta tıkla, kampüste o kişiye gidelim. LinkedIn, GitHub ve portföyler için{' '}
-            <a href="#/ekip">Ekip sayfası →</a>
-          </p>
-        </header>
-        {TEAMS.map(t => {
-          const ids = members(t.id);
-          if (!ids.length) return null;
-          return (
-            <div key={t.id}>
-              <h3 className="group-title">
-                <i style={{ background: t.color }} />
-                {t.label}
-              </h3>
-              {t.note && <p className="muted group-note">{t.note}</p>}
-              <div className={t.id === 'ekip' ? 'people' : 'people interns'}>
-                {ids.map(id => (
-                  <Person key={id} id={id} onPick={show} />
-                ))}
-              </div>
-            </div>
-          );
-        })}
-      </section>
-
-      <section className="band">
-        <div className="wrap">
-          <header className="section-head">
-            <span className="kicker violet">Haftalık ritim</span>
-            <h2>Her hafta aynı döngü, her hafta görünür iş.</h2>
-          </header>
-          <div className="rhythm">
-            {RHYTHM.map(r => (
-              <article key={r.title}>
-                <span className="mono">{r.day}</span>
-                <h3>{r.title}</h3>
-                <p>{r.text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="wrap" id="fellowship">
-        <div className="fellow">
-          <div>
-            <span className="kicker violet">Fellowship</span>
-            <h2>Kampüste senin için boş masa var.</h2>
-            <p>
-              Fellowship, alana yeni girenler için staj öncesi hazırlık dönemi. 3 ay boyunca haftada 12–20 saatlik
-              görevlerle (makale okuma, repo inceleme, ürün testi, AI incelemesi…) sektöre ısınırsın. Staja kabul
-              alamayanlar da fellowship için kabul alabilir.
-            </p>
-            <FormLink kind="apply" preset="fellow" className="btn">
-              Fellowship'e başvur →
-            </FormLink>
-          </div>
-          <div className="seats" aria-label={`${FELLOW_SEATS} fellowship masası`}>
-            {Array.from({ length: FELLOW_SEATS }).map((_, i) => (
-              <button key={i} type="button" className="seat" onClick={() => show(fellows[i] || fellows[0])}>
-                <span className="mono">Masa {i + 1}</span>
-                <b>{fellows[i] ? shortName(fellows[i]) : 'Boş'}</b>
-              </button>
-            ))}
           </div>
         </div>
       </section>

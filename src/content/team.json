@@ -26,90 +26,14 @@
       "consent": true
     },
     {
-      "id": "mehmet",
-      "name": "Mehmet Sağdıç",
-      "team": "partner",
-      "role": "Sponsorluk & network",
-      "school": "",
-      "bio": "",
-      "focus": "",
-      "skills": [],
-      "links": {
-        "linkedin": "",
-        "github": "",
-        "portfolio": "",
-        "email": ""
-      },
-      "photo": "",
-      "avatar": {
-        "style": "",
-        "acc": "",
-        "color": ""
-      },
-      "hangout": "",
-      "consent": false,
-      "assistant": "atlas",
-      "assistantName": ""
-    },
-    {
-      "id": "emirhan",
-      "name": "Emirhan Kocaker",
-      "team": "partner",
-      "role": "E-ticaret",
-      "school": "",
-      "bio": "",
-      "focus": "",
-      "skills": [],
-      "links": {
-        "linkedin": "",
-        "github": "",
-        "portfolio": "",
-        "email": ""
-      },
-      "photo": "",
-      "avatar": {
-        "style": "",
-        "acc": "",
-        "color": ""
-      },
-      "hangout": "",
-      "consent": false,
-      "assistant": "nova",
-      "assistantName": ""
-    },
-    {
-      "id": "talha",
-      "name": "Talha İşler",
-      "team": "partner",
-      "role": "Marketing ve Yatırımcı",
-      "school": "",
-      "bio": "",
-      "focus": "",
-      "skills": [],
-      "links": {
-        "linkedin": "",
-        "github": "",
-        "portfolio": "",
-        "email": ""
-      },
-      "photo": "",
-      "avatar": {
-        "style": "",
-        "acc": "",
-        "color": ""
-      },
-      "hangout": "",
-      "consent": false
-    },
-    {
       "id": "gozde",
       "name": "Gözde Kacar",
       "team": "fellow",
       "role": "",
       "school": "Muğla Sıtkı Koçman Üniversitesi · Bilgisayar Mühendisliği · 2. sınıf",
-      "bio": "",
+      "bio": "Son dönemde ağırlıklı olarak yapay zekâ ve yazılım geliştirme üzerine çalışıyor; üretmeyi ve yaptığı işin sonucunu görmeyi seviyor. Mesajları, konuşma kayıtlarını ve belgeleri düzenli veriye çeviren yapay zekâ araçları geliştiriyor. LoversGG takımıyla METU NASA Space Apps’e katıldı. Bu dönem ekiple proje geliştirip yeni yetkinlikler kazanmayı hedefliyor.",
       "focus": "",
-      "skills": ["Python", "Java", "OOP", "figma", "dsa"],
+      "skills": ["Python", "Java", "OOP", "Figma", "Veri yapıları"],
       "links": {
         "linkedin": "https://www.linkedin.com/in/gozde-kacar/",
         "github": "https://github.com/gozdekcr",
@@ -154,12 +78,12 @@
       "name": "Kutay Necdet Şen",
       "team": "fellow",
       "role": "",
-      "school": "İstanbul Beykent Üniversitesi · Bilgisayar Mühendisliği",
-      "bio": "Full-stack web ve mobil uygulama geliştiriyor. YOLO, OCR ve NER modellerini birleştiren görsel tabanlı ürün tanıma ve akıllı perakende simülasyon sistemini ve Flux-door web platformunun yönetim panelini geliştirdi. Atez Yazılım Teknolojileri’nde Node.js, LoopBack 4, TypeScript ve PostgreSQL ile REST API stajı yaptı.",
+      "school": "İstanbul Beykent Üniversitesi · Bilgisayar Mühendisliği · 4. sınıf",
+      "bio": "Full-stack web ve mobil uygulama geliştiriyor. YOLO, OCR ve NER modellerini birleştirip ürünü görüntüden tanıyan bir akıllı perakende simülasyonu, işletmeler için misafir kayıt ve otomasyon sistemleri ve Flux-door web platformunun yönetim panelini geliştirdi. Atez Yazılım Teknolojileri’nde Node.js, LoopBack 4, TypeScript ve PostgreSQL ile REST API stajı yaptı.",
       "focus": "",
       "skills": ["Python", "JavaScript", "TypeScript", "Node.js", "PostgreSQL", "Docker"],
       "links": {
-        "linkedin": "",
+        "linkedin": "https://www.linkedin.com/in/kutaynecdet%C5%9Fen/",
         "github": "https://github.com/007Kutay",
         "portfolio": "",
         "email": ""
@@ -193,6 +117,79 @@
         "style": "short",
         "acc": "phones",
         "color": "#ff8a5b"
+      },
+      "hangout": "",
+      "consent": true
+    },
+    {
+      "id": "elif",
+      "name": "Elif Naz Topçu",
+      "short": "Elif Naz",
+      "team": "fellow",
+      "role": "",
+      "school": "İstinye Üniversitesi · Yazılım Mühendisliği · 2. sınıf",
+      "bio": "Yapay zekâ ve doğal dil işleme üzerine çalışıyor. Ragnroll takımıyla katılım bankacılığı kampanyalarını toplayıp soruları yanıtlayan bir dil modeli platformu geliştirdi; takım TEKNOFEST 2026 finalinde Türkiye 7.’si oldu. Ruh hâline göre üç film öneren Ne İzlesek? uygulaması yayında.",
+      "focus": "",
+      "skills": ["Python", "C++", "JavaScript", "SQL", "React", "pandas", "scikit-learn"],
+      "links": {
+        "linkedin": "https://www.linkedin.com/in/elifnaztopcu",
+        "github": "https://github.com/elifnaztopcu",
+        "portfolio": "https://beautiful-pavlova-2e7ac6.netlify.app/",
+        "email": ""
+      },
+      "photo": "",
+      "avatar": {
+        "style": "",
+        "acc": "",
+        "color": ""
+      },
+      "hangout": "",
+      "consent": true
+    },
+    {
+      "id": "duygu",
+      "name": "Duygu Karakurt",
+      "team": "fellow",
+      "role": "",
+      "school": "Kastamonu Üniversitesi · Bilgisayar Mühendisliği · 2. sınıf",
+      "bio": "Siber güvenlik ve web geliştirme üzerine çalışıyor, Siber Vatan Programı’nda eğitim alıyor. Kaydedilip unutulan link ve notları seçilen gün geri getiren Saklıca’yı yayınladı. Oltalama adreslerini tanıyan bir araç ve bir hackathonda takımıyla şehirdeki erişim engellerini fotoğraftan raporlayan EngelRadar’ı geliştirdi.",
+      "focus": "",
+      "skills": ["Python", "JavaScript", "TypeScript", "React", "C#", "Siber güvenlik"],
+      "links": {
+        "linkedin": "https://www.linkedin.com/in/duygukarakurt",
+        "github": "https://github.com/duygukrkrt",
+        "portfolio": "https://duygukrkrt.github.io/",
+        "email": ""
+      },
+      "photo": "",
+      "avatar": {
+        "style": "",
+        "acc": "",
+        "color": ""
+      },
+      "hangout": "",
+      "consent": true
+    },
+    {
+      "id": "alper",
+      "name": "Alper Şahin",
+      "team": "fellow",
+      "role": "",
+      "school": "Yıldız Teknik Üniversitesi · İstatistik ve Bilgisayar Mühendisliği · 3. sınıf",
+      "bio": "İstatistik ile yazılımın kesiştiği yerde, veri bilimi ve makine öğrenmesi üzerine çalışıyor. ASA DataQuest 2026’da takımıyla Birleşmiş Milletler nüfus verisini inceleyip Türkiye’nin yaşlanma hızını dokuz ülkeyle karşılaştırdı. Yazılan rüyadaki temalara göre kitap, film ve şarkı öneren DreamPath’i geliştirdi.",
+      "focus": "",
+      "skills": ["Python", "R", "C/C++", "MySQL", "pandas", "NumPy"],
+      "links": {
+        "linkedin": "https://www.linkedin.com/in/alper-%C5%9Fahin-8284312b4/",
+        "github": "https://github.com/alpersahin13",
+        "portfolio": "https://alpersahin13.github.io/",
+        "email": ""
+      },
+      "photo": "",
+      "avatar": {
+        "style": "",
+        "acc": "",
+        "color": ""
       },
       "hangout": "",
       "consent": true
@@ -246,7 +243,6 @@
       "consent": true
     }
   ],
-  "fellowshipSeats": 6,
   "notes": {
     "gorkem": ["Kampüsün kurucusu. Kendi ajanlarını ve ekibin ajanlarını buradan izler."],
     "yaver": ["Gelen her isteği doğru masaya yönlendirir; sabah standup'ını ve gün sonu raporunu yönetir."],
@@ -257,16 +253,6 @@
     "venture": ["NEXA'nın GitHub reposu, haftalık klasörler, sunum hatırlatmaları."],
     "metrics": ["Reklam CSV ve ekran görüntüsü analizi."],
     "creator": ["İçerik fikirleri ve taslaklar — otomatik paylaşım yok."],
-    "buddy": ["Arkadaşlar, doğum günleri, ortak planlar."],
-    "atlas": ["Mehmet Sağdıç'ın kişisel asistanı: sponsorluk ve network işleri."],
-    "nova": ["Emirhan Kocaker'ın kişisel asistanı: e-ticaret işleri."],
-    "mehmet": [
-      "NEXA Partner · sponsorluk ve network tarafında çalışıyor. Bu alanda ürünler iş birliğiyle birlikte geliştiriliyor."
-    ],
-    "emirhan": ["NEXA Partner · e-ticaretle uğraşıyor. Bu alanda ürünler iş birliğiyle birlikte geliştiriliyor."],
-    "talha": ["NEXA Partner · marketing ve yatırımcı tarafında."],
-    "partner1": ["Şu anda kişi bilgisi anonimdir."],
-    "partner2": ["Şu anda kişi bilgisi anonimdir."],
-    "partner3": ["Şu anda kişi bilgisi anonimdir."]
+    "buddy": ["Arkadaşlar, doğum günleri, ortak planlar."]
   }
 }
